@@ -4,23 +4,30 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Tinted badges keep fixed colours (all ≥ 4.5:1) so they read the same on any tone.
+ * Project-type labels use `outline` or `gold` with text supplied by the server.
+ */
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.08em] [&>svg]:pointer-events-none [&>svg]:size-3.5",
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
-        destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-        outline:
-          "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        neutral: "border-transparent bg-charcoal-100 text-charcoal-800",
+        emerald: "border-transparent bg-emerald-50 text-emerald-800",
+        gold: "border-transparent bg-gold-100 text-gold-800",
+        outline: "border-current bg-transparent text-foreground",
+        success: "border-transparent bg-success-tint text-success",
+        warning: "border-transparent bg-warning-tint text-warning",
+        danger: "border-transparent bg-danger-tint text-danger",
+        /** @deprecated starter-kit aliases */
+        default: "border-transparent bg-emerald-50 text-emerald-800",
+        secondary: "border-transparent bg-charcoal-100 text-charcoal-800",
+        destructive: "border-transparent bg-danger-tint text-danger",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "neutral",
     },
   }
 )

@@ -12,9 +12,20 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
+            // Fonts are downloaded at build time and served from /build: no third-party requests.
+            // Montserrat and Barlow Condensed are the two heading candidates; drop the unused one once chosen.
             fonts: [
-                bunny('Instrument Sans', {
+                bunny('Barlow', {
                     weights: [400, 500, 600],
+                    preload: [{ weight: 400 }],
+                }),
+                bunny('Barlow Condensed', {
+                    weights: [600, 700],
+                    preload: false,
+                }),
+                bunny('Montserrat', {
+                    weights: [600, 700],
+                    preload: false,
                 }),
             ],
         }),
@@ -50,6 +61,7 @@ export default defineConfig({
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            'resources/js/generated/**',
         ],
         options: {
             denyWarnings: true,
@@ -68,6 +80,7 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'resources/js/generated/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Models\Brand;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -33,11 +34,30 @@ class CompanySettings extends Settings
 
     public string $service_area_label;
 
-    /** @var list<array{days: string, hours: string}> */
+    /**
+     * Each item has `days` and `hours` keys, e.g. ['days' => 'Mon–Fri', 'hours' => '8am–6pm'].
+     *
+     * Typed with @phpstan-var because spatie/laravel-settings reads @var to build
+     * per-item casts and fails on typed arrays.
+     *
+     * @phpstan-var list<array{days: string, hours: string}>
+     */
     public array $opening_hours;
 
-    /** @var array<string, string> Network key => profile URL */
+    /**
+     * Network key => profile URL, e.g. ['facebook' => 'https://…'].
+     *
+     * @phpstan-var array<string, string>
+     */
     public array $socials;
+
+    /**
+     * The logo files (stacked, horizontal, mark) belonging to these settings.
+     */
+    public function brand(): Brand
+    {
+        return Brand::current();
+    }
 
     public static function group(): string
     {

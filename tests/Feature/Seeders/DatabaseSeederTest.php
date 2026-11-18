@@ -4,6 +4,11 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Models\Testimonial;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Storage::fake('public');
+});
 
 test('production seeding creates no demo content', function () {
     app()['env'] = 'production';
