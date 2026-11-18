@@ -22,6 +22,18 @@ class Page extends Model
     use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, HasSlug, IsDemoContent;
 
     /**
+     * Legal pages the site must publish before launch (UK GDPR, cookies,
+     * consumer terms, complaints, accessibility).
+     */
+    public const array REQUIRED_LEGAL_SLUGS = [
+        'privacy-notice',
+        'cookie-policy',
+        'terms-and-conditions',
+        'complaints-procedure',
+        'accessibility-statement',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

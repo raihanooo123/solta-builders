@@ -22,6 +22,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property PageSectionType $type
  * @property int $sort_order
  * @property bool $is_enabled
+ * @property bool $is_draft
  * @property string|null $eyebrow
  * @property string|null $heading
  * @property string|null $intro
@@ -42,6 +43,12 @@ class PageSection extends Model implements HasMedia
 
     public const string BACKGROUND = 'background';
 
+    /**
+     * Text fields the draft seeder writes. A section is a draft while any of
+     * them still holds the seeded text (compared with draft_snapshot).
+     */
+    public const array DRAFT_FIELDS = ['eyebrow', 'heading', 'intro', 'items', 'teaser_heading'];
+
     /** Rendition widths for the hero background. */
     public const array BACKGROUND_WIDTHS = [640, 960, 1280, 1600, 1920];
 
@@ -53,10 +60,66 @@ class PageSection extends Model implements HasMedia
         return [
             'type' => PageSectionType::class,
             'is_enabled' => 'boolean',
+            'is_draft' => 'boolean',
             'items' => 'array',
             'options' => 'array',
             'draft_snapshot' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Recalculated on every save: cleared once no seeded draft text remains.
+        static::saving(function (self $section): void {
+            $section->is_draft = $section->draftFields() !== [];
+        });
+    }
+
+    /**
+     * Fields that still hold the seeded draft text (blank fields don't count).
+     *
+     * @return list<string>
+     */
+    public function draftFields(): array
+    {
+        $snapshot = $this->draft_snapshot ?? [];
+        $fields = [];
+
+        foreach (self::DRAFT_FIELDS as $field) {
+            if (! array_key_exists($field, $snapshot)) {
+                continue;
+            }
+
+            $current = $field === 'teaser_heading' ? ($this->options['teaser_heading'] ?? null) : $this->getAttribute($field);
+
+            if (filled($current) && $current == $snapshot[$field]) {
+                $fields[] = $field;
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Published FAQs that still hold their seeded draft question and answer.
+     *
+     * @return list<Faq>
+     */
+    public function draftFaqs(): array
+    {
+        /** @var list<array{id: int, question: string, answer: string}> $seeded */
+        $seeded = $this->draft_snapshot['faqs'] ?? [];
+        $drafts = [];
+
+        foreach ($seeded as $draft) {
+            $faq = $this->faqs()->published()->find($draft['id']);
+
+            if ($faq instanceof Faq && $faq->question === $draft['question'] && $faq->answer === $draft['answer']) {
+                $drafts[] = $faq;
+            }
+        }
+
+        return $drafts;
     }
 
     public function registerMediaCollections(): void

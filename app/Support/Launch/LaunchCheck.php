@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Support\Launch;
+
+use App\Enums\PageType;
+use App\Http\Middleware\PlaceholderPage;
+use App\Models\Page;
+use App\Models\PageSection;
+use App\Models\User;
+use App\Settings\CompanySettings;
+use App\Settings\SiteSettings;
+use App\Support\PhoneNumber;
+use Filament\Facades\Filament;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Vite;
+use Throwable;
+
+/**
+ * Everything that must be true before the site goes live. Blocking issues
+ * fail `php artisan solta:launch-check`; warnings are reported only.
+ */
+class LaunchCheck
+{
+    public function __construct(
+        private CompanySettings $company,
+        private SiteSettings $site,
+    ) {}
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    public function run(): array
+    {
+        return [
+            ...$this->environment(),
+            ...$this->draftContent(),
+            ...$this->companyDetails(),
+            ...$this->homeMeta(),
+            ...$this->legalPages(),
+            ...$this->placeholderRoutes(),
+            ...$this->adminAccess(),
+            ...$this->serverRendering(),
+        ];
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function environment(): array
+    {
+        $issues = [];
+
+        if (! app()->isProduction()) {
+            $issues[] = new LaunchIssue('Environment', 'APP_ENV is "'.app()->environment().'", not "production": placeholder pages are reachable.');
+        }
+
+        if (config('solta.show_demo_data')) {
+            $issues[] = new LaunchIssue('Environment', 'SHOW_DEMO_DATA is on: sample projects, reviews and other demo records are visible.');
+        }
+
+        if (config('app.debug')) {
+            $issues[] = new LaunchIssue('Environment', 'APP_DEBUG is on: error pages would expose internals.');
+        }
+
+        if (! str_starts_with((string) config('app.url'), 'https://')) {
+            $issues[] = new LaunchIssue('Environment', 'APP_URL is not https: canonical links and structured data use it.', blocking: false);
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function draftContent(): array
+    {
+        $issues = [];
+
+        foreach (PageSection::query()->where('is_enabled', true)->orderBy('page')->orderBy('sort_order')->get() as $section) {
+            $fields = $section->draftFields();
+
+            if ($fields !== []) {
+                $issues[] = new LaunchIssue('Draft content', sprintf(
+                    '%s page, "%s" section still has draft text in: %s.',
+                    ucfirst($section->page), $section->type->getLabel(), implode(', ', $fields),
+                ));
+            }
+
+            foreach ($section->draftFaqs() as $faq) {
+                $issues[] = new LaunchIssue('Draft content', sprintf(
+                    '%s page, FAQ "%s" is still draft text.', ucfirst($section->page), $faq->question,
+                ));
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function companyDetails(): array
+    {
+        $issues = [];
+
+        if (blank($this->company->registered_office)) {
+            $issues[] = new LaunchIssue('Company details', 'Registered office address is missing (required on the website by the trading disclosure rules).');
+        }
+
+        if (blank($this->company->phone)) {
+            $issues[] = new LaunchIssue('Company details', 'Phone number is missing: the Call buttons are hidden.');
+        } elseif (PhoneNumber::toE164($this->company->phone) === null) {
+            $issues[] = new LaunchIssue('Company details', 'Phone number "'.$this->company->phone.'" cannot be read, so it is not shown.');
+        }
+
+        if (blank($this->company->email)) {
+            $issues[] = new LaunchIssue('Company details', 'Email address is missing.');
+        } elseif (! filter_var($this->company->email, FILTER_VALIDATE_EMAIL)) {
+            $issues[] = new LaunchIssue('Company details', 'Email address "'.$this->company->email.'" is not valid, so it is not shown.');
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function homeMeta(): array
+    {
+        return blank($this->site->home_description)
+            ? [new LaunchIssue('SEO', 'Home page meta description is missing (Site settings).')]
+            : [];
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function legalPages(): array
+    {
+        $issues = [];
+        $legal = Page::query()->where('type', PageType::Legal)->get()->keyBy('slug');
+
+        foreach (Page::REQUIRED_LEGAL_SLUGS as $slug) {
+            if (! $legal->has($slug)) {
+                $issues[] = new LaunchIssue('Legal pages', "Required legal page \"{$slug}\" does not exist.");
+            }
+        }
+
+        foreach ($legal as $page) {
+            if (! $page->is_published) {
+                $issues[] = new LaunchIssue('Legal pages', "\"{$page->title}\" is not published.");
+            } elseif (blank($page->body)) {
+                $issues[] = new LaunchIssue('Legal pages', "\"{$page->title}\" is published with no content.");
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function placeholderRoutes(): array
+    {
+        $issues = [];
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            /** @var RoutingRoute $route */
+            if (in_array(PlaceholderPage::class, $route->gatherMiddleware(), true)) {
+                $issues[] = new LaunchIssue('Placeholder routes', sprintf(
+                    '%s (/%s) is still a placeholder: menus link to it, and it returns 404 in production.',
+                    $route->getName() ?? 'unnamed route', ltrim($route->uri(), '/'),
+                ));
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function adminAccess(): array
+    {
+        $issues = [];
+
+        if (config('solta.admin_email_domains', []) === []) {
+            $issues[] = new LaunchIssue('Admin access', 'ADMIN_EMAIL_DOMAINS is not set.');
+        }
+
+        $panel = Filament::getPanel('admin');
+        $hasAdmin = User::query()->lazy()->contains(fn (User $user): bool => $user->canAccessPanel($panel));
+
+        if (! $hasAdmin) {
+            $issues[] = new LaunchIssue('Admin access', 'No user can sign in to the admin (needs is_admin, or an email at an allowed domain).');
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function serverRendering(): array
+    {
+        if (! config('inertia.ssr.enabled')) {
+            return [new LaunchIssue('SSR', 'Server-side rendering is disabled (INERTIA_SSR_ENABLED).')];
+        }
+
+        if (Vite::isRunningHot()) {
+            return [];
+        }
+
+        try {
+            $healthy = Http::timeout(2)->get(rtrim((string) config('inertia.ssr.url'), '/').'/health')->successful();
+        } catch (Throwable) {
+            $healthy = false;
+        }
+
+        return $healthy ? [] : [new LaunchIssue(
+            'SSR',
+            'The SSR server is not responding at '.config('inertia.ssr.url').' (php artisan inertia:start-ssr, under Supervisor). Pages fall back to client rendering.',
+            blocking: false,
+        )];
+    }
+}

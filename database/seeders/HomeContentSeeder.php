@@ -16,6 +16,10 @@ use Illuminate\Database\Seeder;
  * been confirmed (years trading, insurance, guarantees, response times).
  * ============================================================================
  *
+ * Sections are marked is_draft while any of this text remains (PageSection
+ * recalculates it on save), and `php artisan solta:launch-check` blocks launch
+ * until it has been replaced.
+ *
  * Safe to re-run. The seeder remembers what it last wrote (draft_snapshot) and
  * only updates a field or FAQ that still matches it, so text edited in the
  * admin is never overwritten, and a deleted FAQ is not recreated. Order and
@@ -98,6 +102,7 @@ class HomeContentSeeder extends Seeder
         ],
     ];
 
+    /** Column-backed draft fields (teaser_heading lives in options). */
     private const array TEXT_FIELDS = ['eyebrow', 'heading', 'intro', 'items'];
 
     public function run(): void

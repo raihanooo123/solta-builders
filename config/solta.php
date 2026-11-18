@@ -33,13 +33,15 @@ return [
     |
     | Users may open the Filament admin if they are flagged `is_admin`, or if
     | their email address is at one of these domains (exact match, so
-    | subdomains and look-alike domains are refused). Comma-separated.
+    | subdomains and look-alike domains are refused). Comma-separated, e.g.
+    | ADMIN_EMAIL_DOMAINS=soltabuilders.co.uk. Empty means flagged admins only;
+    | the launch check requires it to be set.
     |
     */
 
     'admin_email_domains' => array_values(array_filter(array_map(
         fn (string $domain): string => strtolower(trim($domain)),
-        explode(',', (string) env('ADMIN_EMAIL_DOMAINS', 'soltabuilders.co.uk')),
+        explode(',', (string) env('ADMIN_EMAIL_DOMAINS', '')),
     ))),
 
     /*
