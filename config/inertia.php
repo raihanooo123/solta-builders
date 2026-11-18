@@ -16,10 +16,16 @@ return [
     */
 
     'ssr' => [
-        'enabled' => true,
-        'url' => 'http://127.0.0.1:13714',
-        // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
+        // On for every environment. With `composer run dev` the Vite dev server
+        // renders (`/__inertia_ssr`); otherwise the built bundle served by
+        // `php artisan inertia:start-ssr` (Supervisor in production).
+        'enabled' => (bool) env('INERTIA_SSR_ENABLED', true),
+        'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
 
+        // Locally, fail loudly instead of silently falling back to client
+        // rendering, so browser-only code is caught. Off in production, where
+        // falling back keeps the page working if the SSR server is down.
+        'throw_on_error' => (bool) env('INERTIA_SSR_THROW_ON_ERROR', false),
     ],
 
     /*

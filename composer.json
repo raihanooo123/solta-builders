@@ -69,7 +69,8 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
-            "@test"
+            "@test",
+            "@test:ssr"
         ],
         "types:check": [
             "phpstan analyse"
@@ -99,6 +100,16 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "preview": [
+            "Composer\\Config::disableProcessTimeout",
+            "npm run build:ssr",
+            "@putenv SOLTA_DEV_PREVIEW=1",
+            "@php artisan dev"
+        ],
+        "test:ssr": [
+            "npm run build:ssr",
+            "@php artisan test --group=ssr"
         ]
     },
     "extra": {
@@ -119,5 +130,9 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "preview": "Production-like local run: built assets plus the standalone SSR server (no Vite dev server).",
+        "test:ssr": "Build the SSR bundle and check pages render on the server."
+    }
 }
