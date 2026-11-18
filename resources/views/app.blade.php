@@ -18,10 +18,29 @@
 
         @fonts
 
+        {{-- Hero background (the LCP image when present): fetch before the JS bundle runs. --}}
+        @if (! empty($preloadImage))
+            <link rel="preload" as="image" href="{{ $preloadImage['src'] }}" imagesrcset="{{ $preloadImage['srcset'] }}" imagesizes="100vw" fetchpriority="high">
+        @endif
+
+        {{-- Structured data in the initial HTML; </script> can't be injected (JSON_HEX_TAG). --}}
+        @if (! empty($jsonLd))
+            <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{-- Fallback head until SSR (step 10). Tagged `inertia` so the client replaces these on navigation. --}}
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            @isset($seo)
+                <title inertia>{{ $seo->title }}</title>
+                @if ($seo->description)
+                    <meta name="description" content="{{ $seo->description }}" inertia="description">
+                @endif
+                <link rel="canonical" href="{{ $seo->canonical }}" inertia="canonical">
+            @else
+                <title>{{ config('app.name', 'Laravel') }}</title>
+            @endisset
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

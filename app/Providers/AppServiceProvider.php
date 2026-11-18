@@ -12,6 +12,7 @@ use App\Models\InsurancePolicy;
 use App\Models\Lead;
 use App\Models\NavigationItem;
 use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\ProjectComparison;
 use App\Models\Redirect;
@@ -72,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
             'lead' => Lead::class,
             'navigation_item' => NavigationItem::class,
             'page' => Page::class,
+            'page_section' => PageSection::class,
             'project' => Project::class,
             'project_comparison' => ProjectComparison::class,
             'redirect' => Redirect::class,

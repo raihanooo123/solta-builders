@@ -4,6 +4,7 @@ namespace App\Data;
 
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\OpeningHours;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -47,12 +48,7 @@ class CompanyData extends Data
             ? new ContactLinkData($company->email, 'mailto:'.$company->email)
             : null;
 
-        $openingHours = [];
-        foreach ($company->opening_hours as $row) {
-            if (filled($row['days']) && filled($row['hours'])) {
-                $openingHours[] = new OpeningHoursData($row['days'], $row['hours']);
-            }
-        }
+        $openingHours = OpeningHours::fromSettings($company->opening_hours)->displayRows();
 
         $socials = [];
         foreach ($company->socials as $network => $url) {

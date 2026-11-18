@@ -1,10 +1,9 @@
 import { createInertiaApp } from '@inertiajs/react';
 import SiteLayout from '@/layouts/site-layout';
 
-const appName: string = import.meta.env.VITE_APP_NAME ?? '';
-
 void createInertiaApp({
-    title: (title) => (title ? `${title} | ${appName}` : appName),
+    // Pages pass their full title (the company name comes from settings, not env).
+    title: (title) => title,
     layout: () => SiteLayout,
     strictMode: true,
     progress: {
