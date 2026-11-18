@@ -5,8 +5,6 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Solta Builders design tokens
  * ----------------------------------------------------------------------------
@@ -114,16 +112,6 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
-    /* Starter-kit tokens, kept until those pages are removed */
-    --color-sidebar: var(--card);
-    --color-sidebar-foreground: var(--foreground);
-    --color-sidebar-primary: var(--secondary);
-    --color-sidebar-primary-foreground: var(--secondary-foreground);
-    --color-sidebar-accent: var(--accent);
-    --color-sidebar-accent-foreground: var(--accent-foreground);
-    --color-sidebar-border: var(--border);
-    --color-sidebar-ring: var(--ring);
 
     /* Typography (families come from the @fonts directive) */
     --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;

@@ -20,10 +20,6 @@ const badgeVariants = cva(
         success: "border-transparent bg-success-tint text-success",
         warning: "border-transparent bg-warning-tint text-warning",
         danger: "border-transparent bg-danger-tint text-danger",
-        /** @deprecated starter-kit aliases */
-        default: "border-transparent bg-emerald-50 text-emerald-800",
-        secondary: "border-transparent bg-charcoal-100 text-charcoal-800",
-        destructive: "border-transparent bg-danger-tint text-danger",
       },
     },
     defaultVariants: {

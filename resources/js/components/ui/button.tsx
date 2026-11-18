@@ -26,8 +26,6 @@ const buttonVariants = cva(
         ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
         link: "h-auto px-0 text-link underline decoration-1 underline-offset-4 hover:decoration-2",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        /** @deprecated starter-kit alias; renders as secondary */
-        default: "bg-secondary text-secondary-foreground hover:bg-secondary-hover",
       },
       size: {
         sm: "min-h-11 px-4 text-sm",
@@ -35,8 +33,6 @@ const buttonVariants = cva(
         lg: "min-h-12 px-6 text-base",
         xl: "min-h-14 px-8 text-lg",
         icon: "size-11",
-        /** @deprecated starter-kit alias for md */
-        default: "min-h-11 px-5 text-base",
       },
     },
     compoundVariants: [{ variant: "link", className: "min-h-0 px-0" }],
