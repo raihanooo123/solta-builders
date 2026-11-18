@@ -1,6 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
 import { ArrowRight, Hammer, Home, Phone, Ruler } from 'lucide-react';
-import { useState } from 'react';
 import { BlueprintDetail } from '@/components/site/blueprint-detail';
 import {
     Card,
@@ -36,7 +35,6 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { ProjectType, TrustSummaryData } from '@/generated/types';
-import { cn } from '@/lib/utils';
 
 type ProjectTypeBadge = {
     type: ProjectType;
@@ -48,8 +46,6 @@ type Props = {
     trustSummary: TrustSummaryData;
     projectTypeBadges: ProjectTypeBadge[];
 };
-
-type HeadingOption = 'heading-condensed' | 'heading-geometric';
 
 const tones: Tone[] = ['paper', 'sunken', 'white', 'emerald', 'charcoal'];
 
@@ -111,12 +107,10 @@ export default function DesignSystem({
     trustSummary,
     projectTypeBadges,
 }: Props) {
-    const [headingOption, setHeadingOption] =
-        useState<HeadingOption>('heading-condensed');
     const brand = usePage().props.brand;
 
     return (
-        <div className={headingOption}>
+        <div>
             <Head title="Design system">
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
@@ -130,124 +124,75 @@ export default function DesignSystem({
                             · local preview, sample copy
                         </span>
                     </p>
-                    <fieldset className="flex items-center gap-2 text-sm">
-                        <legend className="sr-only">
-                            Heading font for the whole page
-                        </legend>
-                        <span aria-hidden className="text-muted-foreground">
-                            Headings:
-                        </span>
-                        {(
-                            [
-                                ['heading-condensed', '(a) Barlow Condensed'],
-                                ['heading-geometric', '(b) Montserrat'],
-                            ] as const
-                        ).map(([value, label]) => (
-                            <label
-                                key={value}
-                                className={cn(
-                                    'cursor-pointer rounded-sm border-2 px-3 py-1.5 font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
-                                    headingOption === value
-                                        ? 'border-emerald-800 bg-emerald-800 text-white'
-                                        : 'border-charcoal-200 bg-white text-charcoal-900',
-                                )}
-                            >
-                                <input
-                                    type="radio"
-                                    name="heading-option"
-                                    value={value}
-                                    checked={headingOption === value}
-                                    onChange={() => setHeadingOption(value)}
-                                    className="sr-only"
-                                />
-                                {label}
-                            </label>
-                        ))}
-                    </fieldset>
                 </Container>
             </div>
 
-            {/* 1. Heading options side by side */}
+            {/* 1. Typography */}
             <Section tone="white" spacing="compact" aria-labelledby="ds-type">
                 <SectionHeader
                     id="ds-type"
                     eyebrow="Typography"
-                    title="Heading options"
-                    intro="Both use Barlow for body text. Uppercase is reserved for display sizes, eyebrows and short H1s."
+                    title="Type scale"
+                    intro="Montserrat for headings, Barlow for body text. Uppercase is reserved for display sizes, eyebrows and short H1s. Headings below are shown at full column width, as on a real page."
                 />
-                <div className="mt-10 grid gap-6 lg:grid-cols-2">
+                <div className="mt-10 flex flex-col gap-6">
                     {(
                         [
                             [
-                                'heading-condensed',
-                                '(a) Barlow Condensed',
-                                'Narrow, signage-like. Strong contrast with the wide "BUILDERS LTD" in the logo.',
+                                'Display · uppercase',
+                                'display',
+                                true,
+                                'Built to last',
                             ],
                             [
-                                'heading-geometric',
-                                '(b) Montserrat',
-                                'Wide geometric sans, echoing "BUILDERS LTD". Set at 80% size to balance its width.',
+                                'H1 · short, uppercase',
+                                'h1',
+                                true,
+                                'Loft conversions',
+                            ],
+                            ['H1', 'h1', false, 'House extensions in Luton'],
+                            [
+                                'H2',
+                                'h2',
+                                false,
+                                'Planning, building and finishing',
+                            ],
+                            [
+                                'H3',
+                                'h3',
+                                false,
+                                'Single-storey rear extensions',
+                            ],
+                            [
+                                'H4',
+                                'h4',
+                                false,
+                                'What happens at the site survey',
                             ],
                         ] as const
-                    ).map(([option, name, note]) => (
+                    ).map(([label, size, uppercase, text]) => (
                         <div
-                            key={option}
-                            className={cn(
-                                option,
-                                'flex flex-col gap-5 border bg-paper p-6',
-                            )}
+                            key={label}
+                            className="flex flex-col gap-2 border-b pb-6"
                         >
-                            <div className="flex items-baseline justify-between gap-3 border-b pb-3">
-                                <p className="font-semibold text-foreground">
-                                    {name}
-                                </p>
-                                <p className="text-right text-sm text-muted-foreground">
-                                    {note}
-                                </p>
-                            </div>
-                            <Heading as="p" size="display">
-                                Built to last
-                            </Heading>
-                            <Heading as="p" size="h1" uppercase>
-                                Loft conversions
-                            </Heading>
-                            <Heading as="p" size="h1">
-                                House extensions in Luton
-                            </Heading>
-                            <Heading as="p" size="h2">
-                                Planning, building and finishing
-                            </Heading>
-                            <Heading as="p" size="h3">
-                                Single-storey rear extensions
-                            </Heading>
-                            <Heading as="p" size="h4">
-                                What happens at the site survey
-                            </Heading>
-                            <Eyebrow>
-                                Covering London &amp; the Home Counties
-                            </Eyebrow>
-                            <p className="text-lead text-muted-foreground">
-                                Lead paragraph in Barlow. We manage the whole
-                                build, from groundworks to the final coat of
-                                paint.
+                            <p className="text-sm text-muted-foreground">
+                                {label}
                             </p>
-                            <p className="max-w-[65ch]">
-                                Body text in Barlow at 16px with 1.6 line
-                                height. Short paragraphs, plain British English
-                                and clear next steps keep the page easy to scan
-                                on a phone.
-                            </p>
-                            <div className="tone-emerald -mx-6 -mb-6 flex flex-col gap-4 p-6">
-                                <Eyebrow>On emerald</Eyebrow>
-                                <Heading as="p" size="h2">
-                                    Get a free, no-obligation quote
-                                </Heading>
-                                <p className="text-muted-foreground">
-                                    Secondary text on emerald uses emerald-100.
-                                </p>
-                            </div>
+                            <Heading as="p" size={size} uppercase={uppercase}>
+                                {text}
+                            </Heading>
                         </div>
                     ))}
+                    <Eyebrow>Covering London &amp; the Home Counties</Eyebrow>
+                    <p className="max-w-[65ch] text-lead text-muted-foreground">
+                        Lead paragraph in Barlow. We manage the whole build,
+                        from groundworks to the final coat of paint.
+                    </p>
+                    <p className="max-w-[65ch]">
+                        Body text in Barlow at 16px with 1.6 line height. Short
+                        paragraphs, plain British English and clear next steps
+                        keep the page easy to scan on a phone.
+                    </p>
                 </div>
             </Section>
 

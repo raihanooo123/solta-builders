@@ -13,19 +13,15 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             // Fonts are downloaded at build time and served from /build: no third-party requests.
-            // Montserrat and Barlow Condensed are the two heading candidates; drop the unused one once chosen.
             fonts: [
                 bunny('Barlow', {
                     weights: [400, 500, 600],
                     preload: [{ weight: 400 }],
                 }),
-                bunny('Barlow Condensed', {
-                    weights: [600, 700],
-                    preload: false,
-                }),
+                // Headings. 700 is preloaded: the H1 is usually the largest element above the fold.
                 bunny('Montserrat', {
                     weights: [600, 700],
-                    preload: false,
+                    preload: [{ weight: 700 }],
                 }),
             ],
         }),
