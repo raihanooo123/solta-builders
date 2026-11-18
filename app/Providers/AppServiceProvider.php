@@ -27,7 +27,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Fortify\Fortify;
 use Spatie\LaravelSettings\Events\SettingsSaved;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -39,10 +38,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // The public site has no user accounts; the admin uses Filament's own login at /admin.
-        // Fortify stays installed for the User model's traits but registers no routes
-        // (this also disables its passkey routes).
-        Fortify::ignoreRoutes();
+        //
     }
 
     /**
