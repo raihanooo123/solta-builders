@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\PageType;
+use App\Models\Concerns\FlushesPublicCache;
+use App\Models\Concerns\HasFaqs;
+use App\Models\Concerns\HasSeoMeta;
+use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\IsDemoContent;
+use Database\Factories\PageFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+#[Fillable(['type', 'title', 'slug', 'summary', 'body', 'show_in_footer', 'is_published', 'last_reviewed_on', 'sort_order', 'is_demo'])]
+class Page extends Model
+{
+    /** @use HasFactory<PageFactory> */
+    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, HasSlug, IsDemoContent;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => PageType::class,
+            'show_in_footer' => 'boolean',
+            'is_published' => 'boolean',
+            'last_reviewed_on' => 'date',
+        ];
+    }
+
+    protected function slugSourceAttribute(): string
+    {
+        return 'title';
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inFooter(Builder $query): void
+    {
+        $query->where('is_published', true)->where('show_in_footer', true);
+    }
+}

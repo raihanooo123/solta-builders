@@ -1,0 +1,311 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\BudgetBand;
+use App\Enums\EstimatorUnit;
+use App\Enums\InsuranceType;
+use App\Enums\ProjectType;
+use App\Enums\TestimonialSource;
+use App\Models\Accreditation;
+use App\Models\Area;
+use App\Models\EstimatorRule;
+use App\Models\Faq;
+use App\Models\InsurancePolicy;
+use App\Models\Project;
+use App\Models\ProjectComparison;
+use App\Models\Service;
+use App\Models\Testimonial;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Seeder;
+
+/**
+ * Sample content for building and testing the front end. Every record is flagged
+ * `is_demo` and hidden unless SHOW_DEMO_DATA=true. Names make the sample nature
+ * obvious so nothing can be mistaken for genuine reviews, memberships or prices.
+ *
+ * Re-running replaces all existing demo records.
+ */
+class DemoContentSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->removeExistingDemoContent();
+
+        $services = Service::query()->pluck('id', 'slug');
+        $areas = Area::query()->pluck('id', 'slug');
+
+        $this->seedProjects($services->all(), $areas->all());
+        $this->seedTestimonials($services->all());
+        $this->seedAccreditations();
+        $this->seedInsurance();
+        $this->seedEstimatorRules($services->all());
+        $this->seedFaqs();
+    }
+
+    private function removeExistingDemoContent(): void
+    {
+        /** @var list<class-string<Model>> $models */
+        $models = [
+            ProjectComparison::class, Testimonial::class, Project::class, Faq::class,
+            EstimatorRule::class, Accreditation::class, InsurancePolicy::class,
+        ];
+
+        foreach ($models as $model) {
+            $model::query()->withoutGlobalScopes()->where('is_demo', true)->get()->each->delete();
+        }
+    }
+
+    /**
+     * @param  array<string, int>  $services
+     * @param  array<string, int>  $areas
+     */
+    private function seedProjects(array $services, array $areas): void
+    {
+        $projects = [
+            [
+                'type' => ProjectType::Completed, 'service' => 'house-extensions', 'area' => 'harpenden',
+                'title' => 'Single-storey rear extension with roof lights',
+                'location_label' => 'Harpenden, Hertfordshire',
+                'summary' => 'A 5m-deep rear extension creating an open-plan kitchen, dining and family space.',
+                'brief' => 'The owners wanted a sociable kitchen that opened onto the garden.',
+                'challenge' => 'A shared drain ran beneath the footprint and needed diverting with water authority approval.',
+                'solution' => 'Drain diversion and build-over agreement, trench-fill foundations, steel goalpost frame and three flat roof lights.',
+                'outcome' => 'Around 30m² of additional living space, completed to programme.',
+                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 14, 'completed_on' => now()->subMonths(3),
+                'is_featured' => true,
+            ],
+            [
+                'type' => ProjectType::Completed, 'service' => 'loft-conversions', 'area' => 'luton',
+                'title' => 'Dormer loft conversion with en-suite',
+                'location_label' => 'Luton, Bedfordshire',
+                'summary' => 'A rear dormer adding a double bedroom and en-suite shower room.',
+                'brief' => 'A growing family needed a third bedroom without moving house.',
+                'challenge' => 'Limited head height over the existing staircase.',
+                'solution' => 'A new staircase above the existing flight and a full-width rear dormer with steel floor beams.',
+                'outcome' => 'A bright double bedroom with en-suite and eaves storage.',
+                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 10, 'completed_on' => now()->subMonths(6),
+                'is_featured' => true,
+            ],
+            [
+                'type' => ProjectType::PriorTeam, 'service' => 'house-renovations', 'area' => 'st-albans',
+                'title' => 'Victorian terrace full renovation',
+                'location_label' => 'St Albans, Hertfordshire',
+                'summary' => 'Complete refurbishment of a three-bedroom Victorian terrace, including rewiring, replumbing and a new kitchen.',
+                'challenge' => 'Extensive damp in the rear reception room and original lath-and-plaster ceilings.',
+                'solution' => 'Damp-proofing, new ceilings, a full rewire and replumb, and a new layout to the ground floor.',
+                'outcome' => 'A modernised home that keeps its period features.',
+                'budget_band' => BudgetBand::From100kTo250k, 'duration_weeks' => 20, 'completed_on' => now()->subYears(2),
+                'is_featured' => false,
+            ],
+            [
+                'type' => ProjectType::Example, 'service' => 'garage-conversions', 'area' => null,
+                'title' => 'Integral garage converted to a home office',
+                'location_label' => null,
+                'summary' => 'How a typical integral garage becomes an insulated, well-lit home office.',
+                'solution' => 'Infill the garage door opening with a window and cavity wall, insulate the floor, walls and ceiling, then add electrics and heating.',
+                'budget_band' => BudgetBand::From10kTo25k, 'duration_weeks' => 4, 'completed_on' => null,
+                'is_featured' => false,
+            ],
+            [
+                'type' => ProjectType::Example, 'service' => 'internal-alterations', 'area' => null,
+                'title' => 'Knock-through to create an open-plan ground floor',
+                'location_label' => null,
+                'summary' => 'Removing a load-bearing wall between kitchen and dining room, supported by a new steel beam.',
+                'solution' => 'Structural engineer’s calculations, building control notice, temporary propping, steel installation and making good.',
+                'budget_band' => BudgetBand::Under10k, 'duration_weeks' => 2, 'completed_on' => null,
+                'is_featured' => false,
+            ],
+        ];
+
+        foreach ($projects as $order => $data) {
+            $project = Project::query()->create([
+                'type' => $data['type'],
+                'service_id' => $services[$data['service']] ?? null,
+                'area_id' => $data['area'] !== null ? ($areas[$data['area']] ?? null) : null,
+                'title' => $data['title'],
+                'slug' => 'demo-'.str($data['title'])->slug(),
+                'location_label' => $data['location_label'],
+                'summary' => $data['summary'],
+                'brief' => $data['brief'] ?? null,
+                'challenge' => $data['challenge'] ?? null,
+                'solution' => $data['solution'],
+                'outcome' => $data['outcome'] ?? null,
+                'budget_band' => $data['budget_band'],
+                'duration_weeks' => $data['duration_weeks'],
+                'completed_on' => $data['completed_on'],
+                'is_featured' => $data['is_featured'],
+                'is_published' => true,
+                'sort_order' => $order,
+                'is_demo' => true,
+            ]);
+
+            if ($data['type'] !== ProjectType::Example) {
+                ProjectComparison::query()->create([
+                    'project_id' => $project->id,
+                    'caption' => 'Before and after (demo – add images in the admin)',
+                    'is_demo' => true,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, int>  $services
+     */
+    private function seedTestimonials(array $services): void
+    {
+        $testimonials = [
+            ['Demo Reviewer A', 'Harpenden', 'house-extensions', 5, TestimonialSource::Google,
+                'Sample review text. The team kept us updated every day and left the site tidy. Our new kitchen extension is exactly what we wanted.'],
+            ['Demo Reviewer B', 'Luton', 'loft-conversions', 5, TestimonialSource::Checkatrade,
+                'Sample review text. Clear quote, no surprises, and the loft was finished on the date they gave us.'],
+            ['Demo Reviewer C', 'Watford', 'bathroom-renovations', 4, TestimonialSource::Google,
+                'Sample review text. Great workmanship on our bathroom. A small delay on tiles, but they communicated it straight away.'],
+            ['Demo Reviewer D', 'St Albans', 'house-renovations', 5, TestimonialSource::Direct,
+                'Sample review text. Professional from survey to handover. We would use them again.'],
+        ];
+
+        foreach ($testimonials as $order => [$author, $location, $service, $rating, $source, $body]) {
+            Testimonial::query()->create([
+                'author_name' => $author,
+                'author_location' => $location,
+                'service_id' => $services[$service] ?? null,
+                'rating' => $rating,
+                'source' => $source,
+                'body' => $body,
+                'reviewed_on' => now()->subWeeks(($order + 1) * 5),
+                'is_featured' => $order < 2,
+                'is_published' => true,
+                'sort_order' => $order,
+                'is_demo' => true,
+            ]);
+        }
+    }
+
+    private function seedAccreditations(): void
+    {
+        Accreditation::query()->create([
+            'name' => 'Sample Trade Association',
+            'slug' => 'demo-sample-trade-association',
+            'description' => 'Demo accreditation for layout testing.',
+            'membership_number' => 'DEMO-0001',
+            'verification_url' => 'https://example.com/verify/demo-0001',
+            'issued_on' => now()->subMonths(3),
+            'expires_at' => now()->addMonths(9),
+            'is_published' => true,
+            'is_demo' => true,
+        ]);
+
+        Accreditation::query()->create([
+            'name' => 'Sample Expired Scheme',
+            'slug' => 'demo-sample-expired-scheme',
+            'description' => 'Demo accreditation that has expired, so it should never appear on the site.',
+            'membership_number' => 'DEMO-0002',
+            'issued_on' => now()->subYears(2),
+            'expires_at' => now()->subMonth(),
+            'is_published' => true,
+            'is_demo' => true,
+        ]);
+    }
+
+    private function seedInsurance(): void
+    {
+        InsurancePolicy::query()->create([
+            'type' => InsuranceType::PublicLiability,
+            'insurer' => 'Sample Insurer Ltd',
+            'policy_number' => 'DEMO-PL-0001',
+            'cover_amount' => 5_000_000,
+            'starts_at' => now()->subMonths(2),
+            'expires_at' => now()->addMonths(10),
+            'show_on_site' => true,
+            'notes' => 'Demo policy.',
+            'is_demo' => true,
+        ]);
+
+        InsurancePolicy::query()->create([
+            'type' => InsuranceType::EmployersLiability,
+            'insurer' => 'Sample Insurer Ltd',
+            'policy_number' => 'DEMO-EL-0001',
+            'cover_amount' => 10_000_000,
+            'starts_at' => now()->subYears(1)->subMonth(),
+            'expires_at' => now()->subMonth(),
+            'show_on_site' => true,
+            'notes' => 'Demo policy that has expired, so it should never appear on the site.',
+            'is_demo' => true,
+        ]);
+    }
+
+    /**
+     * @param  array<string, int>  $services
+     */
+    private function seedEstimatorRules(array $services): void
+    {
+        $finishes = ['standard' => 1, 'mid' => 1.15, 'premium' => 1.35];
+
+        $rules = [
+            ['house-extensions', 'Single-storey extension', EstimatorUnit::SquareMetre, 1800, 2600, 30000, [
+                ['key' => 'roof_lights', 'label' => 'Roof lights', 'low' => 1500, 'high' => 3500],
+                ['key' => 'bifold_doors', 'label' => 'Bi-fold or sliding doors', 'low' => 4000, 'high' => 9000],
+            ]],
+            ['loft-conversions', 'Dormer loft conversion', EstimatorUnit::Project, 45000, 65000, null, [
+                ['key' => 'en_suite', 'label' => 'En-suite shower room', 'low' => 6000, 'high' => 10000],
+            ]],
+            ['kitchen-renovations', 'Kitchen renovation (excluding units)', EstimatorUnit::Project, 8000, 15000, null, []],
+            ['bathroom-renovations', 'Bathroom renovation', EstimatorUnit::Project, 7000, 12000, null, [
+                ['key' => 'wet_room', 'label' => 'Wet room conversion', 'low' => 2000, 'high' => 4000],
+            ]],
+        ];
+
+        foreach ($rules as $order => [$service, $name, $unit, $low, $high, $minimum, $extras]) {
+            if (! isset($services[$service])) {
+                continue;
+            }
+
+            EstimatorRule::query()->create([
+                'service_id' => $services[$service],
+                'name' => $name,
+                'unit' => $unit,
+                'rate_low' => $low,
+                'rate_high' => $high,
+                'minimum_charge' => $minimum,
+                'finish_multipliers' => $finishes,
+                'extras' => $extras,
+                'prices_include_vat' => true,
+                'notes' => 'DEMO PRICING – placeholder figures, not Solta Builders rates. Replace before enabling the estimator.',
+                'is_active' => true,
+                'sort_order' => $order,
+                'is_demo' => true,
+            ]);
+        }
+    }
+
+    private function seedFaqs(): void
+    {
+        $extensions = Service::query()->where('slug', 'house-extensions')->first();
+        $lofts = Service::query()->where('slug', 'loft-conversions')->first();
+
+        $faqs = [
+            [$extensions, 'Do I need planning permission for an extension?',
+                'Demo answer. Many single-storey rear extensions fall under permitted development, but limits apply. We will confirm what your project needs before work starts.'],
+            [$extensions, 'How long does a single-storey extension take?',
+                'Demo answer. Build time depends on size and specification; we give you a programme with your quote.'],
+            [$lofts, 'Will I need to move out during a loft conversion?',
+                'Demo answer. Most of the work happens from the roof, so many households stay at home. We will discuss this at the survey.'],
+            [null, 'Are your quotes free?',
+                'Demo answer. Replace with the company’s actual quoting policy.'],
+        ];
+
+        foreach ($faqs as $order => [$parent, $question, $answer]) {
+            Faq::query()->create([
+                'faqable_type' => $parent?->getMorphClass(),
+                'faqable_id' => $parent?->getKey(),
+                'question' => $question,
+                'answer' => $answer,
+                'sort_order' => $order,
+                'is_published' => true,
+                'is_demo' => true,
+            ]);
+        }
+    }
+}

@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Models\Concerns;
+
+use App\Models\Faq;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+
+trait HasFaqs
+{
+    /**
+     * @return MorphMany<Faq, $this>
+     */
+    public function faqs(): MorphMany
+    {
+        return $this->morphMany(Faq::class, 'faqable')->orderBy('sort_order');
+    }
+}

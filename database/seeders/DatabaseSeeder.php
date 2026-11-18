@@ -3,23 +3,37 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\PublicCache;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
+     *
+     * Model events stay enabled: slugs, postcode normalisation and lead
+     * references are generated in model hooks.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            ServiceSeeder::class,
+            AreaSeeder::class,
+            CoverageRuleSeeder::class,
+            PageSeeder::class,
         ]);
+
+        if (! app()->isProduction()) {
+            $this->call(DemoContentSeeder::class);
+
+            if (! User::query()->where('email', 'test@example.com')->exists()) {
+                User::factory()->create([
+                    'name' => 'Test User',
+                    'email' => 'test@example.com',
+                ]);
+            }
+        }
+
+        PublicCache::flush();
     }
 }
