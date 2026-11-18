@@ -72,11 +72,12 @@ function SheetContent({
         )}
         {...props}
       >
-        {children}
-        <SheetPrimitive.Close className="absolute top-2.5 right-3 inline-flex size-11 items-center justify-center rounded-sm text-heading transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none">
+        {/* First in the DOM so Tab order matches its top-corner position. */}
+        <SheetPrimitive.Close className="absolute top-2.5 right-3 z-10 inline-flex size-11 items-center justify-center rounded-sm text-heading transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none">
           <XIcon className="size-6" aria-hidden="true" />
           <span className="sr-only">{closeLabel}</span>
         </SheetPrimitive.Close>
+        {children}
       </SheetPrimitive.Content>
     </SheetPortal>
   )
