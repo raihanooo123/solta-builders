@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Data\BrandData;
+use App\Settings\CompanySettings;
+use App\Support\PublicCache;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,11 +40,11 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'brand' => fn (): array => PublicCache::remember('shared.brand', function (): array {
+                $company = app(CompanySettings::class);
+
+                return BrandData::fromBrand($company->brand(), $company->trading_name)->toArray();
+            }),
         ];
     }
 }

@@ -5,39 +5,107 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Solta Builders design tokens
+ * ----------------------------------------------------------------------------
+ * Brand scales come from the logo (emerald #004A36, gold #B7860B). Every text
+ * pairing defined by the section tones below has been checked against WCAG 2.2
+ * AA (4.5:1 text, 3:1 focus rings and input borders).
+ *
+ * Rule: gold-500 is never text on light surfaces (2.97:1 on paper). Use
+ * --accent-text (gold-700 on light, gold-300 on dark) for gold-coloured text.
+ */
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    /* Brand scales */
+    --color-emerald-50: #eef5f2;
+    --color-emerald-100: #d5e8e0;
+    --color-emerald-200: #a9d0c0;
+    --color-emerald-300: #7db8a2;
+    --color-emerald-500: #1f7a5c;
+    --color-emerald-600: #0b6a4e;
+    --color-emerald-700: #005c43;
+    --color-emerald-800: #004a36;
+    --color-emerald-900: #003a2b;
+    --color-emerald-950: #00271d;
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --color-gold-50: #fbf6e9;
+    --color-gold-100: #f6ebcd;
+    --color-gold-200: #ead39a;
+    --color-gold-300: #d4a63a;
+    --color-gold-500: #b7860b;
+    --color-gold-600: #9a7009;
+    --color-gold-700: #7a5a07;
+    --color-gold-800: #5e4505;
 
+    --color-charcoal-100: #e6e7e9;
+    --color-charcoal-200: #cfd2d5;
+    --color-charcoal-300: #a3a8ae;
+    --color-charcoal-500: #62676e;
+    --color-charcoal-600: #4a4e54;
+    --color-charcoal-800: #2b2e32;
+    --color-charcoal-900: #1f2124;
+    --color-charcoal-950: #151618;
+
+    --color-paper: #f6f4ef;
+    --color-paper-sunken: #ece8df;
+
+    --color-success: #1b6f37;
+    --color-success-tint: #e7f3ea;
+    --color-warning: #8a5a00;
+    --color-warning-tint: #fbf1dd;
+    --color-danger: #b42318;
+    --color-danger-tint: #fbeae8;
+
+    /* Layout */
+    --container-site: 80rem;
+    --container-site-narrow: 48rem;
+    --container-site-wide: 90rem;
+    --spacing-section: clamp(4rem, 2.35rem + 7.04vw, 7.5rem);
+    --spacing-section-sm: clamp(2.5rem, 1.6rem + 3.85vw, 4.5rem);
+    --spacing-gutter: var(--gutter);
+
+    /* Shape and motion */
+    --radius: 0.125rem;
+    --radius-sm: 0.125rem;
+    --radius-md: 0.125rem;
+    --radius-lg: 0.125rem;
+    --ease-site: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --animate-duration-fast: 150ms;
+    --animate-duration-base: 250ms;
+}
+
+/*
+ * `inline` makes utilities reference the underlying variable directly (e.g.
+ * color: var(--heading)) so it resolves inside each .tone-* / .heading-* scope.
+ * Without it, var() would be resolved once on :root and tones would not apply.
+ */
+@theme inline {
+    /* Semantic colours (resolved per section tone) */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+    --color-heading: var(--heading);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-subtle-foreground: var(--subtle-foreground);
+    --color-link: var(--link);
+    --color-accent-text: var(--accent-text);
+    --color-rule: var(--rule);
 
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
 
     --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
+    --color-secondary-hover: var(--secondary-hover);
     --color-secondary-foreground: var(--secondary-foreground);
 
     --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
@@ -45,99 +113,212 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
+    /* Typography (families come from the @fonts directive) */
+    --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+    --font-heading:
+        var(--heading-family), var(--font-barlow), ui-sans-serif, system-ui,
+        sans-serif;
 
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
+    /*
+     * Fluid heading scale for Montserrat, from 375px to 1280px viewports.
+     * Minimums are measured: at 375px (343px column) "House extensions in Luton"
+     * sets on two lines at the H1 size, and "BUILT TO LAST" on one at display size.
+     */
+    --text-display: clamp(2rem, 0.964rem + 4.42vw, 4.5rem);
+    --text-display--line-height: 1;
+    --text-h1: clamp(1.75rem, 1.128rem + 2.652vw, 3.25rem);
+    --text-h1--line-height: 1.1;
+    --text-h2: clamp(1.5rem, 1.138rem + 1.547vw, 2.375rem);
+    --text-h2--line-height: 1.15;
+    --text-h3: clamp(1.25rem, 1.146rem + 0.442vw, 1.5rem);
+    --text-h3--line-height: 1.25;
+    --text-h4: 1.125rem;
+    --text-h4--line-height: 1.3;
+    --text-eyebrow: 0.8125rem;
+    --text-eyebrow--line-height: 1.2;
+    --text-eyebrow--letter-spacing: 0.14em;
+    --text-lead: clamp(1.125rem, 1.08rem + 0.21vw, 1.25rem);
+    --text-lead--line-height: 1.6;
 }
 
+/*
+ * Section tones. :root is the paper tone; each .tone-* class re-points the
+ * semantic tokens so everything inside adapts without per-component variants.
+ */
+:root,
+.tone-paper,
+.tone-sunken,
+.tone-white {
+    --background: var(--color-paper);
+    --foreground: var(--color-charcoal-900);
+    --heading: var(--color-emerald-800);
+    --muted-foreground: var(--color-charcoal-600);
+    --subtle-foreground: var(--color-charcoal-500);
+    --link: var(--color-emerald-700);
+    --accent-text: var(--color-gold-700);
+    --rule: var(--color-gold-500);
+    --grid-line: color-mix(in oklab, var(--color-gold-500) 9%, transparent);
+    --grid-line-strong: color-mix(
+        in oklab,
+        var(--color-gold-500) 18%,
+        transparent
+    );
+
+    --card: #ffffff;
+    --card-foreground: var(--color-charcoal-900);
+    --popover: #ffffff;
+    --popover-foreground: var(--color-charcoal-900);
+
+    --primary: var(--color-gold-500);
+    --primary-hover: var(--color-gold-300);
+    --primary-foreground: var(--color-charcoal-950);
+    --secondary: var(--color-emerald-800);
+    --secondary-hover: var(--color-emerald-900);
+    --secondary-foreground: #ffffff;
+
+    --muted: var(--color-paper-sunken);
+    --accent: var(--color-emerald-50);
+    --accent-foreground: var(--color-emerald-800);
+    --destructive: var(--color-danger);
+    --destructive-foreground: #ffffff;
+
+    --border: var(--color-charcoal-200);
+    --input: var(--color-charcoal-500);
+    --ring: var(--color-emerald-800);
+}
+
+.tone-sunken {
+    --background: var(--color-paper-sunken);
+    --muted: var(--color-paper);
+}
+
+.tone-white {
+    --background: #ffffff;
+    --card: var(--color-paper);
+}
+
+.tone-emerald,
+.tone-charcoal {
+    --foreground: #ffffff;
+    --heading: #ffffff;
+    --accent-text: var(--color-gold-300);
+    --rule: var(--color-gold-300);
+    --link: var(--color-gold-200);
+    --ring: var(--color-gold-200);
+
+    --primary: var(--color-gold-500);
+    --primary-hover: var(--color-gold-300);
+    --primary-foreground: var(--color-charcoal-950);
+    --secondary: #ffffff;
+    --secondary-hover: var(--color-emerald-50);
+    --secondary-foreground: var(--color-emerald-800);
+
+    --card-foreground: #ffffff;
+    --popover: #ffffff;
+    --popover-foreground: var(--color-charcoal-900);
+    --accent-foreground: #ffffff;
+    --destructive: var(--color-danger);
+    --destructive-foreground: #ffffff;
+    --border: color-mix(in oklab, #ffffff 18%, transparent);
+    --input: color-mix(in oklab, #ffffff 60%, transparent);
+}
+
+.tone-emerald {
+    --background: var(--color-emerald-800);
+    --muted-foreground: var(--color-emerald-100);
+    --subtle-foreground: var(--color-emerald-100);
+    --card: var(--color-emerald-900);
+    --muted: var(--color-emerald-900);
+    --accent: var(--color-emerald-700);
+    --grid-line: color-mix(in oklab, var(--color-gold-300) 12%, transparent);
+    --grid-line-strong: color-mix(
+        in oklab,
+        var(--color-gold-300) 24%,
+        transparent
+    );
+}
+
+.tone-charcoal {
+    --background: var(--color-charcoal-900);
+    --muted-foreground: var(--color-charcoal-300);
+    --subtle-foreground: var(--color-charcoal-300);
+    --card: var(--color-charcoal-800);
+    --muted: var(--color-charcoal-800);
+    --accent: var(--color-charcoal-800);
+    --grid-line: color-mix(in oklab, var(--color-gold-300) 9%, transparent);
+    --grid-line-strong: color-mix(
+        in oklab,
+        var(--color-gold-300) 18%,
+        transparent
+    );
+}
+
+/*
+ * Headings: Montserrat, a wide geometric sans echoing "BUILDERS LTD" in the logo.
+ * Tracking is tightened for mixed case and opened up for uppercase.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --heading-family: var(--font-montserrat);
+    --heading-tracking: -0.01em;
+    --heading-tracking-caps: 0.06em;
 }
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+@utility bg-blueprint {
+    background-image:
+        linear-gradient(var(--grid-line-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line-strong) 1px, transparent 1px),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:
+        120px 120px,
+        120px 120px,
+        24px 24px,
+        24px 24px;
+    background-position: -1px -1px;
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background font-sans text-base text-foreground;
+    }
+
+    .tone-paper,
+    .tone-sunken,
+    .tone-white,
+    .tone-emerald,
+    .tone-charcoal {
+        background-color: var(--background);
+        color: var(--foreground);
+    }
+
+    /* One focus style everywhere: 3px ring in the tone's --ring colour (≥ 3:1 on every tone). */
+    :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background-color: var(--color-gold-200);
+        color: var(--color-charcoal-950);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }

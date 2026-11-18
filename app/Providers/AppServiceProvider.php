@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Accreditation;
 use App\Models\Area;
+use App\Models\Brand;
 use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
@@ -27,6 +28,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\LaravelSettings\Events\SettingsSaved;
+use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -47,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMorphMap();
 
         Event::listen(SettingsSaved::class, fn () => PublicCache::flush());
+        Event::listen(ConversionHasBeenCompletedEvent::class, fn () => PublicCache::flush());
+        Media::saved(fn () => PublicCache::flush());
+        Media::deleted(fn () => PublicCache::flush());
     }
 
     /**
@@ -57,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'accreditation' => Accreditation::class,
             'area' => Area::class,
+            'brand' => Brand::class,
             'coverage_rule' => CoverageRule::class,
             'estimator_rule' => EstimatorRule::class,
             'faq' => Faq::class,

@@ -1,0 +1,79 @@
+import { usePage } from '@inertiajs/react';
+import type { BrandData, LogoImageData } from '@/generated/types';
+import { cn } from '@/lib/utils';
+import { isDarkTone, useTone } from './tone';
+
+type LogoProps = {
+    variant?: 'stacked' | 'horizontal' | 'mark';
+    /** Rendered height in px; width follows the image's aspect ratio. */
+    height?: number;
+    /** Override the brand from shared props (used by the design preview). */
+    brand?: BrandData;
+    className?: string;
+};
+
+/**
+ * The company logo, from CompanySettings media (shared as `brand`).
+ * Horizontal and mark fall back to the stacked logo until uploaded. On dark
+ * tones, a logo with a solid background sits on a white panel.
+ */
+export function Logo({
+    variant = 'stacked',
+    height = 48,
+    brand,
+    className,
+}: LogoProps) {
+    const shared = usePage().props.brand;
+    const data = brand ?? shared;
+    const tone = useTone();
+    const image: LogoImageData | null | undefined = data?.[variant];
+    const name = data?.name ?? '';
+
+    if (!image) {
+        return (
+            <span
+                className={cn(
+                    'font-heading text-2xl font-bold tracking-[0.04em] text-heading uppercase',
+                    className,
+                )}
+            >
+                {name}
+            </span>
+        );
+    }
+
+    const width =
+        image.height > 0
+            ? Math.round((image.width / image.height) * height)
+            : undefined;
+    const needsPanel = image.hasOpaqueBackground && isDarkTone(tone);
+
+    const img = (
+        <img
+            src={image.src}
+            srcSet={image.srcset}
+            sizes={width ? `${width}px` : undefined}
+            width={width}
+            height={height}
+            alt={name}
+            decoding="async"
+            className="block h-full w-auto"
+            style={{ height }}
+        />
+    );
+
+    if (needsPanel) {
+        return (
+            <span
+                className={cn(
+                    'inline-block rounded-sm bg-white p-2',
+                    className,
+                )}
+            >
+                {img}
+            </span>
+        );
+    }
+
+    return <span className={cn('inline-block', className)}>{img}</span>;
+}

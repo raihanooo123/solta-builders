@@ -12,9 +12,16 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
+            // Fonts are downloaded at build time and served from /build: no third-party requests.
             fonts: [
-                bunny('Instrument Sans', {
+                bunny('Barlow', {
                     weights: [400, 500, 600],
+                    preload: [{ weight: 400 }],
+                }),
+                // Headings. 700 is preloaded: the H1 is usually the largest element above the fold.
+                bunny('Montserrat', {
+                    weights: [600, 700],
+                    preload: [{ weight: 700 }],
                 }),
             ],
         }),
@@ -50,6 +57,7 @@ export default defineConfig({
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            'resources/js/generated/**',
         ],
         options: {
             denyWarnings: true,
@@ -68,6 +76,7 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'resources/js/generated/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

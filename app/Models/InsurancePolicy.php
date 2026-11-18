@@ -17,6 +17,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
+ * @property InsuranceType $type
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable $expires_at
  *
