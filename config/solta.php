@@ -42,4 +42,16 @@ return [
         explode(',', (string) env('ADMIN_EMAIL_DOMAINS', 'soltabuilders.co.uk')),
     ))),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Local preview
+    |--------------------------------------------------------------------------
+    |
+    | Set by `composer run preview`: `php artisan dev` runs the standalone SSR
+    | server with built assets instead of the Vite dev server.
+    |
+    */
+
+    'dev_preview' => (bool) env('SOLTA_DEV_PREVIEW', false),
+
 ];

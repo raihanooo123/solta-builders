@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Support\PublicCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -40,7 +41,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // `composer run preview`: built assets with the standalone SSR server,
+        // instead of the Vite dev server (which renders SSR itself in `dev`).
+        if ($this->app->runningInConsole() && config('solta.dev_preview')) {
+            DevCommands::except('vite');
+            DevCommands::artisan('inertia:start-ssr', 'ssr');
+        }
     }
 
     /**
