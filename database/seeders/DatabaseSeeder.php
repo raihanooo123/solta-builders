@@ -22,13 +22,14 @@ class DatabaseSeeder extends Seeder
             AreaSeeder::class,
             CoverageRuleSeeder::class,
             PageSeeder::class,
+            NavigationSeeder::class,
         ]);
 
         if (! app()->isProduction()) {
             $this->call(DemoContentSeeder::class);
 
             if (! User::query()->where('email', 'test@example.com')->exists()) {
-                User::factory()->create([
+                User::factory()->admin()->create([
                     'name' => 'Test User',
                     'email' => 'test@example.com',
                 ]);

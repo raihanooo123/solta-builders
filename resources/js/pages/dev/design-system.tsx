@@ -116,7 +116,7 @@ export default function DesignSystem({
             </Head>
 
             {/* Toolbar */}
-            <div className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+            <div className="border-b bg-white">
                 <Container className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <p className="font-heading text-lg font-bold text-heading uppercase">
                         Design system{' '}

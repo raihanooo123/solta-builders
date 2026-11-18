@@ -10,6 +10,11 @@ type LogoProps = {
     /** Override the brand from shared props (used by the design preview). */
     brand?: BrandData;
     className?: string;
+    /**
+     * Height classes for a responsive size (e.g. "h-12 lg:h-14"). `height` then
+     * only sets the intrinsic size attributes, so pass the largest height used.
+     */
+    imgClassName?: string;
 };
 
 /**
@@ -22,6 +27,7 @@ export function Logo({
     height = 48,
     brand,
     className,
+    imgClassName,
 }: LogoProps) {
     const shared = usePage().props.brand;
     const data = brand ?? shared;
@@ -57,8 +63,8 @@ export function Logo({
             height={height}
             alt={name}
             decoding="async"
-            className="block h-full w-auto"
-            style={{ height }}
+            className={cn('block w-auto', imgClassName ?? 'h-full')}
+            style={imgClassName ? undefined : { height }}
         />
     );
 

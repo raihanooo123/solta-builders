@@ -7,8 +7,9 @@ use App\Models\Page;
 use Illuminate\Database\Seeder;
 
 /**
- * Creates the legal page records the footer needs. They are seeded unpublished
- * with no body: the wording must be written and reviewed before publishing.
+ * Creates the legal page records the footer needs, and the About page the header
+ * links to. They are seeded unpublished with no body: the wording must be written
+ * and reviewed before publishing (menus hide links to unpublished pages).
  */
 class PageSeeder extends Seeder
 {
@@ -42,5 +43,19 @@ class PageSeeder extends Seeder
                 ],
             );
         }
+
+        Page::query()->firstOrCreate(
+            ['slug' => 'about-us'],
+            [
+                'type' => PageType::Content,
+                'title' => 'About Us',
+                'summary' => 'Who we are and how we work.',
+                'body' => null,
+                'show_in_footer' => false,
+                'is_published' => false,
+                'sort_order' => 0,
+                'is_demo' => false,
+            ],
+        );
     }
 }

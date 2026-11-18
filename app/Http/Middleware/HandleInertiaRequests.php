@@ -2,10 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Site\BuildNavigation;
 use App\Data\BrandData;
+use App\Data\CompanyData;
 use App\Settings\CompanySettings;
+use App\Settings\SiteSettings;
 use App\Support\PublicCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -38,13 +42,31 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        return parent::share($request);
+    }
+
+    /**
+     * Site-wide data the client keeps across visits: the logo, company details,
+     * menus and interface wording. Cached server-side; the cache is cleared when
+     * content or settings change.
+     *
+     * @return array<string, mixed>
+     */
+    public function shareOnce(Request $request): array
+    {
         return [
-            ...parent::share($request),
+            ...parent::shareOnce($request),
             'brand' => fn (): array => PublicCache::remember('shared.brand', function (): array {
                 $company = app(CompanySettings::class);
 
                 return BrandData::fromBrand($company->brand(), $company->trading_name)->toArray();
             }),
+            'company' => fn (): array => PublicCache::remember('shared.company', fn (): array => CompanyData::fromSettings(
+                app(CompanySettings::class),
+                app(SiteSettings::class),
+            )->toArray()),
+            'navigation' => fn (): array => PublicCache::remember('shared.navigation', fn (): array => app(BuildNavigation::class)()->toArray()),
+            'translations' => fn (): array => Arr::dot(['site' => (array) trans('site')]),
         ];
     }
 }
