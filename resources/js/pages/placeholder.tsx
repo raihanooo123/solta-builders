@@ -16,7 +16,7 @@ export default function Placeholder({ title }: { title: string }) {
 
     return (
         <>
-            <Head title={title}>
+            <Head title={`${title} | ${company.tradingName}`}>
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
             <Section tone="paper" blueprint aria-labelledby="page-title">

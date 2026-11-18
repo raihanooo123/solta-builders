@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use Carbon\CarbonImmutable;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,6 +21,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
+ * @property ProjectType $type
+ * @property BudgetBand|null $budget_band
+ * @property CarbonImmutable|null $completed_on
+ *
  * Portfolio entry. Non-`completed` types must carry their public disclosure (see ProjectType).
  */
 #[Fillable([

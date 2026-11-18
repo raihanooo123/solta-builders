@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             CoverageRuleSeeder::class,
             PageSeeder::class,
             NavigationSeeder::class,
+            HomeContentSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

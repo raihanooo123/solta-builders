@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * @property AreaType $type
+ * @property bool $show_page
+ *
  * Region → county → town hierarchy. A public page exists only when `show_page` is true.
  */
 #[Fillable(['parent_id', 'type', 'name', 'slug', 'intro', 'body', 'latitude', 'longitude', 'show_page', 'sort_order', 'is_demo'])]

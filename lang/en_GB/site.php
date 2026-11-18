@@ -49,6 +49,23 @@ return [
         'copyright' => '© :year :name',
     ],
 
+    'days' => [
+        'monday' => 'Monday',
+        'tuesday' => 'Tuesday',
+        'wednesday' => 'Wednesday',
+        'thursday' => 'Thursday',
+        'friday' => 'Friday',
+        'saturday' => 'Saturday',
+        'sunday' => 'Sunday',
+    ],
+
+    'hours' => [
+        'day_range' => ':first to :last',
+        'day_pair' => ':first and :second',
+        'period' => ':opens to :closes',
+        'closed' => 'Closed',
+    ],
+
     'socials' => [
         'facebook' => 'Facebook',
         'instagram' => 'Instagram',
@@ -61,6 +78,20 @@ return [
         'checkatrade' => 'Checkatrade',
         'trustpilot' => 'Trustpilot',
         'google' => 'Google',
+    ],
+
+    'home' => [
+        'call' => 'Call :phone',
+        'postcode_label' => 'Your postcode',
+        'postcode_hint' => 'For example, LU1 1AA',
+        'postcode_submit' => 'Check',
+        'check_postcode' => 'Check your postcode',
+        'step' => 'Step :number',
+        'all_services' => 'View all services',
+        'all_projects' => 'View all projects',
+        'rating' => 'Rated :rating out of 5',
+        'review_source' => 'Review on :source',
+        'reviewed' => 'Reviewed :date',
     ],
 
     'placeholder' => [

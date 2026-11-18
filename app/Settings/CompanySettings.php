@@ -35,12 +35,14 @@ class CompanySettings extends Settings
     public string $service_area_label;
 
     /**
-     * Each item has `days` and `hours` keys, e.g. ['days' => 'Mon–Fri', 'hours' => '8am–6pm'].
+     * One entry per day: `day` (Weekday value), `closed`, and `periods` of
+     * `opens`/`closes` 24-hour times (more than one period for split hours).
+     * Read through App\Support\OpeningHours, which ignores invalid entries.
      *
      * Typed with @phpstan-var because spatie/laravel-settings reads @var to build
      * per-item casts and fails on typed arrays.
      *
-     * @phpstan-var list<array{days: string, hours: string}>
+     * @phpstan-var list<array{day: string, closed: bool, periods: list<array{opens: string, closes: string}>}>
      */
     public array $opening_hours;
 

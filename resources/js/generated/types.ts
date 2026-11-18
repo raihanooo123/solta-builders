@@ -1,4 +1,22 @@
+export type AreaGroupData = {
+name: string,
+href: string | null,
+areas: AreaLinkData[],
+};
+export type AreaLinkData = {
+name: string,
+href: string | null,
+};
 export type AreaType = 'region' | 'county' | 'town';
+export type AreasSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+coverageLabel: string,
+groups: AreaGroupData[],
+checkPostcode: ContactLinkData,
+};
 export type BrandData = {
 name: string,
 stacked: LogoImageData | null,
@@ -27,14 +45,52 @@ href: string,
 };
 export type CoverageOutcome = 'covered' | 'on_request' | 'not_covered';
 export type CoverageRuleType = 'postcode_area' | 'postcode_district' | 'radius';
+export type CtaBandSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+cta: ContactLinkData,
+phone: ContactLinkData | null,
+};
 export type CustomerType = 'homeowner' | 'landlord' | 'business' | 'developer' | 'other';
 export type EstimatorUnit = 'sqm' | 'linear_m' | 'item' | 'room' | 'project';
+export type FaqData = {
+question: string,
+answer: string,
+};
+export type FaqsSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+faqs: FaqData[],
+};
 export type HeaderNavigationItemData = {
 label: string,
 href: string | null,
 isExternal: boolean,
 links: NavigationLinkData[],
 serviceGroups: NavigationGroupData[],
+};
+export type HeroSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+tone: string,
+cta: ContactLinkData,
+phone: ContactLinkData | null,
+teaserHeading: string | null,
+teaserAction: string | null,
+background: ImageData | null,
+};
+export type ImageData = {
+src: string,
+srcset: string,
+width: number,
+height: number,
+alt: string,
 };
 export type InsuranceType = 'public_liability' | 'employers_liability' | 'contractors_all_risk' | 'professional_indemnity';
 export type LeadStatus = 'new' | 'contacted' | 'site_visit_booked' | 'quoted' | 'won' | 'lost' | 'spam';
@@ -67,13 +123,83 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band';
 export type PageType = 'legal' | 'content';
+export type ProcessSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+steps: ProcessStepData[],
+};
+export type ProcessStepData = {
+title: string,
+body: string | null,
+};
+export type ProjectCardData = {
+title: string,
+href: string,
+summary: string,
+locationLabel: string | null,
+serviceName: string | null,
+badge: string | null,
+disclosure: string | null,
+image: ImageData | null,
+};
 export type ProjectType = 'completed' | 'prior_team' | 'example';
+export type ProjectsSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+projects: ProjectCardData[],
+allHref: string,
+};
+export type SeoData = {
+title: string,
+description: string | null,
+canonical: string,
+};
+export type ServiceCardData = {
+name: string,
+summary: string,
+href: string,
+image: ImageData | null,
+};
+export type ServiceCategoryCardData = {
+name: string,
+summary: string | null,
+services: ServiceCardData[],
+};
+export type ServicesSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+categories: ServiceCategoryCardData[],
+allHref: string | null,
+};
 export type SocialLinkData = {
 network: string,
 url: string,
 };
+export type TestimonialCardData = {
+body: string,
+authorName: string,
+authorLocation: string | null,
+rating: number | null,
+sourceLabel: string | null,
+sourceUrl: string | null,
+reviewedOn: string | null,
+};
 export type TestimonialSource = 'google' | 'checkatrade' | 'trustpilot' | 'mybuilder' | 'houzz' | 'facebook' | 'direct';
+export type TestimonialsSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+testimonials: TestimonialCardData[],
+};
 export type TrustAccreditationData = {
 name: string,
 membershipNumber: string | null,
@@ -84,6 +210,10 @@ export type TrustInsuranceData = {
 label: string,
 cover: string,
 };
+export type TrustStripSectionData = {
+type: PageSectionType,
+trust: TrustSummaryData,
+};
 export type TrustSummaryData = {
 averageRating: number | null,
 reviewCount: number,
@@ -91,3 +221,4 @@ accreditations: TrustAccreditationData[],
 insurance: TrustInsuranceData[],
 coverageLabel: string,
 };
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';

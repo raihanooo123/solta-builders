@@ -21,6 +21,12 @@ class SiteSettings extends Settings
 
     public ?string $analytics_id;
 
+    /** Home page <title>; falls back to the trading name. */
+    public ?string $home_title;
+
+    /** Home page meta description; omitted when empty. */
+    public ?string $home_description;
+
     public static function group(): string
     {
         return 'site';

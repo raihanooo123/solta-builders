@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TestimonialSource;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\IsDemoContent;
+use Carbon\CarbonImmutable;
 use Database\Factories\TestimonialFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -14,6 +15,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property TestimonialSource $source
+ * @property int|null $rating
+ * @property CarbonImmutable|null $reviewed_on
+ *
  * A genuine customer review. Must not be written, edited for sentiment or incentivised (DMCC Act 2024).
  */
 #[Fillable([

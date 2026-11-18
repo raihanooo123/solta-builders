@@ -39,11 +39,12 @@ test('unusable contact details are left out rather than linked', function () {
     expect($data->phone)->toBeNull()->and($data->email)->toBeNull();
 });
 
-test('only complete opening hours and https social links are kept', function () {
+test('opening hours are shown as merged rows and only https social links are kept', function () {
     $data = companyData([
         'opening_hours' => [
-            ['days' => 'Monday to Friday', 'hours' => '8am to 6pm'],
-            ['days' => 'Sunday', 'hours' => ''],
+            ['day' => 'monday', 'closed' => false, 'periods' => [['opens' => '08:00', 'closes' => '18:00']]],
+            ['day' => 'tuesday', 'closed' => false, 'periods' => [['opens' => '08:00', 'closes' => '18:00']]],
+            ['day' => 'sunday', 'closed' => true, 'periods' => []],
         ],
         'socials' => [
             'facebook' => 'https://facebook.com/example',
@@ -52,8 +53,8 @@ test('only complete opening hours and https social links are kept', function () 
         ],
     ]);
 
-    expect($data->openingHours)->toHaveCount(1)
-        ->and($data->openingHours[0]->days)->toBe('Monday to Friday')
+    expect(array_map(fn ($row) => [$row->days, $row->hours], $data->openingHours))
+        ->toBe([['Monday and Tuesday', '8am to 6pm'], ['Sunday', 'Closed']])
         ->and($data->socials)->toHaveCount(1)
         ->and($data->socials[0]->network)->toBe('facebook');
 });
