@@ -26,4 +26,20 @@ return [
 
     'public_cache_ttl' => (int) env('PUBLIC_CACHE_TTL', 86400),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin access
+    |--------------------------------------------------------------------------
+    |
+    | Users may open the Filament admin if they are flagged `is_admin`, or if
+    | their email address is at one of these domains (exact match, so
+    | subdomains and look-alike domains are refused). Comma-separated.
+    |
+    */
+
+    'admin_email_domains' => array_values(array_filter(array_map(
+        fn (string $domain): string => strtolower(trim($domain)),
+        explode(',', (string) env('ADMIN_EMAIL_DOMAINS', 'soltabuilders.co.uk')),
+    ))),
+
 ];

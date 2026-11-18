@@ -1,0 +1,88 @@
+<?php
+
+use App\Http\Middleware\PlaceholderPage;
+use App\Models\Area;
+use App\Models\Page;
+use App\Models\Project;
+use App\Models\Service;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * Every route behind the placeholder middleware, with a public record bound
+ * to each parameter. A new placeholder route with an unknown parameter fails
+ * here until a fixture is added.
+ *
+ * @return array<string, string>
+ */
+function placeholderUrls(): array
+{
+    $fixtures = [
+        'service' => fn () => Service::factory()->create()->slug,
+        'area' => fn () => Area::factory()->create(['show_page' => true])->slug,
+        'project' => fn () => Project::factory()->create()->slug,
+        'page' => fn () => Page::factory()->create()->slug,
+    ];
+
+    $urls = [];
+
+    foreach (Route::getRoutes()->getRoutes() as $route) {
+        /** @var RoutingRoute $route */
+        if (! in_array(PlaceholderPage::class, $route->gatherMiddleware(), true)) {
+            continue;
+        }
+
+        $parameters = [];
+        foreach ($route->parameterNames() as $name) {
+            expect(array_key_exists($name, $fixtures))->toBeTrue("Add a fixture for placeholder route parameter [{$name}].");
+            $parameters[$name] = $fixtures[$name]();
+        }
+
+        $urls[(string) $route->getName()] = route((string) $route->getName(), $parameters, absolute: false);
+    }
+
+    return $urls;
+}
+
+test('placeholder routes exist for every page the menus link to', function () {
+    expect(array_keys(placeholderUrls()))->toContain(
+        'services.index', 'services.show', 'areas.index', 'areas.show',
+        'projects.index', 'projects.show', 'quote.create', 'contact', 'pages.show',
+    );
+});
+
+test('no placeholder page is reachable in production', function () {
+    $urls = placeholderUrls();
+    app()['env'] = 'production';
+
+    foreach ($urls as $name => $url) {
+        expect($this->get($url)->status())->toBe(404, "Placeholder [{$name}] at {$url} is reachable in production.");
+    }
+});
+
+test('placeholder pages render outside production and are never indexed', function () {
+    foreach (placeholderUrls() as $name => $url) {
+        $response = $this->get($url);
+
+        expect($response->status())->toBe(200, "Placeholder [{$name}] at {$url} did not render.");
+        expect($response->headers->get('X-Robots-Tag'))->toBe('noindex, nofollow');
+        $response->assertInertia(fn ($page) => $page->component('placeholder')->has('title'));
+    }
+});
+
+test('placeholders only show records that would be public', function (Closure $url) {
+    $this->get($url())->assertNotFound();
+})->with([
+    'unpublished service' => fn () => '/services/'.Service::factory()->unpublished()->create()->slug,
+    'area without a page' => fn () => '/areas/'.Area::factory()->create(['show_page' => false])->slug,
+    'unpublished project' => fn () => '/projects/'.Project::factory()->create(['is_published' => false])->slug,
+    'unpublished page' => fn () => '/'.Page::factory()->create(['is_published' => false])->slug,
+]);
+
+test('the root page route does not swallow other routes', function () {
+    $this->get('/up')->assertOk();
+    $this->get('/admin/login')->assertOk();
+    $this->get('/admin')->assertRedirect();
+});
+
+test('the sitemap leaves out placeholder routes')->todo(note: 'Build step 9: filter routes using the PlaceholderPage middleware.');

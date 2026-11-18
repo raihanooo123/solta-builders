@@ -14,7 +14,7 @@ test('the admin login page renders', function () {
 });
 
 test('an admin signs in with valid credentials', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
 
     Livewire::test(Login::class)
         ->fillForm(['email' => $user->email, 'password' => 'password'])
@@ -25,7 +25,7 @@ test('an admin signs in with valid credentials', function () {
 });
 
 test('a wrong password is rejected', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
 
     Livewire::test(Login::class)
         ->fillForm(['email' => $user->email, 'password' => 'not-the-password'])

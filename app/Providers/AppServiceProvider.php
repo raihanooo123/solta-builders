@@ -10,6 +10,7 @@ use App\Models\EstimatorRule;
 use App\Models\Faq;
 use App\Models\InsurancePolicy;
 use App\Models\Lead;
+use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\ProjectComparison;
@@ -69,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
             'faq' => Faq::class,
             'insurance_policy' => InsurancePolicy::class,
             'lead' => Lead::class,
+            'navigation_item' => NavigationItem::class,
             'page' => Page::class,
             'project' => Project::class,
             'project_comparison' => ProjectComparison::class,

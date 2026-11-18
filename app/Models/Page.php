@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['type', 'title', 'slug', 'summary', 'body', 'show_in_footer', 'is_published', 'last_reviewed_on', 'sort_order', 'is_demo'])]
+#[Fillable(['type', 'title', 'slug', 'summary', 'body', 'is_published', 'last_reviewed_on', 'sort_order', 'is_demo'])]
 class Page extends Model
 {
     /** @use HasFactory<PageFactory> */
@@ -28,7 +28,6 @@ class Page extends Model
     {
         return [
             'type' => PageType::class,
-            'show_in_footer' => 'boolean',
             'is_published' => 'boolean',
             'last_reviewed_on' => 'date',
         ];
@@ -46,14 +45,5 @@ class Page extends Model
     protected function published(Builder $query): void
     {
         $query->where('is_published', true);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inFooter(Builder $query): void
-    {
-        $query->where('is_published', true)->where('show_in_footer', true);
     }
 }

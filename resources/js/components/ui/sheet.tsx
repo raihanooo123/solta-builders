@@ -46,9 +46,12 @@ function SheetContent({
   className,
   children,
   side = "right",
+  closeLabel = "Close",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
+  /** Accessible name of the close button (pass translated text). */
+  closeLabel?: string
 }) {
   return (
     <SheetPortal>
@@ -69,11 +72,12 @@ function SheetContent({
         )}
         {...props}
       >
-        {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+        {/* First in the DOM so Tab order matches its top-corner position. */}
+        <SheetPrimitive.Close className="absolute top-2.5 right-3 z-10 inline-flex size-11 items-center justify-center rounded-sm text-heading transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none">
+          <XIcon className="size-6" aria-hidden="true" />
+          <span className="sr-only">{closeLabel}</span>
         </SheetPrimitive.Close>
+        {children}
       </SheetPrimitive.Content>
     </SheetPortal>
   )
