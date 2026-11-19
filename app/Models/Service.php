@@ -52,7 +52,7 @@ class Service extends Model implements HasMedia
     }
 
     /** Fixed hero widths, so the browser always has a size close to the slot. */
-    public const array HERO_WIDTHS = [640, 960, 1280, 1600];
+    public const array HERO_WIDTHS = [480, 640, 960, 1280, 1600];
 
     /**
      * @return array<string, string>

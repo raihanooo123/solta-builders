@@ -7,6 +7,11 @@ export type ImageSource = {
     width: number;
     height: number;
     alt?: string | null;
+    /** Slot sizes from the server; wins over the `sizes` prop. */
+    sizes?: string | null;
+    /** Candidates up to 640px, offered to phones only via <picture>. */
+    phoneSrcset?: string | null;
+    phoneSizes?: string | null;
 };
 
 type ResponsiveImageProps = Omit<
@@ -32,11 +37,11 @@ export function ResponsiveImage({
     className,
     ...props
 }: ResponsiveImageProps) {
-    return (
+    const img = (
         <img
             src={image.src}
             srcSet={image.srcset || undefined}
-            sizes={image.srcset ? sizes : undefined}
+            sizes={image.srcset ? (image.sizes ?? sizes) : undefined}
             width={image.width || undefined}
             height={image.height || undefined}
             alt={alt ?? image.alt ?? ''}
@@ -47,4 +52,20 @@ export function ResponsiveImage({
             {...props}
         />
     );
+
+    // Phones can only choose from the small files (see ImageData::withSlots).
+    if (image.phoneSrcset && image.phoneSizes) {
+        return (
+            <picture>
+                <source
+                    media="(max-width: 639px)"
+                    srcSet={image.phoneSrcset}
+                    sizes={image.phoneSizes}
+                />
+                {img}
+            </picture>
+        );
+    }
+
+    return img;
 }

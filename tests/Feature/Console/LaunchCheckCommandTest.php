@@ -15,6 +15,7 @@ use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 
 /**
@@ -32,6 +33,8 @@ function launchReady(bool $ssrHealthy = true): void
         'inertia.ssr.enabled' => true,
     ]);
     Http::fake(['*/health' => Http::response('', $ssrHealthy ? 200 : 500)]);
+    // As in production: no Vite dev server, whether or not one is running locally.
+    Vite::useHotFile(storage_path('framework/testing-no-vite.hot'));
 
     $company = app(CompanySettings::class);
     $company->registered_office = '1 Example Street, Luton';

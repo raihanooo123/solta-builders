@@ -15,6 +15,8 @@ type LogoProps = {
      * only sets the intrinsic size attributes, so pass the largest height used.
      */
     imgClassName?: string;
+    /** "lazy" for logos below the fold (e.g. the footer), so they aren't preloaded. */
+    loading?: 'eager' | 'lazy';
 };
 
 /**
@@ -28,6 +30,7 @@ export function Logo({
     brand,
     className,
     imgClassName,
+    loading = 'eager',
 }: LogoProps) {
     const shared = usePage().props.brand;
     const data = brand ?? shared;
@@ -63,6 +66,7 @@ export function Logo({
             height={height}
             alt={name}
             decoding="async"
+            loading={loading}
             className={cn('block w-auto', imgClassName ?? 'h-full')}
             style={imgClassName ? undefined : { height }}
         />

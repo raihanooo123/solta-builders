@@ -96,6 +96,9 @@ srcset: string,
 width: number,
 height: number,
 alt: string,
+sizes: string | null,
+phoneSrcset: string | null,
+phoneSizes: string | null,
 };
 export type IncludedSectionData = {
 type: PageSectionType,

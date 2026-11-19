@@ -57,7 +57,7 @@ class ServiceController extends Controller
         $service->loadMissing('category');
         abort_unless($service->is_published && $service->category?->is_published, 404);
 
-        /** @var array{page: array<string, mixed>, jsonLd: array<string, mixed>, seo: array{title: string, description: string, canonical: string, noindex: bool}, preload: array{src: string, srcset: string, sizes: string}|null} $cached */
+        /** @var array{page: array<string, mixed>, jsonLd: array<string, mixed>, seo: array{title: string, description: string, canonical: string, noindex: bool}, preload: list<array{srcset: string, sizes: string, media: string|null}>} $cached */
         $cached = PublicCache::remember("services.show.{$service->id}", function () use ($service, $buildPage, $structuredData, $company): array {
             $page = $buildPage($service);
             $meta = $service->seoMeta;
@@ -75,14 +75,14 @@ class ServiceController extends Controller
                     'canonical' => $canonical,
                     'noindex' => (bool) $meta?->noindex,
                 ],
-                'preload' => $image ? ['src' => $image->src, 'srcset' => $image->srcset, 'sizes' => '(min-width: 1024px) 50vw, 100vw'] : null,
+                'preload' => $image?->preloads() ?? [],
             ];
         });
 
         $seo = new SeoData(...$cached['seo']);
 
         return Inertia::render('services/show', [...$cached['page'], 'seo' => $seo->toArray()])
-            ->withViewData(['seo' => $seo, 'jsonLd' => $cached['jsonLd'], 'preloadImage' => $cached['preload']]);
+            ->withViewData(['seo' => $seo, 'jsonLd' => $cached['jsonLd'], 'preloadImages' => $cached['preload']]);
     }
 
     private function url(string $path): string

@@ -78,7 +78,6 @@ export function ServiceHero({ hero }: { hero: ServiceHeroData }) {
                             <ResponsiveImage
                                 image={hero.image}
                                 priority
-                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="aspect-[4/3] w-full object-cover"
                             />
                         </div>

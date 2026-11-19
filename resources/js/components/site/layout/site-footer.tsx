@@ -44,7 +44,11 @@ export function SiteFooter() {
                                 })}
                                 className="self-start rounded-sm"
                             >
-                                <Logo variant="stacked" height={96} />
+                                <Logo
+                                    variant="stacked"
+                                    height={96}
+                                    loading="lazy"
+                                />
                             </Link>
                             <p className="text-muted-foreground">
                                 {t('site.footer.covering', {
