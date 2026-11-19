@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Actions\Site\BuildHomePage;
+use App\Actions\Site\BuildPageSections;
 use App\Data\Home\HeroSectionData;
 use App\Data\Home\SeoData;
 use App\Http\Controllers\Controller;
@@ -15,7 +15,7 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(BuildHomePage $buildHomePage, StructuredData $structuredData, SiteSettings $site, CompanySettings $company): Response
+    public function __invoke(BuildPageSections $buildHomePage, StructuredData $structuredData, SiteSettings $site, CompanySettings $company): Response
     {
         /** @var array{sections: list<array<string, mixed>>, jsonLd: array<string, mixed>, preload: array{src: string, srcset: string}|null} $page */
         $page = PublicCache::remember('home.page', function () use ($buildHomePage, $structuredData): array {

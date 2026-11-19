@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             NavigationSeeder::class,
             HomeContentSeeder::class,
+            ServicesContentSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

@@ -6,30 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Area;
 use App\Models\Page;
 use App\Models\Project;
-use App\Models\Service;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Temporary pages so menus can link to real routes before those pages exist.
- * Each method is replaced by a real controller in its build step (services and
- * areas: 5, projects: 6, quote: 7, legal and content pages: 9). Only targets
+ * Each method is replaced by a real controller in its build step (areas: 6,
+ * projects: 6, quote: 7, legal and content pages: 9). Only targets
  * that would be public are shown; anything else 404s.
  */
 class PlaceholderPageController extends Controller
 {
-    public function services(): Response
-    {
-        return $this->render(__('site.placeholder.titles.services'));
-    }
-
-    public function service(Service $service): Response
-    {
-        abort_unless($service->is_published, 404);
-
-        return $this->render($service->name);
-    }
-
     public function areas(): Response
     {
         return $this->render(__('site.placeholder.titles.areas'));

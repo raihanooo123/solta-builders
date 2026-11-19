@@ -89,9 +89,33 @@ return [
         'step' => 'Step :number',
         'all_services' => 'View all services',
         'all_projects' => 'View all projects',
-        'rating' => 'Rated :rating out of 5',
         'review_source' => 'Review on :source',
         'reviewed' => 'Reviewed :date',
+    ],
+
+    'trust' => [
+        'reviews_one' => 'from :count review',
+        'reviews_many' => 'from :count reviews',
+        'insurance' => ':type insurance',
+        'verify' => '(verify membership, opens in a new tab)',
+        'rating' => 'Rated :rating out of :max',
+    ],
+
+    'breadcrumbs' => [
+        'label' => 'Breadcrumb',
+        'home' => 'Home',
+    ],
+
+    'page_titles' => [
+        'services' => 'Services',
+    ],
+
+    'meta' => [
+        'title' => ':page | :company',
+    ],
+
+    'services' => [
+        'jump_to' => 'Jump to a category',
     ],
 
     'placeholder' => [

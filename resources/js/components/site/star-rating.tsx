@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react';
+import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type StarRatingProps = {
@@ -20,7 +21,11 @@ export function StarRating({
     className,
 }: StarRatingProps) {
     const clamped = Math.max(0, Math.min(max, value));
-    const label = `Rated ${Number.isInteger(clamped) ? clamped : clamped.toFixed(1)} out of ${max}`;
+    const t = useTranslations();
+    const label = t('site.trust.rating', {
+        rating: Number.isInteger(clamped) ? clamped : clamped.toFixed(1),
+        max,
+    });
 
     return (
         <span

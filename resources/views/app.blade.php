@@ -20,7 +20,7 @@
 
         {{-- Hero background (the LCP image when present): fetch before the JS bundle runs. --}}
         @if (! empty($preloadImage))
-            <link rel="preload" as="image" href="{{ $preloadImage['src'] }}" imagesrcset="{{ $preloadImage['srcset'] }}" imagesizes="100vw" fetchpriority="high">
+            <link rel="preload" as="image" href="{{ $preloadImage['src'] }}" imagesrcset="{{ $preloadImage['srcset'] }}" imagesizes="{{ $preloadImage['sizes'] ?? '100vw' }}" fetchpriority="high">
         @endif
 
         {{-- Structured data in the initial HTML; </script> can't be injected (JSON_HEX_TAG). --}}
@@ -38,6 +38,9 @@
                     <meta name="description" content="{{ $seo->description }}" inertia="description">
                 @endif
                 <link rel="canonical" href="{{ $seo->canonical }}" inertia="canonical">
+                @if ($seo->noindex)
+                    <meta name="robots" content="noindex" inertia="robots">
+                @endif
             @else
                 <title>{{ config('app.name', 'Laravel') }}</title>
             @endisset

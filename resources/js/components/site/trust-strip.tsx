@@ -1,5 +1,6 @@
 import { BadgeCheck, MapPin, ShieldCheck } from 'lucide-react';
 import type { TrustSummaryData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { StarRating } from './star-rating';
 
@@ -19,6 +20,7 @@ export function TrustStrip({
     variant = 'compact',
     className,
 }: TrustStripProps) {
+    const t = useTranslations();
     const items: { key: string; content: React.ReactNode }[] = [];
 
     if (summary.averageRating !== null && summary.reviewCount > 0) {
@@ -31,8 +33,12 @@ export function TrustStrip({
                         <strong className="font-semibold text-heading">
                             {summary.averageRating.toFixed(1)}
                         </strong>{' '}
-                        from {summary.reviewCount}{' '}
-                        {summary.reviewCount === 1 ? 'review' : 'reviews'}
+                        {t(
+                            summary.reviewCount === 1
+                                ? 'site.trust.reviews_one'
+                                : 'site.trust.reviews_many',
+                            { count: summary.reviewCount },
+                        )}
                     </span>
                 </span>
             ),
@@ -52,7 +58,9 @@ export function TrustStrip({
                         <strong className="font-semibold text-heading">
                             {policy.cover}
                         </strong>{' '}
-                        {policy.label.toLowerCase()} insurance
+                        {t('site.trust.insurance', {
+                            type: policy.label.toLowerCase(),
+                        })}
                     </span>
                 </span>
             ),
@@ -93,15 +101,12 @@ export function TrustStrip({
             content: accreditation.verificationUrl ? (
                 <a
                     href={accreditation.verificationUrl}
-                    className="underline-offset-4 hover:underline"
+                    className="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
                     rel="noopener noreferrer"
                     target="_blank"
                 >
                     {name}
-                    <span className="sr-only">
-                        {' '}
-                        (verify membership, opens in a new tab)
-                    </span>
+                    <span className="sr-only"> {t('site.trust.verify')}</span>
                 </a>
             ) : (
                 name

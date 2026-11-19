@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PageSectionType;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasFaqs;
+use App\Models\Concerns\HasSeoMeta;
 use Database\Factories\PageSectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -31,7 +32,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property array<string, mixed>|null $options
  * @property array<string, mixed>|null $draft_snapshot
  *
- * An editable, reorderable section of a page (the home page for now).
+ * An editable, reorderable section of a page (home, services index) or of the
+ * service-page template. SEO fields for a non-model page (e.g. the services
+ * index) live on that page's hero section (seoMeta).
  * The hero may have a background image; it is shown only when its source or
  * licence is recorded, and it is always decorative, never presented as our work.
  */
@@ -39,7 +42,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class PageSection extends Model implements HasMedia
 {
     /** @use HasFactory<PageSectionFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, InteractsWithMedia;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, InteractsWithMedia;
 
     public const string BACKGROUND = 'background';
 

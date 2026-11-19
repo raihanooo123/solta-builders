@@ -2,6 +2,7 @@
 
 namespace App\Actions\Site;
 
+use App\Data\BreadcrumbData;
 use App\Data\CompanyData;
 use App\Data\ContactLinkData;
 use App\Data\Home\AreaGroupData;
@@ -25,7 +26,6 @@ use App\Data\Home\TestimonialsSectionData;
 use App\Data\Home\TrustStripSectionData;
 use App\Enums\AreaType;
 use App\Enums\PageSectionType;
-use App\Enums\TestimonialSource;
 use App\Models\Area;
 use App\Models\Faq;
 use App\Models\PageSection;
@@ -38,10 +38,11 @@ use App\Settings\SiteSettings;
 use Illuminate\Support\Collection;
 
 /**
- * The home page's enabled sections in order. A section with nothing real to
- * show (no heading, no testimonials, too few projects…) is left out.
+ * A page's enabled sections in order (home, services index). A section with
+ * nothing real to show (no heading, no testimonials, too few projects…) is
+ * left out. The service-page template is built by BuildServicePage.
  */
-class BuildHomePage
+class BuildPageSections
 {
     public function __construct(
         private CompanySettings $company,
@@ -50,18 +51,19 @@ class BuildHomePage
     ) {}
 
     /**
+     * @param  list<BreadcrumbData>  $breadcrumbs  shown in the hero (not on the home page)
      * @return list<SectionData>
      */
-    public function __invoke(): array
+    public function __invoke(string $page = 'home', array $breadcrumbs = []): array
     {
         $companyData = CompanyData::fromSettings($this->company, $this->site);
 
-        return array_values(PageSection::query()
-            ->forPage('home')
+        $sections = array_values(PageSection::query()
+            ->forPage($page)
             ->with('media')
             ->get()
             ->map(fn (PageSection $section): ?SectionData => match ($section->type) {
-                PageSectionType::Hero => $this->hero($section, $companyData),
+                PageSectionType::Hero => $this->hero($section, $companyData, $breadcrumbs),
                 PageSectionType::TrustStrip => new TrustStripSectionData($section->type, $this->trustSummary->handle()),
                 PageSectionType::Services => $this->services($section),
                 PageSectionType::Process => $this->process($section),
@@ -70,12 +72,36 @@ class BuildHomePage
                 PageSectionType::Testimonials => $this->testimonials($section),
                 PageSectionType::Faqs => $this->faqs($section),
                 PageSectionType::CtaBand => $this->ctaBand($section, $companyData),
+                // Service-page template sections (built by BuildServicePage).
+                PageSectionType::Included, PageSectionType::RelatedServices => null,
             })
             ->filter()
             ->all());
+
+        // Every page needs its H1: if the hero is missing or switched off, add a plain one.
+        if (! collect($sections)->contains(fn (SectionData $section): bool => $section instanceof HeroSectionData)) {
+            array_unshift($sections, new HeroSectionData(
+                type: PageSectionType::Hero,
+                eyebrow: null,
+                heading: $page === 'home' ? $companyData->tradingName : __('site.page_titles.'.$page),
+                intro: null,
+                tone: 'emerald',
+                cta: $companyData->quote,
+                phone: $companyData->phone,
+                teaserHeading: null,
+                teaserAction: null,
+                background: null,
+                breadcrumbs: $breadcrumbs,
+            ));
+        }
+
+        return $sections;
     }
 
-    private function hero(PageSection $section, CompanyData $company): HeroSectionData
+    /**
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     */
+    private function hero(PageSection $section, CompanyData $company, array $breadcrumbs): HeroSectionData
     {
         $background = $section->background();
         $teaser = (bool) $section->option('show_postcode_teaser') && filled($section->option('teaser_heading'));
@@ -83,7 +109,7 @@ class BuildHomePage
         return new HeroSectionData(
             type: $section->type,
             eyebrow: $section->eyebrow ?: null,
-            heading: $section->heading ?: $company->tradingName,
+            heading: $section->heading ?: ($section->page === 'home' ? $company->tradingName : __('site.page_titles.'.$section->page)),
             intro: $section->intro ?: null,
             tone: $section->option('tone') === 'paper' ? 'paper' : 'emerald',
             cta: $this->cta($section, $company),
@@ -91,6 +117,7 @@ class BuildHomePage
             teaserHeading: $teaser ? (string) $section->option('teaser_heading') : null,
             teaserAction: $teaser ? $company->quote->href : null,
             background: $background ? ImageData::fromWidths($background, PageSection::BACKGROUND_WIDTHS, alt: '') : null,
+            breadcrumbs: $breadcrumbs,
         );
     }
 
@@ -107,14 +134,10 @@ class BuildHomePage
             ->with(['services' => fn ($query) => $query->published()->with('media')])
             ->get()
             ->map(fn (ServiceCategory $category): ServiceCategoryCardData => new ServiceCategoryCardData(
+                slug: $category->slug,
                 name: $category->name,
                 summary: $category->summary ?: null,
-                services: $category->services->map(fn (Service $service): ServiceCardData => new ServiceCardData(
-                    name: $service->name,
-                    summary: $service->summary,
-                    href: route('services.show', $service->slug, absolute: false),
-                    image: ($media = $service->getFirstMedia('hero')) ? ImageData::card($media, alt: '') : null,
-                ))->values()->all(),
+                services: $category->services->map(fn (Service $service): ServiceCardData => Cards::service($service))->values()->all(),
             ))
             ->filter(fn (ServiceCategoryCardData $category): bool => $category->services !== [])
             ->values()
@@ -130,7 +153,8 @@ class BuildHomePage
             heading: (string) $section->heading,
             intro: $section->intro ?: null,
             categories: $categories,
-            allHref: route('services.index', absolute: false),
+            allHref: $section->page === 'services' ? null : route('services.index', absolute: false),
+            categoryNav: $section->page === 'services' && count($categories) > 1,
         );
     }
 
@@ -212,16 +236,7 @@ class BuildHomePage
             ->orderByDesc('completed_on')
             ->limit(max(1, (int) $section->option('limit')))
             ->get()
-            ->map(fn (Project $project): ProjectCardData => new ProjectCardData(
-                title: $project->title,
-                href: route('projects.show', $project->slug, absolute: false),
-                summary: $project->summary,
-                locationLabel: $project->location_label ?: null,
-                serviceName: $project->service?->name,
-                badge: $project->type->publicBadge(),
-                disclosure: $project->type->publicDisclosure(),
-                image: ($media = $project->getFirstMedia('cover')) ? ImageData::card($media, alt: $project->title) : null,
-            ))
+            ->map(fn (Project $project): ProjectCardData => Cards::project($project))
             ->all();
 
         return new ProjectsSectionData(
@@ -243,15 +258,7 @@ class BuildHomePage
             ->orderByDesc('reviewed_on')
             ->limit(max(1, (int) $section->option('limit')))
             ->get()
-            ->map(fn (Testimonial $testimonial): TestimonialCardData => new TestimonialCardData(
-                body: $testimonial->body,
-                authorName: $testimonial->author_name,
-                authorLocation: $testimonial->author_location ?: null,
-                rating: $testimonial->rating,
-                sourceLabel: $testimonial->source === TestimonialSource::Direct ? null : $testimonial->source->getLabel(),
-                sourceUrl: $testimonial->source_url ?: null,
-                reviewedOn: $testimonial->reviewed_on?->translatedFormat('F Y'),
-            ))
+            ->map(fn (Testimonial $testimonial): TestimonialCardData => Cards::testimonial($testimonial))
             ->all();
 
         if (blank($section->heading) || $testimonials === []) {

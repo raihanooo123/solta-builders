@@ -21,9 +21,29 @@ export function ServicesSection({ section }: { section: ServicesSectionData }) {
                 title={section.heading}
                 intro={section.intro}
             />
+            {section.categoryNav && (
+                <nav aria-label={t('site.services.jump_to')} className="mt-8">
+                    <ul className="flex flex-wrap gap-2">
+                        {section.categories.map((category) => (
+                            <li key={category.slug}>
+                                <a
+                                    href={`#${category.slug}`}
+                                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-white px-4 font-semibold text-heading hover:border-emerald-700 hover:bg-accent"
+                                >
+                                    {category.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            )}
             <div className="mt-12 flex flex-col gap-12">
                 {section.categories.map((category) => (
-                    <div key={category.name}>
+                    <div
+                        key={category.slug}
+                        id={category.slug}
+                        className="scroll-mt-24"
+                    >
                         <div className="mb-5 flex flex-col gap-1 border-b border-rule/40 pb-3">
                             <Heading as="h3" size="h3">
                                 {category.name}

@@ -3,6 +3,7 @@ import { Phone } from 'lucide-react';
 import { useId } from 'react';
 import type { FormEvent } from 'react';
 import { BlueprintDetail } from '@/components/site/blueprint-detail';
+import { Breadcrumbs } from '@/components/site/breadcrumbs';
 import { Container } from '@/components/site/container';
 import { Eyebrow } from '@/components/site/eyebrow';
 import { Heading } from '@/components/site/heading';
@@ -67,6 +68,7 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
 
             <Container className="grid gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-28">
                 <div className="flex flex-col gap-6 lg:col-span-7">
+                    <Breadcrumbs items={section.breadcrumbs} />
                     {section.eyebrow && <Eyebrow>{section.eyebrow}</Eyebrow>}
                     <Heading
                         as="h1"

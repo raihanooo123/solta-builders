@@ -20,5 +20,6 @@ class ServicesSectionData extends SectionData
         #[DataCollectionOf(ServiceCategoryCardData::class)]
         public array $categories,
         public ?string $allHref,
+        public bool $categoryNav = false,
     ) {}
 }

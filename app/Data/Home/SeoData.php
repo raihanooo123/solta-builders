@@ -15,5 +15,6 @@ class SeoData extends Data
         public string $title,
         public ?string $description,
         public string $canonical,
+        public bool $noindex = false,
     ) {}
 }
