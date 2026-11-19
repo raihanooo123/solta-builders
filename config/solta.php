@@ -56,4 +56,18 @@ return [
 
     'dev_preview' => (bool) env('SOLTA_DEV_PREVIEW', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted proxies
+    |--------------------------------------------------------------------------
+    |
+    | Behind Cloudflare (and nginx) the visitor's IP arrives in forwarded
+    | headers. Trust them only once the origin accepts traffic from the proxies
+    | alone (DEPLOYMENT.md); otherwise rate limits and lead records would use the
+    | proxy's address. "*" or a comma-separated list of IPs/ranges; empty = none.
+    |
+    */
+
+    'trusted_proxies' => (string) env('TRUSTED_PROXIES', ''),
+
 ];

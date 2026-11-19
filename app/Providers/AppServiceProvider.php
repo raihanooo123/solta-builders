@@ -24,11 +24,15 @@ use App\Models\User;
 use App\Support\PublicCache;
 use App\Support\Ssr\SsrGateway;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -68,6 +72,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $proxies = (string) config('solta.trusted_proxies');
+        if ($proxies !== '') {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        // Postcode checker: generous, it's cheap. Quote form: precognitive
+        // step validation is frequent; real submissions are 5 an hour per IP.
+        RateLimiter::for('coverage', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
+        RateLimiter::for('quote', fn (Request $request) => $request->isPrecognitive()
+            ? Limit::perMinute(60)->by('precog:'.$request->ip())
+            : Limit::perHour(5)->by('quote:'.$request->ip()));
+
         $this->configureDefaults();
         $this->configureMorphMap();
 

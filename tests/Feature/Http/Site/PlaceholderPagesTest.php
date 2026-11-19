@@ -46,7 +46,7 @@ function placeholderUrls(): array
 
 test('placeholder routes exist for every page the menus link to', function () {
     expect(array_keys(placeholderUrls()))->toContain(
-        'projects.index', 'projects.show', 'quote.create', 'contact', 'pages.show',
+        'projects.index', 'projects.show', 'contact', 'pages.show',
     );
 });
 

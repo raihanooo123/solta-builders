@@ -7,6 +7,7 @@ use App\Enums\CoverageOutcome;
 use App\Enums\CustomerType;
 use App\Enums\LeadStatus;
 use App\Enums\LeadTimeframe;
+use Carbon\CarbonImmutable;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,22 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
+ * @property int $id
+ * @property string $reference
+ * @property LeadStatus $status
+ * @property CustomerType $customer_type
+ * @property string $name
+ * @property string $email
+ * @property string|null $phone
+ * @property string|null $preferred_contact_method
+ * @property string $postcode
+ * @property CoverageOutcome|null $coverage_outcome
+ * @property BudgetBand|null $budget_band
+ * @property LeadTimeframe|null $timeframe
+ * @property CarbonImmutable|null $contact_consent_at
+ * @property CarbonImmutable|null $marketing_consent_at
+ * @property CarbonImmutable|null $created_at
+ *
  * A quote request. Contains personal data: attachments are stored on the private disk.
  */
 #[Fillable([
@@ -108,7 +125,7 @@ class Lead extends Model implements HasMedia
     {
         $this->addMediaCollection('attachments')
             ->useDisk('local')
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf']);
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']);
     }
 
     /**

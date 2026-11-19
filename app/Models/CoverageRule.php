@@ -15,7 +15,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A rule used by the postcode checker. When several rules match, the highest priority wins.
+ * @property int $id
+ * @property CoverageRuleType $type
+ * @property string|null $value
+ * @property string|null $centre_postcode
+ * @property numeric-string|null $centre_latitude
+ * @property numeric-string|null $centre_longitude
+ * @property numeric-string|null $radius_miles
+ * @property CoverageOutcome $outcome
+ * @property int $priority
+ * @property string|null $label
+ * @property bool $is_active
+ *
+ * A rule used by the postcode checker (see CheckCoverage): higher priority wins,
+ * then the more specific rule (district, area, radius).
  */
 #[Fillable([
     'type', 'value', 'centre_postcode', 'centre_latitude', 'centre_longitude', 'radius_miles',

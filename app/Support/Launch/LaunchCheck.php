@@ -10,6 +10,7 @@ use App\Models\PageSection;
 use App\Models\Service;
 use App\Models\User;
 use App\Settings\CompanySettings;
+use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
 use App\Support\PhoneNumber;
 use App\Support\TextSimilarity;
@@ -46,6 +47,7 @@ class LaunchCheck
             ...$this->draftContent(),
             ...$this->companyDetails(),
             ...$this->homeMeta(),
+            ...$this->leads(),
             ...$this->servicePages(),
             ...$this->areaPages(),
             ...$this->legalPages(),
@@ -142,6 +144,56 @@ class LaunchCheck
         return blank($this->site->home_description)
             ? [new LaunchIssue('SEO', 'Home page meta description is missing (Site settings).')]
             : [];
+    }
+
+    /**
+     * Lead handling: recipients, draft wording, spam check and outgoing mail.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function leads(): array
+    {
+        $issues = [];
+        $recipients = $this->site->lead_notification_emails;
+
+        if ($recipients === []) {
+            $issues[] = new LaunchIssue('Leads', 'No lead notification addresses are set (Site settings): new quote requests would email nobody.');
+        }
+
+        foreach ($recipients as $recipient) {
+            if (! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+                $issues[] = new LaunchIssue('Leads', "Lead notification address \"{$recipient}\" is not a valid email address.");
+            }
+        }
+
+        foreach (DraftSettings::SITE as $property => $draft) {
+            if ($this->site->{$property} === $draft) {
+                $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
+            }
+        }
+
+        $siteKey = (string) config('services.turnstile.site_key');
+        $secret = (string) config('services.turnstile.secret_key');
+
+        if (! config('services.turnstile.enabled')) {
+            $issues[] = new LaunchIssue('Leads', 'Turnstile is switched off (TURNSTILE_ENABLED): the quote form has no spam check.');
+        } elseif ($siteKey === '' || $secret === '') {
+            $issues[] = new LaunchIssue('Leads', 'Turnstile keys are missing (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY).');
+        } elseif (preg_match('/^[123]x0{10,}/', $siteKey) === 1 || preg_match('/^[123]x0{10,}/', $secret) === 1) {
+            $issues[] = new LaunchIssue('Leads', 'Turnstile is using Cloudflare\'s test keys: set the production keys.');
+        }
+
+        $mailer = (string) config('mail.default');
+
+        if (in_array($mailer, ['log', 'array'], true)) {
+            $issues[] = new LaunchIssue('Leads', "MAIL_MAILER is \"{$mailer}\": emails would not be sent.");
+        }
+
+        if (str_ends_with((string) config('mail.from.address'), '@example.com') || blank(config('mail.from.address'))) {
+            $issues[] = new LaunchIssue('Leads', 'MAIL_FROM_ADDRESS is not set to a real address on the company domain.');
+        }
+
+        return $issues;
     }
 
     /**

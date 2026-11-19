@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Enums\CoverageOutcome;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -26,6 +27,34 @@ class SiteSettings extends Settings
 
     /** Home page meta description; omitted when empty. */
     public ?string $home_description;
+
+    /**
+     * Addresses that receive new-lead emails.
+     *
+     * @phpstan-var list<string>
+     */
+    public array $lead_notification_emails;
+
+    /** Postcode checker messages, per coverage outcome. */
+    public string $coverage_message_covered;
+
+    public string $coverage_message_on_request;
+
+    public string $coverage_message_not_covered;
+
+    /** Customer confirmation email; the body is Markdown with :name and :reference. */
+    public string $confirmation_email_subject;
+
+    public string $confirmation_email_body;
+
+    public function coverageMessage(CoverageOutcome $outcome): string
+    {
+        return match ($outcome) {
+            CoverageOutcome::Covered => $this->coverage_message_covered,
+            CoverageOutcome::OnRequest => $this->coverage_message_on_request,
+            CoverageOutcome::NotCovered => $this->coverage_message_not_covered,
+        };
+    }
 
     public static function group(): string
     {

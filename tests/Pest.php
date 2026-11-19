@@ -4,6 +4,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 require_once __DIR__.'/Support/images.php';
+require_once __DIR__.'/Support/files.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -18,6 +19,10 @@ require_once __DIR__.'/Support/images.php';
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        $GLOBALS['fakeServices'] = [];
+        $GLOBALS['fakeServicesRegistered'] = false;
+    })
     ->in('Feature');
 
 /*

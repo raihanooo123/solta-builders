@@ -18,7 +18,7 @@ enum CoverageOutcome: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::Covered => 'Covered',
-            self::OnRequest => 'By arrangement',
+            self::OnRequest => 'By request',
             self::NotCovered => 'Not covered',
         };
     }

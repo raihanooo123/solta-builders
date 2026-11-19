@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
+import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type FieldControlProps = {
@@ -42,6 +43,7 @@ export function FormField({
     className,
     children,
 }: FormFieldProps) {
+    const t = useTranslations();
     const generatedId = useId();
     const controlId = id ?? `field-${generatedId}`;
     const hintId = hint ? `${controlId}-hint` : undefined;
@@ -55,7 +57,7 @@ export function FormField({
                 {label}
                 {showOptional && !required && (
                     <span className="ml-1.5 font-normal text-muted-foreground">
-                        (optional)
+                        ({t('site.quote.optional')})
                     </span>
                 )}
             </Label>

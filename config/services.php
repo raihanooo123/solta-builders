@@ -35,4 +35,30 @@ return [
         ],
     ],
 
+    /*
+    | Cloudflare Turnstile (quote form spam check). Locally, Cloudflare's test
+    | keys always pass; production needs real keys (the launch check blocks
+    | missing or test keys). TURNSTILE_ENABLED=false only for automated
+    | browser tests.
+    */
+    'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'verify_url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+    ],
+
+    /*
+    | postcodes.io: confirms a postcode exists and gives its coordinates for
+    | radius coverage rules. Results are cached; if the service is slow or down,
+    | coverage falls back to postcode area and district rules. (Named in the
+    | privacy notice, build step 9.)
+    */
+    'postcodes_io' => [
+        'enabled' => (bool) env('POSTCODES_IO_ENABLED', true),
+        'url' => 'https://api.postcodes.io',
+        'timeout' => 3,
+        'cache_days' => 30,
+    ],
+
 ];

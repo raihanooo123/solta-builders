@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Actions\Site;
+
+use App\Enums\PageType;
+use App\Http\Requests\StoreQuoteRequest;
+use App\Mail\LeadConfirmation;
+use App\Mail\LeadReceived;
+use App\Models\Lead;
+use App\Models\Page;
+use App\Settings\SiteSettings;
+use App\Support\Postcodes\Postcode;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+
+/**
+ * Saves a quote request with its coverage result, consents and attachments
+ * (private disk), then queues the company and customer emails. A mail
+ * failure never loses the lead: emails are queued after the lead is committed.
+ */
+class CreateLead
+{
+    public function __construct(
+        private CheckCoverage $checkCoverage,
+        private SiteSettings $site,
+    ) {}
+
+    public function __invoke(StoreQuoteRequest $request): Lead
+    {
+        $data = $request->validated();
+        $postcode = Postcode::parse($data['postcode']);
+        $coverage = $postcode ? ($this->checkCoverage)($postcode) : null;
+
+        $lead = DB::transaction(function () use ($request, $data, $coverage): Lead {
+            $lead = Lead::query()->create([
+                'customer_type' => $data['customer_type'],
+                'service_id' => $data['service_id'] ?? null,
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'preferred_contact_method' => $data['preferred_contact_method'],
+                'postcode' => $data['postcode'],
+                'coverage_outcome' => $coverage?->outcome,
+                'coverage_rule_id' => $coverage?->rule?->id,
+                'description' => $data['description'],
+                'budget_band' => $data['budget_band'] ?? null,
+                'timeframe' => $data['timeframe'] ?? null,
+                'utm_source' => $data['utm_source'] ?? null,
+                'utm_medium' => $data['utm_medium'] ?? null,
+                'utm_campaign' => $data['utm_campaign'] ?? null,
+                'utm_term' => $data['utm_term'] ?? null,
+                'utm_content' => $data['utm_content'] ?? null,
+                'ip_address' => $request->ip(),
+                'user_agent' => mb_substr((string) $request->userAgent(), 0, 512),
+                'contact_consent_at' => now(),
+                'marketing_consent_at' => $request->boolean('marketing_consent') ? now() : null,
+                'privacy_notice_version' => self::privacyNoticeVersion(),
+            ]);
+
+            foreach ($request->file('attachments', []) as $file) {
+                /** @var UploadedFile $file */
+                $lead->addMedia($file)
+                    ->usingFileName(uniqid('lead-', true).'.'.$file->guessExtension())
+                    ->withCustomProperties(['original_name' => mb_substr($file->getClientOriginalName(), 0, 200)])
+                    ->toMediaCollection('attachments');
+            }
+
+            return $lead;
+        });
+
+        foreach ($this->site->lead_notification_emails as $recipient) {
+            Mail::to($recipient)->queue((new LeadReceived($lead))->afterCommit());
+        }
+
+        Mail::to($lead->email, $lead->name)->queue((new LeadConfirmation($lead))->afterCommit());
+
+        return $lead;
+    }
+
+    /**
+     * The privacy notice the customer agreed to: its last review date, or
+     * "unpublished" until it is live.
+     */
+    public static function privacyNoticeVersion(): string
+    {
+        $notice = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->first();
+
+        if ($notice === null || ! $notice->is_published) {
+            return 'unpublished';
+        }
+
+        return ($notice->last_reviewed_on ?? $notice->updated_at)?->format('Y-m-d') ?? 'published';
+    }
+}
