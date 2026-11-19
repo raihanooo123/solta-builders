@@ -117,6 +117,8 @@ width: number,
 height: number,
 hasOpaqueBackground: boolean,
 isFallback: boolean,
+darkSrc: string | null,
+darkSrcset: string | null,
 };
 export type NavigationData = {
 header: HeaderNavigationItemData[],

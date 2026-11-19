@@ -1,13 +1,17 @@
 <?php
 
+use App\Jobs\GenerateLogoVariants;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Testimonial;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Storage::fake('public');
+    // Logo light/dark versions are covered in BrandTest; skip the heavy job here.
+    Queue::fake([GenerateLogoVariants::class]);
 });
 
 test('production seeding creates no demo content', function () {

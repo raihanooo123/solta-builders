@@ -1,8 +1,15 @@
 <?php
 
+use App\Jobs\GenerateLogoVariants;
 use App\Models\Brand;
 use Database\Seeders\BrandSeeder;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    // Logo light/dark versions are covered in BrandTest; skip the heavy job here.
+    Queue::fake([GenerateLogoVariants::class]);
+});
 
 test('the original logo is attached as the stacked fallback', function () {
     Storage::fake('public');
@@ -13,6 +20,8 @@ test('the original logo is attached as the stacked fallback', function () {
     expect($media)->not->toBeNull()
         ->and($media->getCustomProperty('has_opaque_background'))->toBeTrue()
         ->and(file_exists(resource_path(BrandSeeder::FALLBACK_LOGO)))->toBeTrue();
+
+    Queue::assertPushed(GenerateLogoVariants::class, fn (GenerateLogoVariants $job) => $job->mediaId === $media->id);
 });
 
 test('seeding never replaces an uploaded logo', function () {

@@ -11,8 +11,10 @@ test('horizontal and mark fall back to the stacked logo until uploaded', functio
 
     $data = BrandData::fromBrand($brand->fresh(), 'Solta Builders');
 
+    // The white background is removed for the site; a light version serves dark sections.
     expect($data->stacked->isFallback)->toBeFalse()
-        ->and($data->stacked->hasOpaqueBackground)->toBeTrue()
+        ->and($data->stacked->hasOpaqueBackground)->toBeFalse()
+        ->and($data->stacked->darkSrc)->not->toBeNull()
         ->and($data->horizontal->isFallback)->toBeTrue()
         ->and($data->horizontal->src)->toBe($data->stacked->src)
         ->and($data->mark->isFallback)->toBeTrue();

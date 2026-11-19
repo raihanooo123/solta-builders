@@ -21,8 +21,9 @@ type LogoProps = {
 
 /**
  * The company logo, from CompanySettings media (shared as `brand`).
- * Horizontal and mark fall back to the stacked logo until uploaded. On dark
- * tones, a logo with a solid background sits on a white panel.
+ * Horizontal and mark fall back to the stacked logo until uploaded. A logo on a
+ * solid background is shown via its generated versions: transparent on light
+ * tones, light-coloured on dark tones (white panel only if those are missing).
  */
 export function Logo({
     variant = 'stacked',
@@ -55,12 +56,17 @@ export function Logo({
         image.height > 0
             ? Math.round((image.width / image.height) * height)
             : undefined;
-    const needsPanel = image.hasOpaqueBackground && isDarkTone(tone);
+    const onDark = isDarkTone(tone);
+    // On emerald/charcoal: the light version if there is one, otherwise a white panel.
+    const useDarkVersion = onDark && !!image.darkSrc;
+    const needsPanel = onDark && !useDarkVersion && image.hasOpaqueBackground;
 
     const img = (
         <img
-            src={image.src}
-            srcSet={image.srcset}
+            src={useDarkVersion ? (image.darkSrc ?? image.src) : image.src}
+            srcSet={
+                useDarkVersion ? (image.darkSrcset ?? undefined) : image.srcset
+            }
             sizes={width ? `${width}px` : undefined}
             width={width}
             height={height}
