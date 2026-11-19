@@ -36,6 +36,12 @@ class BuildServicePage
 {
     public const string TEMPLATE = 'service-template';
 
+    /** Hero image slot: half of the 80rem container from 1024px, full width below. */
+    public const string HERO_SIZES = '(min-width: 1280px) 584px, (min-width: 1024px) calc(50vw - 56px), calc(100vw - 48px)';
+
+    /** Phones (up to 639px): full width minus the 16px gutters. */
+    public const string HERO_PHONE_SIZES = 'calc(100vw - 32px)';
+
     public function __construct(
         private CompanySettings $company,
         private SiteSettings $site,
@@ -54,7 +60,7 @@ class BuildServicePage
             intro: $service->intro ?: $service->summary,
             cta: $company->quote,
             phone: $company->phone,
-            image: $image ? ImageData::fromWidths($image, Service::HERO_WIDTHS, (string) $image->getCustomProperty('alt')) : null,
+            image: $image ? ImageData::fromWidths($image, Service::HERO_WIDTHS, (string) $image->getCustomProperty('alt'))?->withSlots(self::HERO_SIZES, self::HERO_PHONE_SIZES) : null,
             caption: $image && filled($image->getCustomProperty('caption')) ? (string) $image->getCustomProperty('caption') : null,
         );
 

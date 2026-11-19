@@ -22,18 +22,10 @@ class BrandData extends Data
 
     public static function fromBrand(Brand $brand, string $name): self
     {
-        $stackedMedia = $brand->getFirstMedia(Brand::LOGO_STACKED);
-        $stacked = $stackedMedia ? LogoImageData::fromMedia($stackedMedia) : null;
+        $stacked = LogoImageData::forCollection($brand, Brand::LOGO_STACKED);
 
-        $variant = function (string $collection) use ($brand, $stackedMedia): ?LogoImageData {
-            $media = $brand->getFirstMedia($collection);
-
-            if ($media !== null) {
-                return LogoImageData::fromMedia($media);
-            }
-
-            return $stackedMedia ? LogoImageData::fromMedia($stackedMedia, isFallback: true) : null;
-        };
+        $variant = fn (string $collection): ?LogoImageData => LogoImageData::forCollection($brand, $collection)
+            ?? LogoImageData::forCollection($brand, Brand::LOGO_STACKED, isFallback: true);
 
         return new self(
             name: $name,

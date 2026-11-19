@@ -4,6 +4,7 @@ import type {
     FaqsSectionData,
     HeroSectionData,
     IncludedSectionData,
+    NearbyAreasSectionData,
     ProcessSectionData,
     ProjectsSectionData,
     RelatedServicesSectionData,
@@ -24,4 +25,5 @@ export type HomeSection =
     | (FaqsSectionData & { type: 'faqs' })
     | (CtaBandSectionData & { type: 'cta_band' })
     | (IncludedSectionData & { type: 'included' })
-    | (RelatedServicesSectionData & { type: 'related_services' });
+    | (RelatedServicesSectionData & { type: 'related_services' })
+    | (NearbyAreasSectionData & { type: 'nearby_areas' });

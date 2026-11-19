@@ -29,6 +29,7 @@ use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Ssr\Gateway;
@@ -51,9 +52,14 @@ class AppServiceProvider extends ServiceProvider
 
         // `composer run preview`: built assets with the standalone SSR server,
         // instead of the Vite dev server (which renders SSR itself in `dev`).
-        if ($this->app->runningInConsole() && config('solta.dev_preview')) {
-            DevCommands::except('vite');
-            DevCommands::artisan('inertia:start-ssr', 'ssr');
+        if (config('solta.dev_preview')) {
+            // Ignore a running Vite dev server's hot file, so preview always serves the build.
+            Vite::useHotFile(storage_path('framework/vite-preview.hot'));
+
+            if ($this->app->runningInConsole()) {
+                DevCommands::except('vite');
+                DevCommands::artisan('inertia:start-ssr', 'ssr');
+            }
         }
     }
 

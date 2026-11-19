@@ -18,10 +18,11 @@
 
         @fonts
 
-        {{-- Hero background (the LCP image when present): fetch before the JS bundle runs. --}}
-        @if (! empty($preloadImage))
-            <link rel="preload" as="image" href="{{ $preloadImage['src'] }}" imagesrcset="{{ $preloadImage['srcset'] }}" imagesizes="{{ $preloadImage['sizes'] ?? '100vw' }}" fetchpriority="high">
-        @endif
+        {{-- Hero image (often the LCP element): fetch before the JS bundle runs. A `media`
+             query per hint matches the <picture> sources, so phones preload only small files. --}}
+        @foreach ($preloadImages ?? [] as $preload)
+            <link rel="preload" as="image" imagesrcset="{{ $preload['srcset'] }}" imagesizes="{{ $preload['sizes'] }}"@if ($preload['media']) media="{{ $preload['media'] }}"@endif fetchpriority="high">
+        @endforeach
 
         {{-- Structured data in the initial HTML; </script> can't be injected (JSON_HEX_TAG). --}}
         @if (! empty($jsonLd))

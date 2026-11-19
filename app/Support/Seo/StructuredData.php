@@ -46,7 +46,7 @@ class StructuredData
      * @param  list<BreadcrumbData>  $breadcrumbs
      * @return array<string, mixed>
      */
-    public function forServicesIndex(array $sections, array $breadcrumbs): array
+    public function forSectionPage(array $sections, array $breadcrumbs): array
     {
         $graph = [$this->generalContractor(), $this->breadcrumbList($breadcrumbs)];
 
@@ -80,6 +80,40 @@ class StructuredData
                 'url' => $url,
                 'provider' => ['@id' => $this->siteUrl().'#organisation'],
                 'areaServed' => $this->areasServed(),
+            ]),
+            $this->breadcrumbList($breadcrumbs),
+        ];
+
+        if ($faqs !== []) {
+            $graph[] = $this->faqPage($faqs);
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * The business with this area named in areaServed, breadcrumbs, and the
+     * area's FAQs when there are any.
+     *
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @param  list<FaqData>  $faqs
+     * @return array<string, mixed>
+     */
+    public function forArea(Area $area, string $url, array $breadcrumbs, array $faqs): array
+    {
+        $graph = [
+            $this->generalContractor(),
+            self::clean([
+                '@type' => 'WebPage',
+                '@id' => $url.'#webpage',
+                'url' => $url,
+                'name' => $area->headline ?: $area->name,
+                'about' => ['@id' => $this->siteUrl().'#organisation'],
+                'spatialCoverage' => [
+                    '@type' => $area->type === AreaType::Town ? 'City' : 'AdministrativeArea',
+                    'name' => $area->name,
+                    'containedInPlace' => $area->parent ? ['@type' => 'AdministrativeArea', 'name' => $area->parent->name] : null,
+                ],
             ]),
             $this->breadcrumbList($breadcrumbs),
         ];

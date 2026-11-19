@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Models\Area;
 use App\Models\Page;
 use App\Models\Project;
 use Inertia\Inertia;
@@ -11,24 +10,11 @@ use Inertia\Response;
 
 /**
  * Temporary pages so menus can link to real routes before those pages exist.
- * Each method is replaced by a real controller in its build step (areas: 6,
- * projects: 6, quote: 7, legal and content pages: 9). Only targets
+ * Each method is replaced by a real controller in its build step (projects: 6, quote: 7, legal and content pages: 9). Only targets
  * that would be public are shown; anything else 404s.
  */
 class PlaceholderPageController extends Controller
 {
-    public function areas(): Response
-    {
-        return $this->render(__('site.placeholder.titles.areas'));
-    }
-
-    public function area(Area $area): Response
-    {
-        abort_unless($area->show_page, 404);
-
-        return $this->render($area->name);
-    }
-
     public function projects(): Response
     {
         return $this->render(__('site.placeholder.titles.projects'));

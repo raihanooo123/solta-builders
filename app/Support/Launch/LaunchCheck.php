@@ -4,6 +4,7 @@ namespace App\Support\Launch;
 
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
+use App\Models\Area;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Service;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\PhoneNumber;
+use App\Support\TextSimilarity;
 use Filament\Facades\Filament;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Http;
@@ -24,6 +26,11 @@ use Throwable;
  */
 class LaunchCheck
 {
+    public const int AREA_MIN_WORDS = 150;
+
+    /** Share of word 3-gram shingles two area pages may have in common. */
+    public const float AREA_MAX_SIMILARITY = 0.60;
+
     public function __construct(
         private CompanySettings $company,
         private SiteSettings $site,
@@ -40,6 +47,7 @@ class LaunchCheck
             ...$this->companyDetails(),
             ...$this->homeMeta(),
             ...$this->servicePages(),
+            ...$this->areaPages(),
             ...$this->legalPages(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
@@ -150,6 +158,50 @@ class LaunchCheck
 
             if ($missing !== []) {
                 $issues[] = new LaunchIssue('Service pages', sprintf('"%s" is published without %s.', $service->name, implode(' or ', $missing)));
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Area pages (show_page on) need their own intro, at least
+     * AREA_MIN_WORDS words of main text, and main text no more than
+     * AREA_MAX_SIMILARITY similar to another area page's (no doorway pages).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function areaPages(): array
+    {
+        $issues = [];
+        $areas = Area::query()->withPage()->orderBy('name')->get()->values();
+        $names = array_values(array_unique(Area::query()->pluck('name')->map(fn ($name): string => (string) $name)->all()));
+
+        foreach ($areas as $area) {
+            if (blank($area->intro)) {
+                $issues[] = new LaunchIssue('Area pages', "\"{$area->name}\" has a page but no intro.");
+            }
+
+            $words = TextSimilarity::wordCount($area->body);
+
+            if ($words < self::AREA_MIN_WORDS) {
+                $issues[] = new LaunchIssue('Area pages', sprintf(
+                    '"%s" has %d words of main text; area pages need at least %d.',
+                    $area->name, $words, self::AREA_MIN_WORDS,
+                ));
+            }
+        }
+
+        foreach ($areas as $i => $area) {
+            foreach ($areas->slice($i + 1) as $other) {
+                $score = TextSimilarity::similarity($area->body, $other->body, $names);
+
+                if ($score > self::AREA_MAX_SIMILARITY) {
+                    $issues[] = new LaunchIssue('Area pages', sprintf(
+                        'Main text of "%s" and "%s" is %d%% similar (limit %d%%): write each area page separately.',
+                        $area->name, $other->name, (int) round($score * 100), (int) round(self::AREA_MAX_SIMILARITY * 100),
+                    ));
+                }
             }
         }
 

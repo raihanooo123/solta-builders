@@ -4,7 +4,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { local } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -12,15 +12,40 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
-            // Fonts are downloaded at build time and served from /build: no third-party requests.
+            // Fonts are self-hosted and served from /build: no third-party requests.
             fonts: [
-                bunny('Barlow', {
-                    weights: [400, 500, 600],
+                // Self-hosted WOFF2 only (Latin subset, SIL Open Font License), taken from
+                // Bunny Fonts. bunny() also emitted separate WOFF @font-face rules, and the
+                // browser downloaded those larger files instead of the preloaded WOFF2.
+                local('Barlow', {
+                    variants: [
+                        {
+                            src: 'resources/fonts/barlow/barlow-400.woff2',
+                            weight: 400,
+                        },
+                        {
+                            src: 'resources/fonts/barlow/barlow-500.woff2',
+                            weight: 500,
+                        },
+                        {
+                            src: 'resources/fonts/barlow/barlow-600.woff2',
+                            weight: 600,
+                        },
+                    ],
                     preload: [{ weight: 400 }],
                 }),
                 // Headings. 700 is preloaded: the H1 is usually the largest element above the fold.
-                bunny('Montserrat', {
-                    weights: [600, 700],
+                local('Montserrat', {
+                    variants: [
+                        {
+                            src: 'resources/fonts/montserrat/montserrat-600.woff2',
+                            weight: 600,
+                        },
+                        {
+                            src: 'resources/fonts/montserrat/montserrat-700.woff2',
+                            weight: 700,
+                        },
+                    ],
                     preload: [{ weight: 700 }],
                 }),
             ],

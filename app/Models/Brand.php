@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Jobs\GenerateLogoVariants;
 use App\Models\Concerns\FlushesPublicCache;
+use App\Support\LogoVariants;
 use App\Support\RasterImageInspector;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Image\Enums\Fit;
@@ -19,6 +21,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * Raster uploads carry two custom properties set by attachLogo():
  * - `trim`: {x, y, width, height} box around the artwork, applied when generating renditions
  * - `has_opaque_background`: true when the file has a solid (e.g. white) background
+ *
+ * A logo with a solid background also gets two generated companions (see
+ * LogoVariants): `{collection}_light` (background removed) and `{collection}_dark`
+ * (light version for emerald/charcoal sections), built by the queued
+ * GenerateLogoVariants job. Uploading a logo that already has transparency
+ * removes them.
  */
 class Brand extends Model implements HasMedia
 {
@@ -29,6 +37,11 @@ class Brand extends Model implements HasMedia
     public const string LOGO_HORIZONTAL = 'logo_horizontal';
 
     public const string LOGO_MARK = 'logo_mark';
+
+    /** Suffixes of the generated companions of each logo collection. */
+    public const string LIGHT = '_light';
+
+    public const string DARK = '_dark';
 
     /** Widths (px) generated for each logo; also used to build srcset. */
     public const array LOGO_WIDTHS = [160, 320, 640, 1280];
@@ -44,6 +57,12 @@ class Brand extends Model implements HasMedia
             $this->addMediaCollection($collection)
                 ->singleFile()
                 ->acceptsMimeTypes(['image/png', 'image/webp', 'image/jpeg']);
+
+            foreach ([self::LIGHT, self::DARK] as $suffix) {
+                $this->addMediaCollection($collection.$suffix)
+                    ->singleFile()
+                    ->acceptsMimeTypes(['image/png']);
+            }
         }
     }
 
@@ -79,6 +98,36 @@ class Brand extends Model implements HasMedia
             $adder->preservingOriginal();
         }
 
-        return $adder->toMediaCollection($collection);
+        $media = $adder->toMediaCollection($collection);
+        GenerateLogoVariants::dispatch($media->id)->afterCommit();
+
+        return $media;
+    }
+
+    /**
+     * (Re)generate the light and dark companions for a logo with a solid
+     * background, or remove them if the logo is already transparent.
+     */
+    public function syncVariants(Media $logo): void
+    {
+        $collection = $logo->collection_name;
+
+        if (! $logo->getCustomProperty('has_opaque_background')) {
+            $this->clearMediaCollection($collection.self::LIGHT);
+            $this->clearMediaCollection($collection.self::DARK);
+
+            return;
+        }
+
+        /** @var array{x: int, y: int, width: int, height: int}|null $trim */
+        $trim = $logo->getCustomProperty('trim');
+        $paths = LogoVariants::make($logo->getPath(), $trim);
+
+        foreach (['light' => self::LIGHT, 'dark' => self::DARK] as $key => $suffix) {
+            $this->addMedia($paths[$key])
+                ->usingFileName(pathinfo($logo->file_name, PATHINFO_FILENAME)."-{$key}.png")
+                ->withCustomProperties(['trim' => null, 'has_opaque_background' => false, 'generated_from' => $logo->id])
+                ->toMediaCollection($collection.$suffix);
+        }
     }
 }

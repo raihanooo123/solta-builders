@@ -6,7 +6,7 @@ use Filament\Support\Contracts\HasLabel;
 
 /**
  * Section types a page can contain. Headings on the service-page template may
- * use :service and :category, replaced with the service's name and category. `defaultOptions()` documents every option
+ * use :service and :category; on the area-page template, :area and :parent. `defaultOptions()` documents every option
  * a type accepts; anything else in the options JSON is ignored.
  */
 enum PageSectionType: string implements HasLabel
@@ -22,6 +22,7 @@ enum PageSectionType: string implements HasLabel
     case CtaBand = 'cta_band';
     case Included = 'included';
     case RelatedServices = 'related_services';
+    case NearbyAreas = 'nearby_areas';
 
     public function getLabel(): string
     {
@@ -37,6 +38,7 @@ enum PageSectionType: string implements HasLabel
             self::CtaBand => 'Call to action',
             self::Included => 'What’s included',
             self::RelatedServices => 'Related services',
+            self::NearbyAreas => 'Nearby areas',
         };
     }
 
@@ -55,6 +57,7 @@ enum PageSectionType: string implements HasLabel
             self::Projects => ['limit' => 3],
             self::Testimonials => ['limit' => 3],
             self::RelatedServices => ['limit' => 6],
+            self::NearbyAreas => [],
             default => [],
         };
     }

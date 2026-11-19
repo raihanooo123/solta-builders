@@ -198,11 +198,26 @@ describe('hero images', function () {
             ->each->toMatch('#^(https?://\S+|/\S+)\.webp \d+w$#');
     });
 
-    test('the hero image is preloaded for the largest-content paint', function () use ($image) {
+    test('phones are only offered the 480w and 640w files, larger screens the full set', function () {
+        $this->service->attachHeroImage(makeTestPng(1600, 1200, [120, 120, 120], ['x' => 0, 'y' => 0, 'width' => 1600, 'height' => 1200]), 'Licensed stock', 'Dormer loft conversion');
+
+        $hero = $this->get(servicePage())->viewData('page')['props']['hero']['image'];
+        $widths = fn (string $srcset) => array_map(fn ($c) => (int) preg_replace('/.*\s(\d+)w$/', '$1', trim($c)), explode(',', $srcset));
+
+        expect($widths($hero['phoneSrcset']))->toBe([480, 640])
+            ->and($widths($hero['srcset']))->toBe([480, 640, 960, 1280, 1600])
+            ->and($hero['phoneSizes'])->toBe('calc(100vw - 32px)')
+            ->and($hero['sizes'])->toContain('(min-width: 1280px) 584px');
+    });
+
+    test('the hero image is preloaded per screen size, matching the picture sources', function () use ($image) {
         $this->service->attachHeroImage($image(), 'Licensed stock', 'Dormer loft conversion');
 
-        $this->get(servicePage())
-            ->assertSee('<link rel="preload" as="image"', escape: false)
-            ->assertSee('imagesizes="(min-width: 1024px) 50vw, 100vw"', escape: false);
+        $html = (string) $this->get(servicePage())->getContent();
+        preg_match_all('#<link rel="preload" as="image"[^>]*>#', $html, $preloads);
+
+        expect($preloads[0])->toHaveCount(2)
+            ->and($preloads[0][0])->toContain('media="(max-width: 639px)"')->toContain('imagesizes="calc(100vw - 32px)"')->not->toContain('-w960')
+            ->and($preloads[0][1])->toContain('media="(min-width: 640px)"')->toContain('fetchpriority="high"');
     });
 });

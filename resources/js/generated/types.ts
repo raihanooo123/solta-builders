@@ -96,6 +96,9 @@ srcset: string,
 width: number,
 height: number,
 alt: string,
+sizes: string | null,
+phoneSrcset: string | null,
+phoneSizes: string | null,
 };
 export type IncludedSectionData = {
 type: PageSectionType,
@@ -114,6 +117,8 @@ width: number,
 height: number,
 hasOpaqueBackground: boolean,
 isFallback: boolean,
+darkSrc: string | null,
+darkSrcset: string | null,
 };
 export type NavigationData = {
 header: HeaderNavigationItemData[],
@@ -131,11 +136,18 @@ isExternal: boolean,
 };
 export type NavigationLinkType = 'service' | 'area' | 'page' | 'route' | 'url';
 export type NavigationLocation = 'header' | 'footer';
+export type NearbyAreasSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+areas: AreaLinkData[],
+};
 export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas';
 export type PageType = 'legal' | 'content';
 export type ProcessSectionData = {
 type: PageSectionType,

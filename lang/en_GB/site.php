@@ -108,6 +108,7 @@ return [
 
     'page_titles' => [
         'services' => 'Services',
+        'areas' => 'Areas we cover',
     ],
 
     'meta' => [
@@ -116,6 +117,11 @@ return [
 
     'services' => [
         'jump_to' => 'Jump to a category',
+    ],
+
+    'areas' => [
+        'meta_title' => 'Builders in :area | :company',
+        'meta_description' => 'Building work in :area by :company.',
     ],
 
     'placeholder' => [

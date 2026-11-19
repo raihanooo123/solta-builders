@@ -17,7 +17,7 @@ class HomeController extends Controller
 {
     public function __invoke(BuildPageSections $buildHomePage, StructuredData $structuredData, SiteSettings $site, CompanySettings $company): Response
     {
-        /** @var array{sections: list<array<string, mixed>>, jsonLd: array<string, mixed>, preload: array{src: string, srcset: string}|null} $page */
+        /** @var array{sections: list<array<string, mixed>>, jsonLd: array<string, mixed>, preload: list<array{srcset: string, sizes: string, media: string|null}>} $page */
         $page = PublicCache::remember('home.page', function () use ($buildHomePage, $structuredData): array {
             $sections = $buildHomePage();
             $hero = collect($sections)->first(fn ($section): bool => $section instanceof HeroSectionData);
@@ -26,7 +26,7 @@ class HomeController extends Controller
             return [
                 'sections' => array_map(fn ($section): array => $section->toArray(), $sections),
                 'jsonLd' => $structuredData->forHome($sections),
-                'preload' => $background ? ['src' => $background->src, 'srcset' => $background->srcset] : null,
+                'preload' => $background ? [['srcset' => $background->srcset, 'sizes' => '100vw', 'media' => null]] : [],
             ];
         });
 
@@ -42,7 +42,7 @@ class HomeController extends Controller
         ])->withViewData([
             'seo' => $seo,
             'jsonLd' => $page['jsonLd'],
-            'preloadImage' => $page['preload'],
+            'preloadImages' => $page['preload'],
         ]);
     }
 }
