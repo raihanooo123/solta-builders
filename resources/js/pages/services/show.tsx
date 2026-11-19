@@ -1,5 +1,5 @@
 import { PageSections } from '@/components/sections/page-sections';
-import { ServiceHero } from '@/components/services/service-hero';
+import { DetailHero } from '@/components/detail/detail-hero';
 import { PageMeta } from '@/components/site/page-meta';
 import { Prose } from '@/components/site/prose';
 import { Section } from '@/components/site/section';
@@ -24,7 +24,7 @@ export default function ServiceShow({
     return (
         <>
             <PageMeta seo={seo} />
-            <ServiceHero hero={hero} />
+            <DetailHero hero={hero} />
             {bodyHtml && (
                 <Section tone="paper">
                     <Prose html={bodyHtml} />

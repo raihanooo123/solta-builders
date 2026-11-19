@@ -37,7 +37,7 @@ class ServiceController extends Controller
 
             return [
                 'sections' => array_map(fn ($section): array => $section->toArray(), $sections),
-                'jsonLd' => $structuredData->forServicesIndex($sections, $breadcrumbs),
+                'jsonLd' => $structuredData->forSectionPage($sections, $breadcrumbs),
                 'seo' => [
                     'title' => $meta?->meta_title ?: __('site.meta.title', ['page' => $heading, 'company' => $company->trading_name]),
                     'description' => $meta?->meta_description ?: ($hero instanceof HeroSectionData && $hero->intro ? Str::limit($hero->intro, 155) : null),

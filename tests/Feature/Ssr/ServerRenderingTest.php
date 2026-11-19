@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Support\OwnershipWording;
 use App\Support\PublicCache;
+use Database\Seeders\AreasContentSeeder;
 use Database\Seeders\HomeContentSeeder;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\PageSeeder;
@@ -63,7 +64,7 @@ beforeEach(function () {
     Vite::useHotFile(storage_path('framework/testing-no-vite.hot'));
     Http::allowStrayRequests();
 
-    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class, ServicesContentSeeder::class]);
+    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class, ServicesContentSeeder::class, AreasContentSeeder::class]);
 })->group('ssr');
 
 test('the home page is rendered on the server with its H1 in the HTML', function () {
@@ -92,7 +93,7 @@ test('every public page renders on the server without browser-only errors', func
         return '/services';
     },
     'areas' => '/areas',
-    'area' => fn () => '/areas/'.Area::factory()->create(['show_page' => true])->slug,
+    'area' => fn () => '/areas/'.Area::factory()->create(['show_page' => true, 'intro' => 'Intro', 'body' => 'Main text'])->slug,
     'projects' => '/projects',
     'project' => fn () => '/projects/'.Project::factory()->create()->slug,
     'quote' => '/quote',

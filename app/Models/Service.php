@@ -4,11 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasFaqs;
+use App\Models\Concerns\HasHeroImage;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
-use App\Support\OwnershipWording;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,8 +17,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use InvalidArgumentException;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -34,9 +32,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property list<string>|null $included
  * @property bool $is_published
  *
- * The hero image (collection "hero") needs a recorded source or licence and
- * descriptive alt text. Unless it is flagged as our own work, its alt text and
- * caption must not present it as ours; an image breaking that rule is not shown.
+ * The hero image follows the rules in HasHeroImage.
  */
 #[Fillable([
     'service_category_id', 'name', 'slug', 'menu_label', 'headline', 'icon', 'summary', 'intro', 'body', 'included',
@@ -45,14 +41,11 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Service extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, HasSlug, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent;
 
     use InteractsWithImageMedia {
         registerMediaConversions as registerStandardConversions;
     }
-
-    /** Fixed hero widths, so the browser always has a size close to the slot. */
-    public const array HERO_WIDTHS = [480, 640, 960, 1280, 1600];
 
     /**
      * @return array<string, string>
@@ -77,58 +70,7 @@ class Service extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->registerStandardConversions($media);
-
-        foreach (self::HERO_WIDTHS as $width) {
-            $this->addMediaConversion("w{$width}")
-                ->performOnCollections('hero')
-                ->fit(Fit::Max, $width, $width)
-                ->format('webp')
-                ->quality(75);
-        }
-    }
-
-    /**
-     * Attach the hero image with its required details.
-     */
-    public function attachHeroImage(string $path, string $source, string $alt, bool $isOwnWork = false, ?string $caption = null): Media
-    {
-        if (blank($source) || blank($alt)) {
-            throw new InvalidArgumentException('A hero image needs its source or licence and descriptive alt text.');
-        }
-
-        if (! $isOwnWork && (OwnershipWording::claimsOwnership($alt) || OwnershipWording::claimsOwnership($caption))) {
-            throw new InvalidArgumentException('Alt text and caption must not present an image as our work unless it is our own work.');
-        }
-
-        return $this->addMedia($path)
-            ->preservingOriginal()
-            ->withCustomProperties([
-                'source' => trim($source),
-                'alt' => trim($alt),
-                'caption' => filled($caption) ? trim((string) $caption) : null,
-                'is_own_work' => $isOwnWork,
-            ])
-            ->toMediaCollection('hero');
-    }
-
-    /**
-     * The hero image, only if it meets the rules above.
-     */
-    public function heroImage(): ?Media
-    {
-        $media = $this->getFirstMedia('hero');
-
-        if ($media === null || blank($media->getCustomProperty('source')) || blank($media->getCustomProperty('alt'))) {
-            return null;
-        }
-
-        $ownWork = (bool) $media->getCustomProperty('is_own_work', false);
-
-        if (! $ownWork && (OwnershipWording::claimsOwnership($media->getCustomProperty('alt')) || OwnershipWording::claimsOwnership($media->getCustomProperty('caption')))) {
-            return null;
-        }
-
-        return $media;
+        $this->registerHeroConversions();
     }
 
     /**

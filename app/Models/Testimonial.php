@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A genuine customer review. Must not be written, edited for sentiment or incentivised (DMCC Act 2024).
  */
 #[Fillable([
-    'project_id', 'service_id', 'author_name', 'author_location', 'body', 'rating', 'source',
+    'project_id', 'service_id', 'area_id', 'author_name', 'author_location', 'body', 'rating', 'source',
     'source_url', 'reviewed_on', 'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Testimonial extends Model
@@ -58,6 +58,17 @@ class Testimonial extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Where the work was done; area pages show reviews for their area and the
+     * areas below it.
+     *
+     * @return BelongsTo<Area, $this>
+     */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     /**

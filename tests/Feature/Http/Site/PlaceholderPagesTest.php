@@ -46,7 +46,6 @@ function placeholderUrls(): array
 
 test('placeholder routes exist for every page the menus link to', function () {
     expect(array_keys(placeholderUrls()))->toContain(
-        'areas.index', 'areas.show',
         'projects.index', 'projects.show', 'quote.create', 'contact', 'pages.show',
     );
 });
@@ -73,7 +72,6 @@ test('placeholder pages render outside production and are never indexed', functi
 test('placeholders only show records that would be public', function (Closure $url) {
     $this->get($url())->assertNotFound();
 })->with([
-    'area without a page' => fn () => '/areas/'.Area::factory()->create(['show_page' => false])->slug,
     'unpublished project' => fn () => '/projects/'.Project::factory()->create(['is_published' => false])->slug,
     'unpublished page' => fn () => '/'.Page::factory()->create(['is_published' => false])->slug,
 ]);

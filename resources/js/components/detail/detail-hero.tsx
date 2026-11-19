@@ -12,11 +12,11 @@ import type { ServiceHeroData } from '@/generated/types';
 import { useTranslations } from '@/lib/i18n';
 
 /**
- * The image has descriptive alt text and an optional caption from the admin.
+ * Hero for service and area pages. The image has descriptive alt text and an optional caption from the admin.
  * Neither presents the work as ours unless it is flagged as our own work
  * (enforced on the server, where a non-compliant image is not sent at all).
  */
-export function ServiceHero({ hero }: { hero: ServiceHeroData }) {
+export function DetailHero({ hero }: { hero: ServiceHeroData }) {
     const t = useTranslations();
 
     return (
@@ -24,7 +24,7 @@ export function ServiceHero({ hero }: { hero: ServiceHeroData }) {
             tone="emerald"
             spacing="none"
             bleed
-            aria-labelledby="service-heading"
+            aria-labelledby="detail-heading"
             className="overflow-hidden"
         >
             <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
@@ -40,7 +40,7 @@ export function ServiceHero({ hero }: { hero: ServiceHeroData }) {
                     {hero.eyebrow && <Eyebrow>{hero.eyebrow}</Eyebrow>}
                     <Heading
                         as="h1"
-                        id="service-heading"
+                        id="detail-heading"
                         size="h1"
                         className="text-balance"
                     >

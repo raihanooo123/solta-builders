@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Dev\DesignSystemController;
+use App\Http\Controllers\Site\AreaController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PlaceholderPageController;
 use App\Http\Controllers\Site\ServiceController;
@@ -13,6 +14,8 @@ Route::get('_design', DesignSystemController::class)->name('dev.design-system');
 
 Route::get('services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
+Route::get('areas/{area:slug}', [AreaController::class, 'show'])->name('areas.show');
 
 /*
 | Placeholder pages: real URLs for the menus, served as noindex placeholders
@@ -22,8 +25,6 @@ Route::get('services/{service:slug}', [ServiceController::class, 'show'])->name(
 Route::middleware(PlaceholderPage::class)
     ->controller(PlaceholderPageController::class)
     ->group(function (): void {
-        Route::get('areas', 'areas')->name('areas.index');
-        Route::get('areas/{area:slug}', 'area')->name('areas.show');
         Route::get('projects', 'projects')->name('projects.index');
         Route::get('projects/{project:slug}', 'project')->name('projects.show');
         Route::get('quote', 'quote')->name('quote.create');

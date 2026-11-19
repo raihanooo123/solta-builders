@@ -9,6 +9,7 @@ import { TestimonialsSection } from '@/components/home/testimonials-section';
 import { TrustStripSection } from '@/components/home/trust-strip-section';
 import type { HomeSection } from '@/types/home';
 import { IncludedSection } from './included-section';
+import { NearbyAreasSection } from './nearby-areas-section';
 import { RelatedServicesSection } from './related-services-section';
 
 /** Renders sections in the order the server sends (already filtered). */
@@ -42,5 +43,7 @@ function SectionView({ section }: { section: HomeSection }) {
             return <IncludedSection section={section} />;
         case 'related_services':
             return <RelatedServicesSection section={section} />;
+        case 'nearby_areas':
+            return <NearbyAreasSection section={section} />;
     }
 }

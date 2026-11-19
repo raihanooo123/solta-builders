@@ -3,6 +3,7 @@
 use App\Enums\PageSectionType;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
+use App\Models\Area;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Service;
@@ -199,4 +200,41 @@ test('a published service without its own intro or main text blocks launch', fun
         ->toContain('"Kitchens" is published without main text')
         ->not->toContain('Bathrooms')
         ->not->toContain('Draft service');
+});
+
+/**
+ * @return string Markdown of about $words words, built from a seed so different seeds differ.
+ */
+function areaText(int $words, string $seed): string
+{
+    $vocabulary = ['terraces', 'semis', 'lofts', 'dormers', 'gardens', 'planning', 'brick', 'render', 'roof', 'kitchens', 'extensions', 'council', 'streets', 'chalk', 'clay', 'flint', 'victorian', 'edwardian', 'interwar', 'modern'];
+    mt_srand(crc32($seed));
+
+    return implode(' ', array_map(fn () => $vocabulary[mt_rand(0, count($vocabulary) - 1)], range(1, $words)));
+}
+
+test('area pages need an intro and at least 150 words of main text', function () {
+    launchReady();
+    Area::factory()->create(['name' => 'Harpenden', 'show_page' => true, 'intro' => null, 'body' => areaText(200, 'a')]);
+    Area::factory()->create(['name' => 'Hitchin', 'show_page' => true, 'intro' => 'Intro', 'body' => areaText(120, 'b')]);
+    Area::factory()->create(['name' => 'Hidden', 'show_page' => false, 'intro' => null, 'body' => null]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('"Harpenden" has a page but no intro.')
+        ->toContain('"Hitchin" has 120 words of main text; area pages need at least 150.')
+        ->not->toContain('Hidden');
+});
+
+test('area pages that are near-copies of each other block launch, with the score', function () {
+    launchReady();
+    $template = 'Homeowners in :name often extend into the loft, because most houses in :name are 1930s semis with hipped roofs. '
+        .'The council for :name usually accepts rear dormers under permitted development, but corner plots need care. '.areaText(140, 'shared');
+    Area::factory()->create(['name' => 'St Albans', 'show_page' => true, 'intro' => 'Intro', 'body' => str_replace(':name', 'St Albans', $template)]);
+    Area::factory()->create(['name' => 'Harpenden', 'show_page' => true, 'intro' => 'Intro', 'body' => str_replace(':name', 'Harpenden', $template)]);
+    Area::factory()->create(['name' => 'Hitchin', 'show_page' => true, 'intro' => 'Intro', 'body' => areaText(180, 'unique-hitchin')]);
+
+    $messages = implode("\n", blockers());
+
+    expect($messages)->toContain('Main text of "Harpenden" and "St Albans" is 100% similar (limit 60%)')
+        ->not->toMatch('/"Hitchin" and|and "Hitchin"/');
 });
