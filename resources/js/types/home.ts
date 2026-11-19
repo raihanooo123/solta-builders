@@ -3,14 +3,16 @@ import type {
     CtaBandSectionData,
     FaqsSectionData,
     HeroSectionData,
+    IncludedSectionData,
     ProcessSectionData,
     ProjectsSectionData,
+    RelatedServicesSectionData,
     ServicesSectionData,
     TestimonialsSectionData,
     TrustStripSectionData,
 } from '@/generated/types';
 
-/** Home page sections, discriminated by `type` (built by BuildHomePage). */
+/** Page sections, discriminated by `type` (built by BuildPageSections / BuildServicePage). */
 export type HomeSection =
     | (HeroSectionData & { type: 'hero' })
     | (TrustStripSectionData & { type: 'trust_strip' })
@@ -20,4 +22,6 @@ export type HomeSection =
     | (ProjectsSectionData & { type: 'projects' })
     | (TestimonialsSectionData & { type: 'testimonials' })
     | (FaqsSectionData & { type: 'faqs' })
-    | (CtaBandSectionData & { type: 'cta_band' });
+    | (CtaBandSectionData & { type: 'cta_band' })
+    | (IncludedSectionData & { type: 'included' })
+    | (RelatedServicesSectionData & { type: 'related_services' });

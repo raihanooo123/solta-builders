@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Site\BuildHomePage;
+use App\Actions\Site\BuildPageSections;
 use App\Data\Home\HeroSectionData;
 use App\Data\Home\ProjectsSectionData;
 use App\Enums\PageSectionType;
@@ -18,7 +18,12 @@ use Illuminate\Support\Facades\Storage;
  */
 function homeSectionTypes(): array
 {
-    return array_map(fn ($section) => $section->type->value, app(BuildHomePage::class)());
+    $types = array_map(fn ($section) => $section->type->value, app(BuildPageSections::class)());
+
+    // Leave out the guaranteed fallback hero when the test didn't create one.
+    return PageSection::query()->where('page', 'home')->where('type', PageSectionType::Hero)->where('is_enabled', true)->exists()
+        ? $types
+        : array_values(array_diff($types, ['hero']));
 }
 
 function section(PageSectionType $type, array $state = []): PageSection
@@ -92,7 +97,7 @@ test('projects that are not our own completed work carry their label and disclos
     Project::factory()->example()->create(['title' => 'Example']);
 
     /** @var ProjectsSectionData $projects */
-    $projects = app(BuildHomePage::class)()[0];
+    $projects = collect(app(BuildPageSections::class)())->first(fn ($section) => $section instanceof ProjectsSectionData);
     $byTitle = collect($projects->projects)->keyBy('title');
 
     expect($byTitle['Ours']->badge)->toBeNull()
@@ -108,7 +113,7 @@ test('the hero falls back to the trading name and the site CTA label', function 
     section(PageSectionType::Hero, ['heading' => null, 'cta_label' => null]);
 
     /** @var HeroSectionData $hero */
-    $hero = app(BuildHomePage::class)()[0];
+    $hero = app(BuildPageSections::class)()[0];
 
     expect($hero->heading)->toBe('Solta Builders')
         ->and($hero->cta->label)->toBe('Get a Free Quote')
@@ -120,11 +125,11 @@ test('the postcode teaser submits to the quote page and needs a heading', functi
     section(PageSectionType::Hero, ['options' => ['teaser_heading' => 'Check we cover your area']]);
 
     /** @var HeroSectionData $hero */
-    $hero = app(BuildHomePage::class)()[0];
+    $hero = app(BuildPageSections::class)()[0];
     expect($hero->teaserAction)->toBe('/quote')->and($hero->teaserHeading)->toBe('Check we cover your area');
 
     PageSection::query()->first()?->update(['options' => ['teaser_heading' => null]]);
-    expect(app(BuildHomePage::class)()[0]->teaserAction)->toBeNull();
+    expect(app(BuildPageSections::class)()[0]->teaserAction)->toBeNull();
 });
 
 test('a hero background is shown only with a recorded source, and is always decorative', function () {
@@ -133,11 +138,11 @@ test('a hero background is shown only with a recorded source, and is always deco
     $media = $hero->addMedia(makeTestPng(1600, 900, [120, 120, 120], ['x' => 0, 'y' => 0, 'width' => 1600, 'height' => 900]))
         ->toMediaCollection(PageSection::BACKGROUND);
 
-    expect(app(BuildHomePage::class)()[0]->background)->toBeNull();
+    expect(app(BuildPageSections::class)()[0]->background)->toBeNull();
 
     $media->setCustomProperty('source', 'Licensed from Example Stock, licence 123')->save();
 
-    $background = app(BuildHomePage::class)()[0]->background;
+    $background = app(BuildPageSections::class)()[0]->background;
     expect($background)->not->toBeNull()
         ->and($background->alt)->toBe('')
         ->and($background->srcset)->toContain('960w');
@@ -148,3 +153,16 @@ test('attaching a background without a source is refused', function () {
 
     section(PageSectionType::Hero)->attachBackground(makeTestPng(100, 100, [0, 0, 0], ['x' => 0, 'y' => 0, 'width' => 100, 'height' => 100]), ' ');
 })->throws(InvalidArgumentException::class);
+
+test('a page always gets an H1: a plain hero is added when the hero is missing or switched off', function () {
+    section(PageSectionType::Hero, ['is_enabled' => false]);
+    section(PageSectionType::CtaBand, ['sort_order' => 1]);
+
+    $sections = app(BuildPageSections::class)('home');
+    expect($sections[0])->toBeInstanceOf(HeroSectionData::class)
+        ->and($sections[0]->heading)->toBe('Solta Builders')
+        ->and($sections[0]->teaserAction)->toBeNull();
+
+    $services = app(BuildPageSections::class)('services');
+    expect($services[0]->heading)->toBe('Services');
+});

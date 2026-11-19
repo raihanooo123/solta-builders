@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Actions\Site;
+
+use App\Data\Home\ImageData;
+use App\Data\Home\ProjectCardData;
+use App\Data\Home\ServiceCardData;
+use App\Data\Home\TestimonialCardData;
+use App\Enums\TestimonialSource;
+use App\Models\Project;
+use App\Models\Service;
+use App\Models\Testimonial;
+
+/**
+ * Card data shared by every page that lists services, projects or reviews,
+ * so labels and image rules are applied the same way everywhere.
+ */
+final class Cards
+{
+    /**
+     * Service cards use the hero image decoratively (the name is the card title).
+     */
+    public static function service(Service $service): ServiceCardData
+    {
+        $media = $service->heroImage();
+
+        return new ServiceCardData(
+            name: $service->name,
+            summary: $service->summary,
+            href: route('services.show', $service->slug, absolute: false),
+            image: $media ? ImageData::card($media, alt: '') : null,
+        );
+    }
+
+    /**
+     * Projects that aren't our own completed work carry their badge and disclosure.
+     */
+    public static function project(Project $project): ProjectCardData
+    {
+        $media = $project->getFirstMedia('cover');
+
+        return new ProjectCardData(
+            title: $project->title,
+            href: route('projects.show', $project->slug, absolute: false),
+            summary: $project->summary,
+            locationLabel: $project->location_label ?: null,
+            serviceName: $project->service?->name,
+            badge: $project->type->publicBadge(),
+            disclosure: $project->type->publicDisclosure(),
+            image: $media ? ImageData::card($media, alt: $project->title) : null,
+        );
+    }
+
+    public static function testimonial(Testimonial $testimonial): TestimonialCardData
+    {
+        return new TestimonialCardData(
+            body: $testimonial->body,
+            authorName: $testimonial->author_name,
+            authorLocation: $testimonial->author_location ?: null,
+            rating: $testimonial->rating,
+            sourceLabel: $testimonial->source === TestimonialSource::Direct ? null : $testimonial->source->getLabel(),
+            sourceUrl: $testimonial->source_url ?: null,
+            reviewedOn: $testimonial->reviewed_on?->translatedFormat('F Y'),
+        );
+    }
+}

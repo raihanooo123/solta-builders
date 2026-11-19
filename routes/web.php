@@ -3,12 +3,16 @@
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PlaceholderPageController;
+use App\Http\Controllers\Site\ServiceController;
 use App\Http\Middleware\PlaceholderPage;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
 Route::get('_design', DesignSystemController::class)->name('dev.design-system');
+
+Route::get('services', [ServiceController::class, 'index'])->name('services.index');
+Route::get('services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
 
 /*
 | Placeholder pages: real URLs for the menus, served as noindex placeholders
@@ -18,8 +22,6 @@ Route::get('_design', DesignSystemController::class)->name('dev.design-system');
 Route::middleware(PlaceholderPage::class)
     ->controller(PlaceholderPageController::class)
     ->group(function (): void {
-        Route::get('services', 'services')->name('services.index');
-        Route::get('services/{service:slug}', 'service')->name('services.show');
         Route::get('areas', 'areas')->name('areas.index');
         Route::get('areas/{area:slug}', 'area')->name('areas.show');
         Route::get('projects', 'projects')->name('projects.index');

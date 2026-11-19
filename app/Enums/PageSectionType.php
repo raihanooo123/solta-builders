@@ -5,7 +5,8 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Section types a page can contain. `defaultOptions()` documents every option
+ * Section types a page can contain. Headings on the service-page template may
+ * use :service and :category, replaced with the service's name and category. `defaultOptions()` documents every option
  * a type accepts; anything else in the options JSON is ignored.
  */
 enum PageSectionType: string implements HasLabel
@@ -19,6 +20,8 @@ enum PageSectionType: string implements HasLabel
     case Testimonials = 'testimonials';
     case Faqs = 'faqs';
     case CtaBand = 'cta_band';
+    case Included = 'included';
+    case RelatedServices = 'related_services';
 
     public function getLabel(): string
     {
@@ -32,6 +35,8 @@ enum PageSectionType: string implements HasLabel
             self::Testimonials => 'Testimonials',
             self::Faqs => 'FAQs',
             self::CtaBand => 'Call to action',
+            self::Included => 'What’s included',
+            self::RelatedServices => 'Related services',
         };
     }
 
@@ -49,6 +54,7 @@ enum PageSectionType: string implements HasLabel
             ],
             self::Projects => ['limit' => 3],
             self::Testimonials => ['limit' => 3],
+            self::RelatedServices => ['limit' => 6],
             default => [],
         };
     }

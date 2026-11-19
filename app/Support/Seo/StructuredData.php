@@ -2,12 +2,14 @@
 
 namespace App\Support\Seo;
 
+use App\Data\BreadcrumbData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
 use App\Data\Home\SectionData;
 use App\Enums\AreaType;
 use App\Models\Area;
 use App\Models\Brand;
+use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\OpeningHours;
 use App\Support\PhoneNumber;
@@ -37,6 +39,76 @@ class StructuredData
         }
 
         return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * @param  list<SectionData>  $sections
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @return array<string, mixed>
+     */
+    public function forServicesIndex(array $sections, array $breadcrumbs): array
+    {
+        $graph = [$this->generalContractor(), $this->breadcrumbList($breadcrumbs)];
+
+        foreach ($sections as $section) {
+            if ($section instanceof FaqsSectionData) {
+                $graph[] = $this->faqPage($section->faqs);
+            }
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * Service (provided by the GeneralContractor node), breadcrumbs, and the
+     * service's FAQs when there are any.
+     *
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @param  list<FaqData>  $faqs
+     * @return array<string, mixed>
+     */
+    public function forService(Service $service, string $url, string $description, array $breadcrumbs, array $faqs): array
+    {
+        $graph = [
+            $this->generalContractor(),
+            self::clean([
+                '@type' => 'Service',
+                '@id' => $url.'#service',
+                'name' => $service->name,
+                'description' => $description,
+                'serviceType' => $service->category?->name,
+                'url' => $url,
+                'provider' => ['@id' => $this->siteUrl().'#organisation'],
+                'areaServed' => $this->areasServed(),
+            ]),
+            $this->breadcrumbList($breadcrumbs),
+        ];
+
+        if ($faqs !== []) {
+            $graph[] = $this->faqPage($faqs);
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @return array<string, mixed>
+     */
+    public function breadcrumbList(array $breadcrumbs): array
+    {
+        $items = [];
+
+        foreach ($breadcrumbs as $index => $crumb) {
+            $items[] = self::clean([
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $crumb->label,
+                'item' => $crumb->href === null ? null : rtrim($this->siteUrl(), '/').$crumb->href,
+            ]);
+        }
+
+        return ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
     }
 
     /**
@@ -114,7 +186,7 @@ class StructuredData
             ->all());
     }
 
-    private function siteUrl(): string
+    public function siteUrl(): string
     {
         return rtrim((string) config('app.url'), '/').'/';
     }

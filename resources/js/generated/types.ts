@@ -23,6 +23,10 @@ stacked: LogoImageData | null,
 horizontal: LogoImageData | null,
 mark: LogoImageData | null,
 };
+export type BreadcrumbData = {
+label: string,
+href: string | null,
+};
 export type BudgetBand = 'under_10k' | '10k_25k' | '25k_50k' | '50k_100k' | '100k_250k' | 'over_250k';
 export type CompanyData = {
 legalName: string,
@@ -84,6 +88,7 @@ phone: ContactLinkData | null,
 teaserHeading: string | null,
 teaserAction: string | null,
 background: ImageData | null,
+breadcrumbs: BreadcrumbData[],
 };
 export type ImageData = {
 src: string,
@@ -91,6 +96,13 @@ srcset: string,
 width: number,
 height: number,
 alt: string,
+};
+export type IncludedSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+items: string[],
 };
 export type InsuranceType = 'public_liability' | 'employers_liability' | 'contractors_all_risk' | 'professional_indemnity';
 export type LeadStatus = 'new' | 'contacted' | 'site_visit_booked' | 'quoted' | 'won' | 'lost' | 'spam';
@@ -123,7 +135,7 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services';
 export type PageType = 'legal' | 'content';
 export type ProcessSectionData = {
 type: PageSectionType,
@@ -155,10 +167,18 @@ intro: string | null,
 projects: ProjectCardData[],
 allHref: string,
 };
+export type RelatedServicesSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+services: ServiceCardData[],
+};
 export type SeoData = {
 title: string,
 description: string | null,
 canonical: string,
+noindex: boolean,
 };
 export type ServiceCardData = {
 name: string,
@@ -167,9 +187,25 @@ href: string,
 image: ImageData | null,
 };
 export type ServiceCategoryCardData = {
+slug: string,
 name: string,
 summary: string | null,
 services: ServiceCardData[],
+};
+export type ServiceHeroData = {
+breadcrumbs: BreadcrumbData[],
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+cta: ContactLinkData,
+phone: ContactLinkData | null,
+image: ImageData | null,
+caption: string | null,
+};
+export type ServicePageData = {
+hero: ServiceHeroData,
+bodyHtml: string | null,
+sections: Record<string, any>[],
 };
 export type ServicesSectionData = {
 type: PageSectionType,
@@ -178,6 +214,7 @@ heading: string,
 intro: string | null,
 categories: ServiceCategoryCardData[],
 allHref: string | null,
+categoryNav: boolean,
 };
 export type SocialLinkData = {
 network: string,

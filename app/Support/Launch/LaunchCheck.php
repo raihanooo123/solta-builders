@@ -6,6 +6,7 @@ use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Service;
 use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
@@ -38,6 +39,7 @@ class LaunchCheck
             ...$this->draftContent(),
             ...$this->companyDetails(),
             ...$this->homeMeta(),
+            ...$this->servicePages(),
             ...$this->legalPages(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
@@ -132,6 +134,26 @@ class LaunchCheck
         return blank($this->site->home_description)
             ? [new LaunchIssue('SEO', 'Home page meta description is missing (Site settings).')]
             : [];
+    }
+
+    /**
+     * Published services need their own intro and main text (no thin pages).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function servicePages(): array
+    {
+        $issues = [];
+
+        foreach (Service::query()->published()->orderBy('name')->get() as $service) {
+            $missing = array_keys(array_filter(['intro' => blank($service->intro), 'main text' => blank($service->body)]));
+
+            if ($missing !== []) {
+                $issues[] = new LaunchIssue('Service pages', sprintf('"%s" is published without %s.', $service->name, implode(' or ', $missing)));
+            }
+        }
+
+        return $issues;
     }
 
     /**

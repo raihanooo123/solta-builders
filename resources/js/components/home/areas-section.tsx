@@ -45,7 +45,7 @@ export function AreasSection({ section }: { section: AreasSectionData }) {
                                         {area.href ? (
                                             <Link
                                                 href={area.href}
-                                                className="text-link underline underline-offset-4"
+                                                className="inline-flex min-h-6 items-center text-link underline underline-offset-4"
                                             >
                                                 {area.name}
                                             </Link>

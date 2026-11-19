@@ -22,6 +22,7 @@ use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\PublicCache;
+use App\Support\Ssr\SsrGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Ssr\Gateway;
+use Inertia\Ssr\HttpGateway;
 use Spatie\LaravelSettings\Events\SettingsSaved;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -41,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Render errors throw (when configured); an unreachable SSR server falls back.
+        $this->app->singleton(SsrGateway::class);
+        $this->app->bind(Gateway::class, SsrGateway::class);
+        $this->app->bind(HttpGateway::class, SsrGateway::class);
+
         // `composer run preview`: built assets with the standalone SSR server,
         // instead of the Vite dev server (which renders SSR itself in `dev`).
         if ($this->app->runningInConsole() && config('solta.dev_preview')) {

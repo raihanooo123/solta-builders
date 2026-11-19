@@ -5,6 +5,7 @@ use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Service;
 use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
@@ -181,4 +182,18 @@ test('json output lists blockers and warnings', function () {
         ->and($report['ready'])->toBeFalse()
         ->and(collect($report['blockers'])->pluck('message')->implode("\n"))->toContain('SHOW_DEMO_DATA is on')
         ->and($report['warnings'])->toBe([]);
+});
+
+test('a published service without its own intro or main text blocks launch', function () {
+    launchReady();
+    Service::factory()->create(['name' => 'Loft Conversions', 'intro' => null, 'body' => null]);
+    Service::factory()->create(['name' => 'Kitchens', 'intro' => 'Intro', 'body' => null]);
+    Service::factory()->create(['name' => 'Bathrooms', 'intro' => 'Intro', 'body' => 'Text']);
+    Service::factory()->unpublished()->create(['name' => 'Draft service', 'intro' => null, 'body' => null]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('"Loft Conversions" is published without intro or main text')
+        ->toContain('"Kitchens" is published without main text')
+        ->not->toContain('Bathrooms')
+        ->not->toContain('Draft service');
 });

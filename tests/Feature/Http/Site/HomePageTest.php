@@ -19,7 +19,7 @@ test('the home page renders its sections with title, description and canonical',
         ->assertSee('<title inertia>Builders in Luton | Solta Builders</title>', escape: false)
         ->assertSee('<meta name="description" content="Extensions and renovations." inertia="description">', escape: false)
         ->assertSee('<link rel="canonical" href="'.rtrim(config('app.url'), '/').'/" inertia="canonical">', escape: false)
-        ->assertDontSee('noindex')
+        ->assertDontSee('name="robots"', escape: false)
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('home')
             ->where('sections.0.type', 'hero')

@@ -6,10 +6,14 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\Service;
+use App\Support\OwnershipWording;
+use App\Support\PublicCache;
 use Database\Seeders\HomeContentSeeder;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\PageSeeder;
+use Database\Seeders\ServicesContentSeeder;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\Process\Process;
 
@@ -59,7 +63,7 @@ beforeEach(function () {
     Vite::useHotFile(storage_path('framework/testing-no-vite.hot'));
     Http::allowStrayRequests();
 
-    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class]);
+    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class, ServicesContentSeeder::class]);
 })->group('ssr');
 
 test('the home page is rendered on the server with its H1 in the HTML', function () {
@@ -82,6 +86,11 @@ test('every public page renders on the server without browser-only errors', func
     'home' => '/',
     'services' => '/services',
     'service' => fn () => '/services/'.Service::factory()->create()->slug,
+    'services, hero switched off' => function () {
+        PageSection::query()->where('page', 'services')->where('type', PageSectionType::Hero)->update(['is_enabled' => false]);
+
+        return '/services';
+    },
     'areas' => '/areas',
     'area' => fn () => '/areas/'.Area::factory()->create(['show_page' => true])->slug,
     'projects' => '/projects',
@@ -95,4 +104,29 @@ test('the design preview renders on the server locally', function () {
     app()['env'] = 'local';
 
     expect((string) $this->get('/_design')->assertOk()->getContent())->toContain('<main id="main"');
+})->group('ssr');
+
+test('a hero image that is not our own work never has ownership wording in the rendered HTML', function () {
+    Storage::fake('public');
+    $service = Service::factory()->create(['slug' => 'loft-conversions', 'intro' => 'Intro', 'body' => 'Main text']);
+    $media = $service->attachHeroImage(
+        makeTestPng(800, 600, [120, 120, 120], ['x' => 0, 'y' => 0, 'width' => 800, 'height' => 600]),
+        'Licensed from Example Stock',
+        'Dormer loft conversion on a semi-detached house',
+        caption: 'Example of a rear dormer',
+    );
+
+    $html = (string) $this->get('/services/loft-conversions')->assertOk()->getContent();
+    preg_match('#<figure[^>]*>.*?</figure>#s', $html, $figure);
+
+    expect($figure[0] ?? '')->toContain('alt="Dormer loft conversion on a semi-detached house"')
+        ->toContain('Example of a rear dormer')
+        ->and(OwnershipWording::claimsOwnership(strip_tags($figure[0] ?? '').' '.($figure[0] ?? '')))->toBeFalse();
+
+    // Edited afterwards to claim the work: the server withholds the image and caption.
+    $media->setCustomProperty('alt', 'Our dormer loft conversion')->setCustomProperty('caption', 'One of ours')->save();
+    PublicCache::flush();
+
+    $html = (string) $this->get('/services/loft-conversions')->assertOk()->getContent();
+    expect($html)->not->toContain('<figure')->not->toContain('Our dormer loft conversion')->not->toContain('One of ours');
 })->group('ssr');
