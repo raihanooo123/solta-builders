@@ -72,6 +72,7 @@ test('the sitemap lists public pages with their last change', function () {
         'https://soltabuilders.co.uk/areas',
         'https://soltabuilders.co.uk/areas/luton',
         'https://soltabuilders.co.uk/quote',
+        'https://soltabuilders.co.uk/contact',
         'https://soltabuilders.co.uk/privacy-notice',
     ])->and($xml)->toContain('<lastmod>2026-11-02T10:00:00+00:00</lastmod>');
 

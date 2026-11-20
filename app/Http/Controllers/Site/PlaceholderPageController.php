@@ -9,7 +9,7 @@ use Inertia\Response;
 
 /**
  * Temporary pages so menus can link to real routes before those pages exist.
- * Each method is replaced by a real controller in its build step (contact: 10, projects: 12). Only targets
+ * Each method is replaced by a real controller in its build step (projects: build step 12). Only targets
  * that would be public are shown; anything else 404s.
  */
 class PlaceholderPageController extends Controller
@@ -24,11 +24,6 @@ class PlaceholderPageController extends Controller
         abort_unless($project->is_published, 404);
 
         return $this->render($project->title);
-    }
-
-    public function contact(): Response
-    {
-        return $this->render(__('site.placeholder.titles.contact'));
     }
 
     private function render(string $title): Response

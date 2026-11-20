@@ -127,6 +127,37 @@ class StructuredData
     }
 
     /**
+     * The contact page: the business (with its contact points) and breadcrumbs.
+     *
+     * @param  list<SectionData>  $sections
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @return array<string, mixed>
+     */
+    public function forContactPage(array $sections, string $url, ?string $description, array $breadcrumbs): array
+    {
+        $graph = [
+            $this->generalContractor(),
+            self::clean([
+                '@type' => 'ContactPage',
+                '@id' => $url.'#webpage',
+                'url' => $url,
+                'description' => $description,
+                'inLanguage' => 'en-GB',
+                'about' => ['@id' => $this->siteUrl().'#organisation'],
+            ]),
+            $this->breadcrumbList($breadcrumbs),
+        ];
+
+        foreach ($sections as $section) {
+            if ($section instanceof FaqsSectionData) {
+                $graph[] = $this->faqPage($section->faqs);
+            }
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
      * A legal or content page: the business, the page itself and breadcrumbs.
      *
      * @param  list<BreadcrumbData>  $breadcrumbs

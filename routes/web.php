@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\LeadAttachmentController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
+use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
 use App\Http\Controllers\Site\HomeController;
@@ -35,6 +36,7 @@ Route::post('quote', [QuoteController::class, 'store'])
     ->middleware([HandlePrecognitiveRequests::class, 'throttle:quote'])
     ->name('quote.store');
 Route::get('quote/thanks', [QuoteController::class, 'thanks'])->name('quote.thanks');
+Route::get('contact', ContactController::class)->name('contact');
 
 // Lead files from the new-lead email: signed link plus a signed-in admin.
 Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');
@@ -49,7 +51,6 @@ Route::middleware(PlaceholderPage::class)
     ->group(function (): void {
         Route::get('projects', 'projects')->name('projects.index');
         Route::get('projects/{project:slug}', 'project')->name('projects.show');
-        Route::get('contact', 'contact')->name('contact');
     });
 
 // Keep last: legal and content pages live at the root (e.g. /privacy-notice).

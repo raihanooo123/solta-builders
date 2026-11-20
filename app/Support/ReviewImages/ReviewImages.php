@@ -37,17 +37,22 @@ final class ReviewImages
 
     /** Search subjects for each service slug; others use the service name. */
     private const array SERVICE_QUERIES = [
-        'extensions' => ['modern house extension glass doors', 'house extension construction'],
-        'loft-conversions' => ['loft conversion bedroom skylight', 'attic room interior'],
-        'garage-conversions' => ['converted garage home office', 'garage conversion room'],
-        'house-renovations' => ['house renovation interior', 'home renovation work'],
-        'kitchen-renovations' => ['modern kitchen renovation', 'new kitchen interior'],
-        'bathroom-renovations' => ['modern bathroom renovation', 'new bathroom interior'],
-        'internal-alterations' => ['open plan living room renovation', 'interior wall renovation'],
-        'groundworks' => ['excavator groundworks foundations', 'construction site foundations'],
-        'brickwork' => ['bricklayer building brick wall', 'brickwork construction'],
-        'commercial-refurbs' => ['office refurbishment construction', 'commercial interior fit out'],
-        'roofing' => ['roofer slate roof', 'roof tiles construction'],
+        'house-extensions' => ['modern house extension glass doors', 'house extension construction', 'rear extension house'],
+        'loft-conversions' => ['loft conversion bedroom skylight', 'attic bedroom skylight', 'attic room interior'],
+        'garage-conversions' => ['converted garage home office', 'garage conversion room', 'home office interior', 'garage interior'],
+        'house-renovations' => ['house renovation interior', 'home renovation work', 'renovation interior'],
+        'kitchen-renovations' => ['modern kitchen renovation', 'new kitchen interior', 'modern kitchen'],
+        'bathroom-renovations' => ['modern bathroom renovation', 'new bathroom interior', 'modern bathroom'],
+        'internal-alterations' => ['open plan living room renovation', 'interior wall renovation', 'open plan living room'],
+        'groundworks-foundations' => ['excavator groundworks foundations', 'construction site foundations', 'excavator construction site'],
+        'brickwork-masonry' => ['bricklayer building brick wall', 'brickwork construction', 'brick wall construction'],
+        'commercial-refurbishments' => ['office refurbishment construction', 'commercial interior fit out', 'office interior renovation'],
+        'roofing' => ['roofer slate roof', 'roof tiles construction', 'roof tiles'],
+    ];
+
+    /** Landmark searches for areas whose name alone matches loosely (by area name). */
+    private const array AREA_QUERIES = [
+        'Luton' => ['Wardown Park Luton', 'Luton Hoo', 'Luton town hall', 'Luton Bedfordshire town'],
     ];
 
     private const string TEMP_DIRECTORY = 'app/review-images';
@@ -237,10 +242,12 @@ final class ReviewImages
         foreach (Area::query()->with('parent')->orderBy('type')->orderBy('name')->get() as $area) {
             $parent = $area->parent?->name;
             $queries = match ($area->type) {
-                AreaType::Town => array_values(array_filter(["{$area->name} town England", $parent ? "{$area->name} {$parent}" : null, $parent ? "{$parent} England countryside" : null])),
-                AreaType::County => ["{$area->name} countryside England", "{$area->name} England"],
+                // Broadening searches: small towns often have few photos.
+                AreaType::Town => array_values(array_filter([$parent ? "{$area->name} {$parent}" : null, "{$area->name} England", $area->name, $parent ? "{$parent} England" : null, 'English town high street'])),
+                AreaType::County => ["{$area->name} countryside England", "{$area->name} England", $area->name, 'English countryside village'],
                 default => ["{$area->name} skyline", "{$area->name} England"],
             };
+            $queries = [...(self::AREA_QUERIES[$area->name] ?? []), ...$queries];
             $slots[] = ['priority' => $area->name === self::FIRST_AREA ? 3 : 8] + $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries);
         }
 

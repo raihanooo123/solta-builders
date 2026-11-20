@@ -189,8 +189,23 @@ export default function QuoteCreate({
         headingRef.current?.focus();
     }, [step]);
 
-    const showErrors = () =>
-        requestAnimationFrame(() => summaryRef.current?.focus());
+    // Focus the error summary once it has rendered with the new errors. (A
+    // requestAnimationFrame could run before React commits the summary.)
+    const focusSummaryPending = useRef(false);
+    const showErrors = () => {
+        if (summaryRef.current) {
+            summaryRef.current.focus();
+        } else {
+            focusSummaryPending.current = true;
+        }
+    };
+
+    useEffect(() => {
+        if (focusSummaryPending.current && summaryRef.current) {
+            focusSummaryPending.current = false;
+            summaryRef.current.focus();
+        }
+    });
 
     const next = () => {
         form.validate({

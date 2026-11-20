@@ -56,6 +56,20 @@ maxAgeDays: number,
 categories: ConsentCategoryData[],
 policyHref: string | null,
 };
+export type ContactDetailsSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+basedIn: string,
+serviceArea: string,
+phone: ContactLinkData | null,
+whatsapp: ContactLinkData | null,
+email: ContactLinkData | null,
+openingHours: OpeningHoursData[],
+quote: ContactLinkData,
+checkerAction: string,
+};
 export type ContactLinkData = {
 label: string,
 href: string,
@@ -201,7 +215,7 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details';
 export type PageType = 'legal' | 'content';
 export type ProcessSectionData = {
 type: PageSectionType,

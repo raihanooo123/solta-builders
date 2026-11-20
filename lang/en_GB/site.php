@@ -109,12 +109,26 @@ return [
 
     'page_titles' => [
         'services' => 'Services',
+        'contact' => 'Contact us',
         'areas' => 'Areas we cover',
     ],
 
     'meta' => [
         'title' => ':page | :company',
         'share_image_alt' => ':company logo',
+    ],
+
+    'contact' => [
+        'details_heading' => 'Get in touch',
+        'based_in' => 'Based in :town',
+        'covering' => 'Covering :area',
+        'meta_description' => 'Contact :company, building contractors based in :town: phone, WhatsApp, email and opening hours.',
+        'ways' => 'Ways to contact us',
+        'location_label' => 'Location',
+        'quote_heading' => 'Get a free quote',
+        'quote_body' => 'The quickest way to get a price: tell us about your project and we will come back to you.',
+        'checker_heading' => 'Check we cover your area',
+        'checker_label' => 'Your postcode',
     ],
 
     'pages' => [
@@ -351,7 +365,6 @@ return [
             'areas' => 'Areas we cover',
             'projects' => 'Our projects',
             'quote' => 'Get a free quote',
-            'contact' => 'Contact us',
         ],
     ],
 
