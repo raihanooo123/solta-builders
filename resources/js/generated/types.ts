@@ -69,6 +69,7 @@ lastReviewed: string | null,
 lastReviewedIso: string | null,
 breadcrumbs: BreadcrumbData[],
 contents: TocItemData[],
+image: ImageData | null,
 };
 export type CoverageOutcome = 'covered' | 'on_request' | 'not_covered';
 export type CoverageRuleType = 'postcode_area' | 'postcode_district' | 'radius';

@@ -2,6 +2,7 @@ import { Breadcrumbs } from '@/components/site/breadcrumbs';
 import { Heading } from '@/components/site/heading';
 import { PageMeta } from '@/components/site/page-meta';
 import { Prose } from '@/components/site/prose';
+import { ResponsiveImage } from '@/components/site/responsive-image';
 import { Section } from '@/components/site/section';
 import type { ContentPageData, SeoData } from '@/generated/types';
 import { useTranslations } from '@/lib/i18n';
@@ -50,6 +51,15 @@ export default function ContentPage({
                                 })}
                             </time>
                         </p>
+                    )}
+                    {page.image && (
+                        <div className="mt-4 overflow-hidden rounded-sm print:hidden">
+                            <ResponsiveImage
+                                image={page.image}
+                                priority
+                                className="aspect-[16/9] w-full object-cover"
+                            />
+                        </div>
                     )}
                 </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Data;
 
+use App\Data\Home\ImageData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -30,5 +31,7 @@ class ContentPageData extends Data
         public array $breadcrumbs,
         #[DataCollectionOf(TocItemData::class)]
         public array $contents,
+        /** Content pages only; descriptive alt text, never claimed as our work unless it is. */
+        public ?ImageData $image = null,
     ) {}
 }

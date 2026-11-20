@@ -50,3 +50,7 @@ yarn-error.log
 /test-results
 /database/e2e.sqlite
 /blob-report
+
+# Local review stock photos (solta:review-images): never committed. Media files
+# themselves live under storage/app/public, which is also ignored.
+/storage/app/review-images

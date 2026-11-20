@@ -48,6 +48,15 @@ return [
         'verify_url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
     ],
 
+    // Local review images only (php artisan solta:review-images); never set in production.
+    'unsplash' => [
+        'access_key' => env('UNSPLASH_ACCESS_KEY'),
+    ],
+
+    'pexels' => [
+        'api_key' => env('PEXELS_API_KEY'),
+    ],
+
     /*
     | postcodes.io: confirms a postcode exists and gives its coordinates for
     | radius coverage rules. Results are cached; if the service is slow or down,
