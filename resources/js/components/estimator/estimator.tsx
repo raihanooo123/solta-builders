@@ -8,6 +8,7 @@ import { Prose } from '@/components/site/prose';
 import { Button } from '@/components/ui/button';
 import { Input, fieldClasses } from '@/components/ui/input';
 import type { EstimatorData, EstimatorServiceData } from '@/generated/types';
+import { GOALS, useTrackGoal } from '@/lib/analytics';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -45,6 +46,7 @@ export function Estimator({
     subheadingLevel?: 'h2' | 'h3';
 }) {
     const t = useTranslations();
+    const trackGoal = useTrackGoal();
     const id = useId();
     const Subheading = subheadingLevel;
     const startId =
@@ -103,7 +105,10 @@ export function Estimator({
         event.preventDefault();
         setResult(null);
         http.post(estimator.endpoint)
-            .then(setResult)
+            .then((response) => {
+                setResult(response);
+                trackGoal(GOALS.estimateCalculated);
+            })
             .catch(() => undefined);
     };
 

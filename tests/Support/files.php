@@ -3,6 +3,7 @@
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -59,4 +60,33 @@ function fakeServices(array $state = []): void
 
         return null;
     });
+}
+
+/**
+ * A valid quote request (tests/Feature/Quote, Seo/ConsentTest).
+ *
+ * * @return array<string, mixed>
+ */
+function validQuote(array $overrides = []): array
+{
+    $overrides = array_map(fn ($value) => $value instanceof Closure ? $value() : $value, $overrides);
+
+    return [
+        'postcode' => 'lu1 1aa',
+        'service_id' => null,
+        'description' => 'A single-storey rear extension, about 4 by 3 metres.',
+        'timeframe' => 'within_3_months',
+        'budget_band' => '25k_50k',
+        'name' => 'Sam Example',
+        'email' => 'sam@example.org',
+        'phone' => '07700 900123',
+        'preferred_contact_method' => 'whatsapp',
+        'customer_type' => 'homeowner',
+        'contact_consent' => '1',
+        'marketing_consent' => '0',
+        'turnstile_token' => 'token',
+        'website' => '',
+        'form_token' => Crypt::encryptString((string) now()->subMinute()->timestamp),
+        ...$overrides,
+    ];
 }

@@ -22,9 +22,11 @@ use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\PublicCache;
+use App\Support\Seo\SiteSeo;
 use App\Support\Ssr\SsrGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -33,6 +35,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -93,6 +96,12 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(ConversionHasBeenCompletedEvent::class, fn () => PublicCache::flush());
         Media::saved(fn () => PublicCache::flush());
         Media::deleted(fn () => PublicCache::flush());
+
+        // Sharing defaults and the analytics script for the server-rendered <head>.
+        View::composer('app', function (ViewContract $view): void {
+            $siteSeo = app(SiteSeo::class);
+            $view->with(['siteSeo' => $siteSeo->data(), 'analyticsScript' => $siteSeo->analyticsScript()]);
+        });
     }
 
     /**

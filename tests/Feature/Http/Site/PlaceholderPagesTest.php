@@ -5,6 +5,7 @@ use App\Models\Area;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -46,7 +47,7 @@ function placeholderUrls(): array
 
 test('placeholder routes exist for every page the menus link to', function () {
     expect(array_keys(placeholderUrls()))->toContain(
-        'projects.index', 'projects.show', 'contact', 'pages.show',
+        'projects.index', 'projects.show', 'contact',
     );
 });
 
@@ -73,7 +74,6 @@ test('placeholders only show records that would be public', function (Closure $u
     $this->get($url())->assertNotFound();
 })->with([
     'unpublished project' => fn () => '/projects/'.Project::factory()->create(['is_published' => false])->slug,
-    'unpublished page' => fn () => '/'.Page::factory()->create(['is_published' => false])->slug,
 ]);
 
 test('the root page route does not swallow other routes', function () {
@@ -82,4 +82,16 @@ test('the root page route does not swallow other routes', function () {
     $this->get('/admin')->assertRedirect();
 });
 
-test('the sitemap leaves out placeholder routes')->todo(note: 'Build step 9: filter routes using the PlaceholderPage middleware.');
+test('the sitemap leaves out placeholder routes', function () {
+    $placeholders = array_map(fn (string $path): string => rtrim((string) config('app.url'), '/').$path, placeholderUrls());
+
+    $locations = sitemapLocations($this->get('/sitemap.xml')->assertOk()->getContent());
+
+    expect($locations)->not->toBeEmpty()
+        ->and(array_intersect($locations, $placeholders))->toBe([]);
+
+    foreach ($locations as $location) {
+        $route = Route::getRoutes()->match(Request::create($location));
+        expect($route->gatherMiddleware())->not->toContain(PlaceholderPage::class);
+    }
+});

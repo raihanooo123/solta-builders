@@ -29,9 +29,19 @@
             <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
         @endif
 
+        {{-- Cookieless analytics (production only; no cookies, so no consent needed). The
+             stub queues goals sent before Plausible's script has loaded. --}}
+        @if (! empty($analyticsScript))
+            @if (($analyticsScript['attributes']['data-domain'] ?? null) !== null)
+                <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+            @endif
+            <script defer src="{{ $analyticsScript['src'] }}"@foreach ($analyticsScript['attributes'] as $attribute => $value) {{ $attribute }}="{{ $value }}"@endforeach></script>
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
-        {{-- Fallback head until SSR (step 10). Tagged `inertia` so the client replaces these on navigation. --}}
+        {{-- Fallback head if server rendering is unavailable; the same tags come from PageMeta.
+             Tagged `inertia` so the client replaces them on navigation. --}}
         <x-inertia::head>
             @isset($seo)
                 <title inertia>{{ $seo->title }}</title>
@@ -42,6 +52,22 @@
                 @if ($seo->noindex)
                     <meta name="robots" content="noindex" inertia="robots">
                 @endif
+                @php($shareImage = $seo->image ?? $siteSeo->image ?? null)
+                <meta property="og:type" content="{{ $seo->type }}" inertia="og:type">
+                <meta property="og:site_name" content="{{ $siteSeo->siteName }}" inertia="og:site_name">
+                <meta property="og:locale" content="{{ $siteSeo->locale }}" inertia="og:locale">
+                <meta property="og:url" content="{{ $seo->canonical }}" inertia="og:url">
+                <meta property="og:title" content="{{ $seo->ogTitle ?: $seo->title }}" inertia="og:title">
+                @if ($seo->ogDescription ?: $seo->description)
+                    <meta property="og:description" content="{{ $seo->ogDescription ?: $seo->description }}" inertia="og:description">
+                @endif
+                @if ($shareImage)
+                    <meta property="og:image" content="{{ $shareImage->url }}" inertia="og:image">
+                    <meta property="og:image:width" content="{{ $shareImage->width }}" inertia="og:image:width">
+                    <meta property="og:image:height" content="{{ $shareImage->height }}" inertia="og:image:height">
+                    <meta property="og:image:alt" content="{{ $shareImage->alt }}" inertia="og:image:alt">
+                @endif
+                <meta name="twitter:card" content="{{ $shareImage ? 'summary_large_image' : 'summary' }}" inertia="twitter:card">
             @else
                 <title>{{ config('app.name', 'Laravel') }}</title>
             @endisset

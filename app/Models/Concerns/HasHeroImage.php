@@ -2,7 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use App\Data\ShareImageData;
 use App\Support\OwnershipWording;
+use App\Support\Seo\ShareImageGenerator;
 use InvalidArgumentException;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -30,6 +32,33 @@ trait HasHeroImage
                 ->format('webp')
                 ->quality(75);
         }
+
+        // Link previews (og:image): 1200×630 JPEG.
+        $this->addMediaConversion('og')
+            ->performOnCollections('hero')
+            ->fit(Fit::Crop, ShareImageGenerator::WIDTH, ShareImageGenerator::HEIGHT)
+            ->format('jpg')
+            ->quality(82);
+    }
+
+    /**
+     * The hero image as the page's sharing image, once its "og" rendition
+     * exists (hero images added before it: media-library:regenerate --only=og).
+     */
+    public function heroShareImage(): ?ShareImageData
+    {
+        $media = $this->heroImage();
+
+        if ($media === null || ! $media->hasGeneratedConversion('og')) {
+            return null;
+        }
+
+        return new ShareImageData(
+            url: $media->getFullUrl('og'),
+            width: ShareImageGenerator::WIDTH,
+            height: ShareImageGenerator::HEIGHT,
+            alt: (string) $media->getCustomProperty('alt'),
+        );
     }
 
     public function attachHeroImage(string $path, string $source, string $alt, bool $isOwnWork = false, ?string $caption = null): Media

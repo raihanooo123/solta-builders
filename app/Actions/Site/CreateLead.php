@@ -9,6 +9,7 @@ use App\Mail\LeadReceived;
 use App\Models\Lead;
 use App\Models\Page;
 use App\Settings\SiteSettings;
+use App\Support\Consent\Consent;
 use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
 use Illuminate\Http\UploadedFile;
@@ -25,6 +26,7 @@ class CreateLead
     public function __construct(
         private CheckCoverage $checkCoverage,
         private SiteSettings $site,
+        private Consent $consent,
     ) {}
 
     public function __invoke(StoreQuoteRequest $request): Lead
@@ -33,8 +35,9 @@ class CreateLead
         $postcode = Postcode::parse($data['postcode']);
         $coverage = $postcode ? ($this->checkCoverage)($postcode) : null;
         $estimate = EstimateToken::read($data['estimate_token'] ?? null);
+        $attributionConsent = $this->consent->granted($request, Consent::ATTRIBUTION);
 
-        $lead = DB::transaction(function () use ($request, $data, $coverage, $estimate): Lead {
+        $lead = DB::transaction(function () use ($request, $data, $coverage, $estimate, $attributionConsent): Lead {
             $lead = Lead::query()->create([
                 'customer_type' => $data['customer_type'],
                 'service_id' => $data['service_id'] ?? null,
@@ -51,6 +54,9 @@ class CreateLead
                 'estimate_high' => $estimate['high'] ?? null,
                 'estimate_inputs' => $estimate === null ? null : [...$estimate['inputs'], 'vat_registered' => $estimate['vat_registered']],
                 'timeframe' => $data['timeframe'] ?? null,
+                // Only with "attribution" consent (still given when submitting).
+                'landing_page' => $attributionConsent ? ($data['landing_page'] ?? null) : null,
+                'referrer' => $attributionConsent ? ($data['referrer'] ?? null) : null,
                 'utm_source' => $data['utm_source'] ?? null,
                 'utm_medium' => $data['utm_medium'] ?? null,
                 'utm_campaign' => $data['utm_campaign'] ?? null,

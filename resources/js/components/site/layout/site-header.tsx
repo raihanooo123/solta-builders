@@ -21,7 +21,7 @@ export function SiteHeader() {
     return (
         <ToneProvider value="white">
             {/* Height is set on the header so the border counts towards 64 / 72px. */}
-            <header className="tone-white z-40 h-16 border-b border-border lg:sticky lg:top-0 lg:h-18">
+            <header className="tone-white z-40 h-16 border-b border-border lg:sticky lg:top-0 lg:h-18 print:hidden">
                 <Container className="relative flex h-full items-center justify-between gap-4">
                     <Link
                         href={home()}

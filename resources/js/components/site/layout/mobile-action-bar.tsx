@@ -44,7 +44,7 @@ export function MobileActionBar() {
         <ToneProvider value="emerald">
             <nav
                 aria-label={t('site.action_bar.label')}
-                className="tone-emerald fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden"
+                className="tone-emerald fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
             >
                 <ul className="flex justify-center gap-1 p-2">
                     {company.phone && (

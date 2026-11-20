@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RedirectsOldSlug;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,10 +42,15 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Service extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RedirectsOldSlug;
 
     use InteractsWithImageMedia {
         registerMediaConversions as registerStandardConversions;
+    }
+
+    public static function publicPathFor(string $slug): string
+    {
+        return route('services.show', $slug, absolute: false);
     }
 
     /**

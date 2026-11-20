@@ -9,6 +9,7 @@ use App\Models\Concerns\HasHeroImage;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RedirectsOldSlug;
 use Database\Factories\AreaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,7 +43,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Area extends Model implements HasMedia
 {
     /** @use HasFactory<AreaFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, InteractsWithMedia, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, InteractsWithMedia, IsDemoContent, RedirectsOldSlug;
+
+    public static function publicPathFor(string $slug): string
+    {
+        return route('areas.show', $slug, absolute: false);
+    }
 
     /**
      * @return array<string, string>

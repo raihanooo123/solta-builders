@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
+use App\Support\Redirects\RedirectRules;
+use Carbon\CarbonImmutable;
 use Database\Factories\RedirectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -10,11 +12,26 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * An old URL that now redirects (301/302) or is gone (410). Applied only when
+ * the requested path would otherwise be a 404, so real content always wins.
+ * Saving rejects loops and collapses chains (see RedirectRules).
+ *
+ * @property int $id
+ * @property string $from_path normalised: lower case, leading slash, no trailing slash or query
+ * @property string|null $to_path internal path (may include a query) or https URL; null for 410
+ * @property int $status_code
+ * @property bool $is_active
+ * @property int $hits
+ * @property CarbonImmutable|null $last_hit_at
+ */
 #[Fillable(['from_path', 'to_path', 'status_code', 'is_active'])]
 class Redirect extends Model
 {
     /** @use HasFactory<RedirectFactory> */
     use FlushesPublicCache, HasFactory;
+
+    public const array STATUS_CODES = [301, 302, 410];
 
     /**
      * @return array<string, string>
@@ -32,7 +49,11 @@ class Redirect extends Model
     protected static function booted(): void
     {
         static::saving(function (Redirect $redirect): void {
-            $redirect->from_path = static::normalisePath($redirect->from_path);
+            app(RedirectRules::class)->prepare($redirect);
+        });
+
+        static::saved(function (Redirect $redirect): void {
+            app(RedirectRules::class)->repointChainsTo($redirect);
         });
     }
 
@@ -41,9 +62,14 @@ class Redirect extends Model
      */
     public static function normalisePath(string $path): string
     {
-        $path = strtolower((string) parse_url($path, PHP_URL_PATH));
+        $path = strtolower(rawurldecode((string) parse_url($path, PHP_URL_PATH)));
 
         return '/'.trim($path, '/');
+    }
+
+    public function isGone(): bool
+    {
+        return $this->status_code === 410;
     }
 
     /**

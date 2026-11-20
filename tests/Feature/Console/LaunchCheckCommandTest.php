@@ -4,6 +4,7 @@ use App\Enums\PageSectionType;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
+use App\Models\Brand;
 use App\Models\EstimatorRule;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -13,11 +14,15 @@ use App\Settings\CompanySettings;
 use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
 use App\Support\Launch\LaunchCheck;
+use App\Support\PublicCache;
 use Database\Seeders\HomeContentSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 
@@ -50,8 +55,15 @@ function launchReady(bool $ssrHealthy = true): void
     $site->save();
 
     foreach (Page::REQUIRED_LEGAL_SLUGS as $slug) {
-        Page::factory()->create(['type' => PageType::Legal, 'slug' => $slug, 'title' => Str::headline($slug), 'is_published' => true, 'body' => 'Final wording.']);
+        $body = $slug === 'privacy-notice' ? 'Final wording, naming postcodes.io and Cloudflare Turnstile.' : 'Final wording.';
+        Page::factory()->create(['type' => PageType::Legal, 'slug' => $slug, 'title' => Str::headline($slug), 'is_published' => true, 'body' => $body]);
     }
+
+    // The generated fallback share image (as built from the logo).
+    Storage::fake('public');
+    $brand = Brand::current();
+    $brand->save();
+    $brand->addMedia(UploadedFile::fake()->image('share-image.jpg', 1200, 630))->toMediaCollection(Brand::SHARE_IMAGE_GENERATED);
 
     User::factory()->create(['email' => 'owner@soltabuilders.co.uk']);
     leadsReady();
@@ -321,4 +333,84 @@ test('when on, the estimator needs real, recently reviewed rates and final wordi
         ->toContain('Rates for "Kitchens" were last reviewed on')
         ->not->toContain('Rates for "Bathrooms"')
         ->not->toContain('no real (non-demo)');
+});
+
+/**
+ * @return list<string>
+ */
+function warnings(): array
+{
+    return array_values(array_map(
+        fn ($issue) => $issue->message,
+        array_filter(app(LaunchCheck::class)->run(), fn ($issue) => ! $issue->blocking),
+    ));
+}
+
+test('analytics need a known provider with a valid site ID', function (?string $provider, ?string $siteId, ?string $blocker) {
+    launchReady();
+    app(SiteSettings::class)->fill(['analytics_provider' => $provider, 'analytics_site_id' => $siteId])->save();
+
+    $analytics = array_values(array_filter(blockers(), fn (string $message): bool => str_contains($message, 'nalytics') || str_contains($message, 'Plausible') || str_contains($message, 'Fathom')));
+
+    expect($analytics)->toBe($blocker === null ? [] : [$blocker]);
+})->with([
+    'none' => [null, null, null],
+    'Plausible' => ['plausible', 'soltabuilders.co.uk', null],
+    'Fathom' => ['fathom', 'ABCDEFGH', null],
+    'no site ID' => ['plausible', null, 'Plausible is selected but the site domain (e.g. soltabuilders.co.uk) is missing.'],
+    'wrong ID type' => ['fathom', 'soltabuilders.co.uk', 'Fathom is selected but the site ID (e.g. ABCDEFGH) is not valid ("soltabuilders.co.uk").'],
+    'no provider' => [null, 'soltabuilders.co.uk', 'An analytics site ID is set but no provider: choose Plausible or Fathom, or clear the ID.'],
+    'unknown provider' => ['matomo', '1', 'Unknown analytics provider "matomo": use Plausible or Fathom.'],
+]);
+
+test('a static robots.txt blocks launch', function () {
+    launchReady();
+    // A temporary public directory, so parallel tests never see this file.
+    $public = sys_get_temp_dir().'/launch-check-public-'.uniqid();
+    mkdir($public);
+    file_put_contents($public.'/robots.txt', "User-agent: *\nDisallow:\n");
+    app()->usePublicPath($public);
+
+    expect(implode("\n", blockers()))->toContain('public/robots.txt exists');
+
+    unlink($public.'/robots.txt');
+    rmdir($public);
+});
+
+test('a redirect chain or self-redirect written outside the app blocks launch', function () {
+    launchReady();
+    DB::table('redirects')->insert([
+        ['from_path' => '/a', 'to_path' => '/b', 'status_code' => 301, 'is_active' => true, 'hits' => 0],
+        ['from_path' => '/b', 'to_path' => '/c', 'status_code' => 301, 'is_active' => true, 'hits' => 0],
+        ['from_path' => '/self', 'to_path' => '/self/', 'status_code' => 301, 'is_active' => true, 'hits' => 0],
+    ]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('/a → /b is a chain (/b is redirected too)')
+        ->toContain('/self redirects to itself.')
+        ->not->toContain('/b → /c');
+});
+
+test('legal pages that do not name the services in use get a warning', function () {
+    launchReady();
+    app(SiteSettings::class)->fill(['analytics_provider' => 'plausible', 'analytics_site_id' => 'soltabuilders.co.uk', 'attribution_consent_enabled' => true])->save();
+    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'We use postcodes.io.']);
+
+    expect(implode("\n", warnings()))
+        ->toContain('"Privacy Notice" does not mention: Cloudflare Turnstile (spam check on the quote form); Plausible (website analytics).')
+        ->toContain('"Cookie Policy" does not mention: Plausible (cookieless analytics); solta_consent (stores the cookie choice); solta_attribution (campaign tracking, with consent).');
+
+    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'postcodes.io, Cloudflare Turnstile and Plausible.']);
+    Page::query()->where('slug', 'cookie-policy')->update(['body' => 'Plausible sets no cookies. solta_consent records your choice; solta_attribution remembers the campaign.']);
+
+    expect(implode("\n", warnings()))->not->toContain('does not mention');
+});
+
+test('no share image at all is a warning', function () {
+    launchReady();
+    Brand::current()->clearMediaCollection(Brand::SHARE_IMAGE_GENERATED);
+    PublicCache::flush();
+
+    expect(implode("\n", warnings()))->toContain('No social sharing image')
+        ->and(blockers())->toBe([]);
 });

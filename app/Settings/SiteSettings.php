@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Enums\AnalyticsProvider;
 use App\Enums\CoverageOutcome;
 use Spatie\LaravelSettings\Settings;
 
@@ -20,7 +21,18 @@ class SiteSettings extends Settings
     /** Default radius (miles) used when creating radius coverage rules. */
     public int $coverage_radius_miles;
 
-    public ?string $analytics_id;
+    /** AnalyticsProvider value (cookieless: Plausible or Fathom); null = no analytics. */
+    public ?string $analytics_provider;
+
+    /** Plausible: the site's domain. Fathom: the site ID. Null = no analytics. */
+    public ?string $analytics_site_id;
+
+    /**
+     * Offer the "attribution" consent category: with consent, UTM parameters
+     * from any landing page are kept (first-party cookie, 30 days) and sent
+     * with a later quote request. Off = only UTM on the quote URL itself.
+     */
+    public bool $attribution_consent_enabled;
 
     /** Home page <title>; falls back to the trading name. */
     public ?string $home_title;
@@ -65,6 +77,18 @@ class SiteSettings extends Settings
             CoverageOutcome::OnRequest => $this->coverage_message_on_request,
             CoverageOutcome::NotCovered => $this->coverage_message_not_covered,
         };
+    }
+
+    /**
+     * The analytics provider in use, or null when the provider or site ID is
+     * missing or not valid.
+     */
+    public function analyticsProvider(): ?AnalyticsProvider
+    {
+        $provider = AnalyticsProvider::tryFrom((string) $this->analytics_provider);
+        $siteId = trim((string) $this->analytics_site_id);
+
+        return $provider !== null && $siteId !== '' && $provider->isValidSiteId($siteId) ? $provider : null;
     }
 
     public static function group(): string

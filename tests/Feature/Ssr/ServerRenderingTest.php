@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\Service;
+use App\Settings\SiteSettings;
 use App\Support\OwnershipWording;
 use App\Support\PublicCache;
 use Database\Seeders\AreasContentSeeder;
@@ -99,7 +100,30 @@ test('every public page renders on the server without browser-only errors', func
     'quote' => '/quote',
     'contact' => '/contact',
     'page' => fn () => '/'.Page::factory()->create()->slug,
+    'legal page with contents' => fn () => '/'.Page::factory()->create(['type' => 'legal', 'last_reviewed_on' => '2026-11-20', 'body' => "# One\n\nA\n\n# Two\n\nB\n\n# Three\n\nC"])->slug,
 ])->group('ssr');
+
+test('the 404 page renders on the server inside the layout', function () {
+    $html = (string) $this->get('/no/such/page')->assertNotFound()->getContent();
+
+    expect($html)->toContain('<main id="main"')->toMatch('#<h1[^>]*>Page not found</h1>#')->toContain('content="noindex"');
+})->group('ssr');
+
+test('sharing tags are rendered once each on the server', function () {
+    $html = (string) $this->get('/')->assertOk()->getContent();
+
+    foreach (['property="og:type"', 'property="og:site_name"', 'property="og:locale"', 'property="og:url"', 'property="og:title"', 'name="twitter:card"'] as $tag) {
+        expect(substr_count($html, $tag))->toBe(1, $tag);
+    }
+})->group('ssr');
+
+test('the cookie banner is never in the server HTML (it depends on a browser cookie)', function () {
+    app(SiteSettings::class)->fill(['attribution_consent_enabled' => true])->save();
+    PublicCache::flush();
+
+    // (The wording itself is in the page data, so look for the banner's markup.)
+    expect((string) $this->get('/')->assertOk()->getContent())->not->toMatch('#<h2[^>]*>'.preg_quote(__('site.consent.heading'), '#').'</h2>#');
+})->group('ssr');
 
 test('the design preview renders on the server locally', function () {
     app()['env'] = 'local';

@@ -2,18 +2,23 @@
 
 namespace App\Support\Launch;
 
+use App\Enums\AnalyticsProvider;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\EstimatorRule;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
+use App\Support\Consent\Consent;
 use App\Support\PhoneNumber;
+use App\Support\Redirects\RedirectRules;
+use App\Support\Seo\ShareImage;
 use App\Support\TextSimilarity;
 use Filament\Facades\Filament;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -55,6 +60,10 @@ class LaunchCheck
             ...$this->servicePages(),
             ...$this->areaPages(),
             ...$this->legalPages(),
+            ...$this->legalPageMentions(),
+            ...$this->searchAndSharing(),
+            ...$this->analytics(),
+            ...$this->redirects(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -333,6 +342,142 @@ class LaunchCheck
                 $issues[] = new LaunchIssue('Legal pages', "\"{$page->title}\" is not published.");
             } elseif (blank($page->body)) {
                 $issues[] = new LaunchIssue('Legal pages', "\"{$page->title}\" is published with no content.");
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Services the legal pages should name, checked by keyword (warnings: the
+     * wording is yours, this only spots an obvious omission).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function legalPageMentions(): array
+    {
+        $provider = $this->site->analyticsProvider();
+
+        /** @var array<string, array<string, string>> $expected slug => [keyword => what it is] */
+        $expected = [
+            'privacy-notice' => [
+                'postcodes.io' => 'postcodes.io (postcode lookups in the quote form)',
+                'turnstile' => 'Cloudflare Turnstile (spam check on the quote form)',
+            ],
+            'cookie-policy' => [],
+        ];
+
+        if ($provider !== null) {
+            $expected['privacy-notice'][strtolower($provider->getLabel())] = $provider->getLabel().' (website analytics)';
+            $expected['cookie-policy'][strtolower($provider->getLabel())] = $provider->getLabel().' (cookieless analytics)';
+        }
+
+        if ($this->consentBannerShown()) {
+            $expected['cookie-policy'][Consent::COOKIE] = Consent::COOKIE.' (stores the cookie choice)';
+        }
+
+        if ($this->site->attribution_consent_enabled) {
+            $expected['cookie-policy'][Consent::ATTRIBUTION_COOKIE] = Consent::ATTRIBUTION_COOKIE.' (campaign tracking, with consent)';
+        }
+
+        $issues = [];
+
+        foreach ($expected as $slug => $mentions) {
+            $page = Page::query()->where('slug', $slug)->where('is_published', true)->first();
+
+            if ($page === null || blank($page->body) || $mentions === []) {
+                continue; // unpublished or empty pages are blocked by legalPages()
+            }
+
+            $body = strtolower((string) $page->body);
+            $missing = [];
+
+            foreach ($mentions as $keyword => $label) {
+                if (! str_contains($body, $keyword)) {
+                    $missing[] = $label;
+                }
+            }
+
+            if ($missing !== []) {
+                $issues[] = new LaunchIssue('Legal pages', sprintf('"%s" does not mention: %s.', $page->title, implode('; ', $missing)), blocking: false);
+            }
+        }
+
+        return $issues;
+    }
+
+    private function consentBannerShown(): bool
+    {
+        return app(Consent::class)->categoryKeys() !== [];
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function searchAndSharing(): array
+    {
+        $issues = [];
+
+        if (file_exists(public_path('robots.txt'))) {
+            $issues[] = new LaunchIssue('SEO', 'public/robots.txt exists: the web server would serve it instead of the generated robots.txt. Delete it.');
+        }
+
+        if (app(ShareImage::class)->current() === null) {
+            $issues[] = new LaunchIssue('SEO', 'No social sharing image: upload one, or add a logo so the fallback can be generated (php artisan solta:logo-variants).', blocking: false);
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @return list<LaunchIssue>
+     */
+    private function analytics(): array
+    {
+        $provider = trim((string) $this->site->analytics_provider);
+        $siteId = trim((string) $this->site->analytics_site_id);
+
+        if ($provider === '' && $siteId === '') {
+            return [];
+        }
+
+        $known = AnalyticsProvider::tryFrom($provider);
+
+        if ($known === null) {
+            return [new LaunchIssue('Analytics', $provider === ''
+                ? 'An analytics site ID is set but no provider: choose Plausible or Fathom, or clear the ID.'
+                : "Unknown analytics provider \"{$provider}\": use Plausible or Fathom.")];
+        }
+
+        if (! $known->isValidSiteId($siteId)) {
+            return [new LaunchIssue('Analytics', sprintf('%s is selected but the %s is %s.', $known->getLabel(), $known->siteIdLabel(), $siteId === '' ? 'missing' : "not valid (\"{$siteId}\")"))];
+        }
+
+        return [];
+    }
+
+    /**
+     * Redirect rules are enforced on save; this catches rows written some
+     * other way (imports, direct SQL).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function redirects(): array
+    {
+        $issues = [];
+        $active = Redirect::query()->active()->get()->keyBy('from_path');
+
+        foreach ($active as $redirect) {
+            if ($redirect->isGone() || $redirect->to_path === null || RedirectRules::isExternal($redirect->to_path)) {
+                continue;
+            }
+
+            $target = Redirect::normalisePath($redirect->to_path);
+
+            if ($target === $redirect->from_path) {
+                $issues[] = new LaunchIssue('Redirects', "{$redirect->from_path} redirects to itself.");
+            } elseif ($active->has($target)) {
+                $issues[] = new LaunchIssue('Redirects', "{$redirect->from_path} → {$target} is a chain ({$target} is redirected too): point it to the final page.");
             }
         }
 

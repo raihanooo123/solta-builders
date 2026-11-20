@@ -56,7 +56,7 @@ class AreaController extends Controller
     {
         abort_unless($area->show_page, 404);
 
-        /** @var array{page: array<string, mixed>, jsonLd: array<string, mixed>, seo: array{title: string, description: string, canonical: string, noindex: bool}, preload: list<array{srcset: string, sizes: string, media: string|null}>} $cached */
+        /** @var array{page: array<string, mixed>, jsonLd: array<string, mixed>, seo: array{title: string, description: string, canonical: string, noindex: bool, ogTitle: string|null, ogDescription: string|null, image: array<string, mixed>|null}, preload: list<array{srcset: string, sizes: string, media: string|null}>} $cached */
         $cached = PublicCache::remember("areas.show.{$area->id}", function () use ($area, $buildPage, $structuredData, $company): array {
             $page = $buildPage($area);
             $meta = $area->seoMeta;
@@ -72,12 +72,15 @@ class AreaController extends Controller
                     'description' => $description,
                     'canonical' => $canonical,
                     'noindex' => (bool) $meta?->noindex,
+                    'ogTitle' => $meta?->og_title ?: null,
+                    'ogDescription' => $meta?->og_description ?: null,
+                    'image' => $area->heroShareImage()?->toArray(),
                 ],
                 'preload' => $page->hero->image?->preloads() ?? [],
             ];
         });
 
-        $seo = new SeoData(...$cached['seo']);
+        $seo = SeoData::from($cached['seo']);
 
         return Inertia::render('areas/show', [...$cached['page'], 'seo' => $seo->toArray()])
             ->withViewData(['seo' => $seo, 'jsonLd' => $cached['jsonLd'], 'preloadImages' => $cached['preload']]);

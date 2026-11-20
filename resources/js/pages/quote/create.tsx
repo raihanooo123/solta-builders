@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input, fieldClasses } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { SeoData } from '@/generated/types';
+import { GOALS, useTrackGoal } from '@/lib/analytics';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,8 @@ type Props = {
         postcode: string;
         service_id: number | null;
         utm: Record<string, string>;
+        landing_page: string | null;
+        referrer: string | null;
     };
     formToken: string;
     services: Option[];
@@ -65,6 +68,8 @@ type QuoteForm = {
     turnstile_token: string;
     website: string;
     form_token: string;
+    landing_page: string;
+    referrer: string;
     utm_source: string;
     utm_medium: string;
     utm_campaign: string;
@@ -126,6 +131,7 @@ export default function QuoteCreate({
     estimate,
 }: Props) {
     const t = useTranslations();
+    const trackGoal = useTrackGoal();
     const { company } = usePage().props;
     const [step, setStep] = useState<Step>('postcode');
     const [fileError, setFileError] = useState<string | null>(null);
@@ -151,6 +157,8 @@ export default function QuoteCreate({
         turnstile_token: '',
         website: '',
         form_token: formToken,
+        landing_page: initial.landing_page ?? '',
+        referrer: initial.referrer ?? '',
         utm_source: initial.utm.utm_source ?? '',
         utm_medium: initial.utm.utm_medium ?? '',
         utm_campaign: initial.utm.utm_campaign ?? '',
@@ -203,6 +211,7 @@ export default function QuoteCreate({
 
         form.submit({
             preserveScroll: true,
+            onSuccess: () => trackGoal(GOALS.quoteSubmitted),
             onError: (submitErrors) => {
                 // Turnstile tokens are single-use: get a new one.
                 form.setData('turnstile_token', '');
