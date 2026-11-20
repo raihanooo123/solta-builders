@@ -18,6 +18,7 @@ use App\Settings\SiteSettings;
 use App\Support\Consent\Consent;
 use App\Support\PhoneNumber;
 use App\Support\Redirects\RedirectRules;
+use App\Support\ReviewImages\ReviewImages;
 use App\Support\Seo\ShareImage;
 use App\Support\TextSimilarity;
 use Filament\Facades\Filament;
@@ -64,6 +65,7 @@ class LaunchCheck
             ...$this->searchAndSharing(),
             ...$this->analytics(),
             ...$this->redirects(),
+            ...$this->reviewImages(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -482,6 +484,21 @@ class LaunchCheck
         }
 
         return $issues;
+    }
+
+    /**
+     * Stock photos added for local review (solta:review-images) must never go live.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function reviewImages(): array
+    {
+        $count = ReviewImages::existing()->count();
+
+        return $count === 0 ? [] : [new LaunchIssue('Review images', sprintf(
+            '%d review-only stock %s still attached: run php artisan solta:review-images --remove.',
+            $count, $count === 1 ? 'image is' : 'images are',
+        ))];
     }
 
     /**
