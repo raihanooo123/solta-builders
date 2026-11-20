@@ -44,6 +44,11 @@ socials: SocialLinkData[],
 serviceAreaLabel: string,
 quote: ContactLinkData,
 };
+export type ComparisonData = {
+before: ImageData,
+after: ImageData,
+caption: string | null,
+};
 export type ConsentCategoryData = {
 key: string,
 label: string,
@@ -127,6 +132,10 @@ extras: EstimatorOptionData[],
 notesHtml: string | null,
 };
 export type EstimatorUnit = 'sqm' | 'linear_m' | 'item' | 'room' | 'project';
+export type FactData = {
+label: string,
+value: string,
+};
 export type FaqData = {
 question: string,
 answer: string,
@@ -137,6 +146,18 @@ eyebrow: string | null,
 heading: string,
 intro: string | null,
 faqs: FaqData[],
+};
+export type FilterOptionData = {
+value: string,
+label: string,
+};
+export type GalleryImageData = {
+thumb: ImageData,
+full: string,
+width: number,
+height: number,
+alt: string,
+caption: string | null,
 };
 export type HeaderNavigationItemData = {
 label: string,
@@ -174,6 +195,19 @@ eyebrow: string | null,
 heading: string,
 intro: string | null,
 items: string[],
+};
+export type InspirationImageData = {
+image: ImageData,
+caption: string | null,
+credit: string | null,
+};
+export type InspirationSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+notice: string,
+images: InspirationImageData[],
 };
 export type InsuranceType = 'public_liability' | 'employers_liability' | 'contractors_all_risk' | 'professional_indemnity';
 export type LeadStatus = 'new' | 'contacted' | 'site_visit_booked' | 'quoted' | 'won' | 'lost' | 'spam';
@@ -215,8 +249,23 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples';
 export type PageType = 'legal' | 'content';
+export type PortfolioData = {
+minimumMet: boolean,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+projects: ProjectCardData[],
+examplesHeading: string,
+examplesIntro: string | null,
+examples: ProjectCardData[],
+services: FilterOptionData[],
+areas: FilterOptionData[],
+service: string | null,
+area: string | null,
+resultsLabel: string,
+};
 export type ProcessSectionData = {
 type: PageSectionType,
 eyebrow: string | null,
@@ -238,6 +287,20 @@ badge: string | null,
 disclosure: string | null,
 image: ImageData | null,
 };
+export type ProjectPageData = {
+title: string,
+summary: string,
+badge: string | null,
+disclosure: string | null,
+cover: ImageData | null,
+breadcrumbs: BreadcrumbData[],
+facts: FactData[],
+story: StorySectionData[],
+gallery: GalleryImageData[],
+comparisons: ComparisonData[],
+testimonials: TestimonialCardData[],
+cta: ContactLinkData,
+};
 export type ProjectType = 'completed' | 'prior_team' | 'example';
 export type ProjectsSectionData = {
 type: PageSectionType,
@@ -246,6 +309,7 @@ heading: string,
 intro: string | null,
 projects: ProjectCardData[],
 allHref: string,
+bento: boolean,
 };
 export type RelatedServicesSectionData = {
 type: PageSectionType,
@@ -316,6 +380,10 @@ analytics: 'plausible' | 'fathom' | null,
 export type SocialLinkData = {
 network: string,
 url: string,
+};
+export type StorySectionData = {
+heading: string,
+text: string,
 };
 export type TestimonialCardData = {
 body: string,

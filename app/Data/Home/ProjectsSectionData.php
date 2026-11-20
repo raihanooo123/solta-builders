@@ -20,5 +20,7 @@ class ProjectsSectionData extends SectionData
         #[DataCollectionOf(ProjectCardData::class)]
         public array $projects,
         public string $allHref,
+        /** Home "Featured work": a bento strip instead of cards. */
+        public bool $bento = false,
     ) {}
 }

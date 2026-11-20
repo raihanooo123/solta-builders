@@ -45,14 +45,17 @@ function placeholderUrls(): array
     return $urls;
 }
 
-test('placeholder routes exist for every page the menus link to', function () {
-    expect(array_keys(placeholderUrls()))->toContain(
-        'projects.index', 'projects.show',
-    );
+test('no placeholder routes remain: every page the menus link to is built', function () {
+    expect(placeholderUrls())->toBe([]);
 });
 
 test('no placeholder page is reachable in production', function () {
     $urls = placeholderUrls();
+
+    if ($urls === []) {
+        $this->markTestSkipped('No placeholder routes at present (this guards any added later).');
+    }
+
     app()['env'] = 'production';
 
     foreach ($urls as $name => $url) {
@@ -61,6 +64,10 @@ test('no placeholder page is reachable in production', function () {
 });
 
 test('placeholder pages render outside production and are never indexed', function () {
+    if (placeholderUrls() === []) {
+        $this->markTestSkipped('No placeholder routes at present (this guards any added later).');
+    }
+
     foreach (placeholderUrls() as $name => $url) {
         $response = $this->get($url);
 

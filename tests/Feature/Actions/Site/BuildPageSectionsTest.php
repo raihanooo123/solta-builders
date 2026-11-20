@@ -89,7 +89,7 @@ test('demo projects never count towards the minimum when demo data is off', func
     expect(homeSectionTypes())->toBe([]);
 });
 
-test('projects that are not our own completed work carry their label and disclosure', function () {
+test('home "Featured work" is real work only, labelled, as a bento strip; examples never appear', function () {
     app(SiteSettings::class)->portfolio_min_projects = 1;
     section(PageSectionType::Projects, ['options' => ['limit' => 6]]);
     Project::factory()->create(['type' => ProjectType::Completed, 'title' => 'Ours']);
@@ -104,8 +104,8 @@ test('projects that are not our own completed work carry their label and disclos
         ->and($byTitle['Ours']->disclosure)->toBeNull()
         ->and($byTitle['Earlier']->badge)->toBe(ProjectType::PriorTeam->publicBadge())
         ->and($byTitle['Earlier']->disclosure)->toBe(ProjectType::PriorTeam->publicDisclosure())
-        ->and($byTitle['Example']->badge)->toBe(ProjectType::Example->publicBadge())
-        ->and($byTitle['Example']->disclosure)->not->toBeNull();
+        ->and($byTitle->has('Example'))->toBeFalse()
+        ->and($projects->bento)->toBeTrue();
 });
 
 test('the hero falls back to the trading name and the site CTA label', function () {

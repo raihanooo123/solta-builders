@@ -74,6 +74,9 @@ final class ReviewImages
     /** The area seeded first (with the home hero, About and services). */
     private const string FIRST_AREA = 'Luton';
 
+    /** Inspiration photos per service (local review). */
+    public const int INSPIRATION_PER_SERVICE = 4;
+
     /** Demo project covers seeded in the first batch. */
     private const int FIRST_COVERS = 4;
 
@@ -255,7 +258,13 @@ final class ReviewImages
         }
 
         foreach (Service::query()->orderBy('sort_order')->orderBy('name')->get() as $service) {
-            $slots[] = ['priority' => 2] + $this->heroSlot("Service: {$service->name}", $service, $service->name, self::SERVICE_QUERIES[$service->slug] ?? ["{$service->name} building work"]);
+            $queries = self::SERVICE_QUERIES[$service->slug] ?? ["{$service->name} building work"];
+            $slots[] = ['priority' => 2] + $this->heroSlot("Service: {$service->name}", $service, $service->name, $queries);
+
+            // "Ideas & inspiration" strip: credited stock photos, never our work.
+            foreach (range(1, self::INSPIRATION_PER_SERVICE) as $number) {
+                $slots[] = ['priority' => 4] + $this->inspirationSlot($service, $number, [...array_reverse($queries), ...$queries]);
+            }
         }
 
         foreach (Area::query()->with('parent')->orderBy('type')->orderBy('name')->get() as $area) {
@@ -418,6 +427,35 @@ final class ReviewImages
         PublicCache::flush();
 
         return $cleared;
+    }
+
+    /**
+     * @param  list<string>  $queries
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     */
+    private function inspirationSlot(Service $service, int $number, array $queries): array
+    {
+        return [
+            'label' => "Inspiration {$number}: {$service->name}",
+            'subject' => $service->name,
+            'queries' => array_values(array_unique($queries)),
+            'mention' => [],
+            'minWidth' => self::CARD_WIDTH,
+            'filled' => fn (): bool => $service->fresh()?->getMedia('inspiration')->count() >= $number,
+            'clear' => fn (): bool => $this->deleteIfReview($service->fresh()?->getMedia('inspiration')->get($number - 1)),
+            'attach' => function (string $path, StockPhoto $photo, string $alt) use ($service): void {
+                $media = $service->addMedia($path)
+                    ->withCustomProperties([
+                        'source' => $photo->credit(),
+                        'alt' => $alt,
+                        'caption' => $alt,
+                        'credit' => $photo->photographer,
+                        'is_own_work' => false,
+                    ])
+                    ->toMediaCollection('inspiration');
+                self::flag($media, $photo);
+            },
+        ];
     }
 
     private static function flag(Media $media, StockPhoto $photo): void

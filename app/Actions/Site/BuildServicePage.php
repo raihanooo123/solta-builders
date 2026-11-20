@@ -11,6 +11,8 @@ use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
 use App\Data\Home\ImageData;
 use App\Data\Home\IncludedSectionData;
+use App\Data\Home\InspirationImageData;
+use App\Data\Home\InspirationSectionData;
 use App\Data\Home\ProjectsSectionData;
 use App\Data\Home\RelatedServicesSectionData;
 use App\Data\Home\SectionData;
@@ -27,6 +29,9 @@ use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Estimator\BuildEstimator;
 use App\Support\Markdown;
+use App\Support\OwnershipWording;
+use App\Support\Portfolio\Portfolio;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A service page: hero and main text from the service, then the enabled
@@ -126,6 +131,7 @@ class BuildServicePage
             PageSectionType::Estimator => app(BuildEstimator::class)->enabled() && ($estimator = app(BuildEstimator::class)($service->id))->services !== []
                 ? new EstimatorSectionData($section->type, $eyebrow, $heading, $intro, $estimator)
                 : null,
+            PageSectionType::Inspiration => $this->inspiration($section, $service, $eyebrow, $heading, $intro),
             PageSectionType::CtaBand => new CtaBandSectionData(
                 $section->type, $eyebrow, $heading, $intro,
                 new ContactLinkData($section->cta_label ?: $company->quote->label, $company->quote->href),
@@ -136,16 +142,51 @@ class BuildServicePage
     }
 
     /**
+     * "Ideas & inspiration": credited photos that are not our work, with a
+     * fixed notice saying so. Hidden when the service has none. A service's
+     * own heading (e.g. "Ideas for your extension") replaces the template's.
+     */
+    private function inspiration(PageSection $section, Service $service, ?string $eyebrow, string $heading, ?string $intro): ?InspirationSectionData
+    {
+        $images = $service->getMedia('inspiration')
+            ->filter(fn (Media $media): bool => filled($media->getCustomProperty('source')) && filled($media->getCustomProperty('alt'))
+                && ! OwnershipWording::claimsOwnership((string) $media->getCustomProperty('alt'))
+                && ! OwnershipWording::claimsOwnership((string) $media->getCustomProperty('caption')))
+            ->map(function (Media $media): ?InspirationImageData {
+                $image = ImageData::card($media, (string) $media->getCustomProperty('alt'));
+
+                return $image === null ? null : new InspirationImageData(
+                    image: $image,
+                    caption: filled($media->getCustomProperty('caption')) ? (string) $media->getCustomProperty('caption') : null,
+                    credit: filled($media->getCustomProperty('credit')) ? (string) $media->getCustomProperty('credit') : null,
+                );
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return $images === [] ? null : new InspirationSectionData(
+            type: $section->type,
+            eyebrow: $eyebrow,
+            heading: $service->inspiration_heading ?: $heading,
+            intro: $intro,
+            notice: __('site.inspiration.notice'),
+            images: $images,
+        );
+    }
+
+    /**
      * Only if the whole portfolio meets the SiteSettings minimum and this
      * service has at least one published project.
      */
     private function projects(PageSection $section, Service $service, ?string $eyebrow, string $heading, ?string $intro, int $limit): ?ProjectsSectionData
     {
-        if (Project::query()->published()->count() < max(1, $this->site->portfolio_min_projects)) {
+        // Real work only (examples live on /projects), once the portfolio minimum is met.
+        if (! app(Portfolio::class)->minimumMet()) {
             return null;
         }
 
-        $projects = Project::query()->published()->whereBelongsTo($service)->with(['service', 'media'])
+        $projects = Project::query()->realWork()->whereBelongsTo($service)->with(['service', 'media'])
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('completed_on')->limit($limit)->get()
             ->map(fn (Project $project) => Cards::project($project))->all();
 

@@ -82,6 +82,19 @@
      */
     --animate-hero-settle: hero-settle 400ms var(--ease-site) both;
     --animate-hero-veil: hero-veil 400ms ease-out both;
+    /* Portfolio tiles fade in after filtering (motion-safe only). */
+    --animate-tile-in: tile-in 320ms var(--ease-site) both;
+
+    @keyframes tile-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
 
     @keyframes hero-settle {
         from {

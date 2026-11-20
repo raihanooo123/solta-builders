@@ -242,7 +242,8 @@ test('--limit keeps a run within the request budget, in priority order, and list
     expect(Artisan::call('solta:review-images', ['--seed' => true, '--limit' => 8]))->toBe(0)
         ->and(Artisan::output())
         ->toContain('8 API requests')
-        ->toContain('4 slots left for a later run')
+        ->toContain('8 slots left for a later run')
+        ->toContain('Inspiration 1: Extensions')
         ->toContain('Demo project cover: Rear extension')
         ->toContain('Area: Bedford');
 
@@ -254,9 +255,10 @@ test('--limit keeps a run within the request budget, in priority order, and list
         ->and($project->fresh()?->getMedia('cover'))->toHaveCount(0)
         ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
 
-    // The next run carries on with the cover first.
+    // The next run carries on in priority order: the service's inspiration photos first.
     $this->artisan('solta:review-images', ['--seed' => true, '--limit' => 2])->assertSuccessful();
-    expect($project->fresh()?->getMedia('cover'))->toHaveCount(1)
+    expect($service->fresh()?->getMedia('inspiration'))->toHaveCount(1)
+        ->and($project->fresh()?->getMedia('cover'))->toHaveCount(0)
         ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
 });
 
@@ -285,7 +287,7 @@ test('--redo replaces the review image in matching slots and never touches real 
     $real = $kitchens->fresh()?->getFirstMedia('hero');
     $real?->setCustomProperty('review_only', false)->save(); // stands in for a real, owner-supplied image
 
-    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Renovations']])
+    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Service: House Renovations']])
         ->expectsOutputToContain('1 review images cleared for replacement.')
         ->assertSuccessful();
 

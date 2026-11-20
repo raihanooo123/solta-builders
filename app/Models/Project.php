@@ -5,9 +5,9 @@ namespace App\Models;
 use App\Enums\BudgetBand;
 use App\Enums\ProjectType;
 use App\Models\Concerns\FlushesPublicCache;
+use App\Models\Concerns\HasPortfolioImages;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
-use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
 use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
@@ -30,13 +30,13 @@ use Spatie\MediaLibrary\HasMedia;
  */
 #[Fillable([
     'service_id', 'area_id', 'type', 'title', 'slug', 'location_label', 'summary', 'brief',
-    'challenge', 'solution', 'outcome', 'budget_band', 'duration_weeks', 'completed_on',
+    'challenge', 'solution', 'outcome', 'budget_band', 'show_budget', 'duration_weeks', 'completed_on',
     'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Project extends Model implements HasMedia
 {
     /** @use HasFactory<ProjectFactory> */
-    use FlushesPublicCache, HasFactory, HasSeoMeta, HasSlug, InteractsWithImageMedia, IsDemoContent, RecordsAdminActivity;
+    use FlushesPublicCache, HasFactory, HasPortfolioImages, HasSeoMeta, HasSlug, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>
@@ -49,6 +49,7 @@ class Project extends Model implements HasMedia
             'completed_on' => 'date',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
+            'show_budget' => 'boolean',
         ];
     }
 
@@ -104,6 +105,18 @@ class Project extends Model implements HasMedia
     protected function published(Builder $query): void
     {
         $query->where('is_published', true);
+    }
+
+    /**
+     * Real work: Solta's own completed jobs and the team's earlier work
+     * (always labelled). Examples are never real work.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function realWork(Builder $query): void
+    {
+        $query->where('is_published', true)->whereIn('type', [ProjectType::Completed, ProjectType::PriorTeam]);
     }
 
     /**

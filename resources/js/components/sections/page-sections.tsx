@@ -10,6 +10,7 @@ import { TrustStripSection } from '@/components/home/trust-strip-section';
 import type { HomeSection } from '@/types/home';
 import { ContactDetailsSection } from './contact-details-section';
 import { EstimatorSection } from './estimator-section';
+import { InspirationSection } from './inspiration-section';
 import { IncludedSection } from './included-section';
 import { NearbyAreasSection } from './nearby-areas-section';
 import { RelatedServicesSection } from './related-services-section';
@@ -51,5 +52,7 @@ function SectionView({ section }: { section: HomeSection }) {
             return <EstimatorSection section={section} />;
         case 'contact_details':
             return <ContactDetailsSection section={section} />;
+        case 'inspiration':
+            return <InspirationSection section={section} />;
     }
 }

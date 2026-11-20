@@ -43,6 +43,7 @@ class ProjectForm
                     ->required(fn (Get $get): bool => $type($get) === ProjectType::Completed)
                     ->hidden(fn (Get $get): bool => $type($get) === ProjectType::Example),
                 Select::make('budget_band')->options(BudgetBand::class),
+                Toggle::make('show_budget')->label('Show the budget on the site')->default(true),
                 TextInput::make('duration_weeks')->label('Duration (weeks)')->numeric()->minValue(1),
             ]),
             Section::make('Story')->columnSpanFull()->components([

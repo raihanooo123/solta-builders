@@ -6,9 +6,11 @@ use App\Enums\PageSectionType;
 use App\Models\Area;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Project;
 use App\Models\SeoMeta;
 use App\Models\Service;
 use App\Support\Estimator\BuildEstimator;
+use App\Support\Portfolio\Portfolio;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class SitemapBuilder
 {
-    public function __construct(private BuildEstimator $estimator) {}
+    public function __construct(private BuildEstimator $estimator, private Portfolio $portfolio) {}
 
     /**
      * @return list<array{url: string, lastmod: CarbonInterface|null}>
@@ -53,6 +55,15 @@ final class SitemapBuilder
 
         foreach ($this->real($areas)->get() as $area) {
             $this->add($entries, $area, route('areas.show', $area->slug, absolute: false));
+        }
+
+        // The portfolio and real-work project pages, once the minimum is met.
+        if ($this->portfolio->minimumMet() && ! $this->sectionPageIsNoindex('projects')) {
+            $entries[] = $this->entry(route('projects.index', absolute: false), null);
+
+            foreach ($this->real(Project::query()->realWork()->with('seoMeta')->orderBy('sort_order'))->get() as $project) {
+                $this->add($entries, $project, route('projects.show', $project->slug, absolute: false));
+            }
         }
 
         if ($this->estimator->enabled()) {
@@ -90,7 +101,7 @@ final class SitemapBuilder
     /**
      * @param  list<array{url: string, lastmod: CarbonInterface|null}>  $entries
      */
-    private function add(array &$entries, Service|Area|Page $record, string $path): void
+    private function add(array &$entries, Service|Area|Page|Project $record, string $path): void
     {
         /** @var SeoMeta|null $meta */
         $meta = $record->seoMeta;

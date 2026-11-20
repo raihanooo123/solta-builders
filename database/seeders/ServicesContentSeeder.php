@@ -54,6 +54,11 @@ class ServicesContentSeeder extends SectionDraftSeeder
                 ],
             ],
             'service-template' => [
+                'inspiration' => [
+                    'eyebrow' => 'Ideas',
+                    'heading' => 'Ideas and inspiration for :service',
+                    'intro' => 'A few photos to help you picture what is possible.',
+                ],
                 'included' => [
                     'eyebrow' => null,
                     'heading' => 'What’s included',
