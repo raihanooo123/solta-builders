@@ -71,6 +71,11 @@ final class UnsplashPhotos implements StockPhotoSource
                 photographerUrl: ($result['user']['links']['html'] ?? 'https://unsplash.com').'?'.self::REFERRAL,
                 description: $result['alt_description'] ?? $result['description'] ?? null,
                 downloadTrackingUrl: $result['links']['download_location'] ?? null,
+                keywords: implode(' ', array_filter([
+                    $result['alt_description'] ?? null,
+                    $result['description'] ?? null,
+                    ...array_map(fn ($tag) => is_array($tag) ? ($tag['title'] ?? null) : null, (array) ($result['tags'] ?? [])),
+                ], 'is_string')),
             );
         }
 

@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('solta:review-images {--seed : Download stock photos (Unsplash or Pexels) into empty image slots} {--remove : Delete every review-only image} {--limit=45 : Most API requests this run may make (Unsplash demo keys: 50 an hour); 0 = no limit}')]
+#[Signature('solta:review-images {--seed : Download stock photos (Unsplash or Pexels) into empty image slots} {--remove : Delete every review-only image} {--limit=45 : Most API requests this run may make (Unsplash demo keys: 50 an hour); 0 = no limit} {--redo=* : With --seed: replace the review images in slots whose label contains this text (e.g. --redo="House Renovations")}')]
 #[Description('Local review only: fill image slots with credited Unsplash/Pexels photos, or remove them')]
 class ReviewImagesCommand extends Command
 {
@@ -38,6 +38,15 @@ class ReviewImagesCommand extends Command
             $this->components->error('Set UNSPLASH_ACCESS_KEY or PEXELS_API_KEY in .env first.');
 
             return self::FAILURE;
+        }
+
+        /** @var list<string> $redo */
+        $redo = array_values(array_filter((array) $this->option('redo'), 'is_string'));
+
+        if ($redo !== []) {
+            $cleared = $images->clearSlots($redo);
+            $this->components->info(count($cleared).' review images cleared for replacement.');
+            $this->components->bulletList($cleared);
         }
 
         $limit = (int) $this->option('limit');

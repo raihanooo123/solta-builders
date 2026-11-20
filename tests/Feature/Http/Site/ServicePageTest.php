@@ -206,8 +206,8 @@ describe('hero images', function () {
 
         expect($widths($hero['phoneSrcset']))->toBe([480, 640])
             ->and($widths($hero['srcset']))->toBe([480, 640, 960, 1280, 1600])
-            ->and($hero['phoneSizes'])->toBe('calc(100vw - 32px)')
-            ->and($hero['sizes'])->toContain('(min-width: 1280px) 584px');
+            ->and($hero['phoneSizes'])->toBe('100vw')
+            ->and($hero['sizes'])->toBe('(min-width: 1024px) 50vw, 100vw');
     });
 
     test('the hero image is preloaded per screen size, matching the picture sources', function () use ($image) {
@@ -217,7 +217,7 @@ describe('hero images', function () {
         preg_match_all('#<link rel="preload" as="image"[^>]*>#', $html, $preloads);
 
         expect($preloads[0])->toHaveCount(2)
-            ->and($preloads[0][0])->toContain('media="(max-width: 639px)"')->toContain('imagesizes="calc(100vw - 32px)"')->not->toContain('-w960')
+            ->and($preloads[0][0])->toContain('media="(max-width: 639px)"')->toContain('imagesizes="100vw"')->not->toContain('-w960')
             ->and($preloads[0][1])->toContain('media="(min-width: 640px)"')->toContain('fetchpriority="high"');
     });
 });
