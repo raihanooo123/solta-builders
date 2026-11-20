@@ -8,6 +8,7 @@ use App\Data\ContactLinkData;
 use App\Data\Home\AreaGroupData;
 use App\Data\Home\AreaLinkData;
 use App\Data\Home\AreasSectionData;
+use App\Data\Home\ContactDetailsSectionData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
@@ -38,7 +39,7 @@ use App\Settings\SiteSettings;
 use Illuminate\Support\Collection;
 
 /**
- * A page's enabled sections in order (home, services index). A section with
+ * A page's enabled sections in order (home, services and areas indexes, contact). A section with
  * nothing real to show (no heading, no testimonials, too few projects…) is
  * left out. The service-page template is built by BuildServicePage.
  */
@@ -72,6 +73,7 @@ class BuildPageSections
                 PageSectionType::Testimonials => $this->testimonials($section),
                 PageSectionType::Faqs => $this->faqs($section),
                 PageSectionType::CtaBand => $this->ctaBand($section, $companyData),
+                PageSectionType::ContactDetails => $this->contactDetails($section, $companyData),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator => null,
             })
@@ -118,6 +120,24 @@ class BuildPageSections
             teaserAction: $teaser ? $company->quote->href : null,
             background: $background ? ImageData::fromWidths($background, PageSection::BACKGROUND_WIDTHS, alt: '') : null,
             breadcrumbs: $breadcrumbs,
+        );
+    }
+
+    private function contactDetails(PageSection $section, CompanyData $company): ContactDetailsSectionData
+    {
+        return new ContactDetailsSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: $section->heading ?: __('site.contact.details_heading'),
+            intro: $section->intro ?: null,
+            basedIn: __('site.contact.based_in', ['town' => $this->company->base_town]),
+            serviceArea: $company->serviceAreaLabel,
+            phone: $company->phone,
+            whatsapp: $company->whatsapp,
+            email: $company->email,
+            openingHours: $company->openingHours,
+            quote: $company->quote,
+            checkerAction: route('quote.create', absolute: false),
         );
     }
 

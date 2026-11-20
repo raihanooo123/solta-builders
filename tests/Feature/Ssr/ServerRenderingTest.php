@@ -10,6 +10,7 @@ use App\Settings\SiteSettings;
 use App\Support\OwnershipWording;
 use App\Support\PublicCache;
 use Database\Seeders\AreasContentSeeder;
+use Database\Seeders\ContactContentSeeder;
 use Database\Seeders\HomeContentSeeder;
 use Database\Seeders\NavigationSeeder;
 use Database\Seeders\PageSeeder;
@@ -65,7 +66,7 @@ beforeEach(function () {
     Vite::useHotFile(storage_path('framework/testing-no-vite.hot'));
     Http::allowStrayRequests();
 
-    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class, ServicesContentSeeder::class, AreasContentSeeder::class]);
+    $this->seed([PageSeeder::class, NavigationSeeder::class, HomeContentSeeder::class, ServicesContentSeeder::class, AreasContentSeeder::class, ContactContentSeeder::class]);
 })->group('ssr');
 
 test('the home page is rendered on the server with its H1 in the HTML', function () {

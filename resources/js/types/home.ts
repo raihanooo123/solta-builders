@@ -1,5 +1,6 @@
 import type {
     AreasSectionData,
+    ContactDetailsSectionData,
     CtaBandSectionData,
     EstimatorSectionData,
     FaqsSectionData,
@@ -28,4 +29,5 @@ export type HomeSection =
     | (IncludedSectionData & { type: 'included' })
     | (RelatedServicesSectionData & { type: 'related_services' })
     | (NearbyAreasSectionData & { type: 'nearby_areas' })
-    | (EstimatorSectionData & { type: 'estimator' });
+    | (EstimatorSectionData & { type: 'estimator' })
+    | (ContactDetailsSectionData & { type: 'contact_details' });

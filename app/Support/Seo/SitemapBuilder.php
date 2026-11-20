@@ -61,6 +61,10 @@ final class SitemapBuilder
 
         $entries[] = $this->entry(route('quote.create', absolute: false), null);
 
+        if (! $this->sectionPageIsNoindex('contact')) {
+            $entries[] = $this->entry(route('contact', absolute: false), $this->sectionsUpdated('contact'));
+        }
+
         $pages = Page::query()->published()->with('seoMeta')->orderBy('sort_order')->orderBy('title');
 
         foreach ($this->real($pages)->get() as $page) {

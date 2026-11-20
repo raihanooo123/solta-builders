@@ -61,6 +61,7 @@ class LaunchCheck
             ...$this->servicePages(),
             ...$this->areaPages(),
             ...$this->legalPages(),
+            ...$this->aboutPage(),
             ...$this->legalPageMentions(),
             ...$this->searchAndSharing(),
             ...$this->analytics(),
@@ -348,6 +349,24 @@ class LaunchCheck
         }
 
         return $issues;
+    }
+
+    /**
+     * The header and footer menus link to the About page; menus hide it while
+     * it is unpublished, so launching without it leaves a gap.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function aboutPage(): array
+    {
+        $about = Page::query()->where('slug', Page::ABOUT_SLUG)->first();
+
+        return match (true) {
+            $about === null => [new LaunchIssue('About page', 'The About page ("'.Page::ABOUT_SLUG.'") does not exist.')],
+            ! $about->is_published => [new LaunchIssue('About page', 'The About page is not published (the header and footer menus link to it).')],
+            blank($about->body) => [new LaunchIssue('About page', 'The About page is published with no content.')],
+            default => [],
+        };
     }
 
     /**

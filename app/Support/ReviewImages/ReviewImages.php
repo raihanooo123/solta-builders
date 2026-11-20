@@ -50,6 +50,11 @@ final class ReviewImages
         'roofing' => ['roofer slate roof', 'roof tiles construction', 'roof tiles'],
     ];
 
+    /** Landmark searches for areas whose name alone matches loosely (by area name). */
+    private const array AREA_QUERIES = [
+        'Luton' => ['Wardown Park Luton', 'Luton Hoo', 'Luton town hall', 'Luton Bedfordshire town'],
+    ];
+
     private const string TEMP_DIRECTORY = 'app/review-images';
 
     /** The area seeded first (with the home hero, About and services). */
@@ -242,6 +247,7 @@ final class ReviewImages
                 AreaType::County => ["{$area->name} countryside England", "{$area->name} England", $area->name, 'English countryside village'],
                 default => ["{$area->name} skyline", "{$area->name} England"],
             };
+            $queries = [...(self::AREA_QUERIES[$area->name] ?? []), ...$queries];
             $slots[] = ['priority' => $area->name === self::FIRST_AREA ? 3 : 8] + $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries);
         }
 

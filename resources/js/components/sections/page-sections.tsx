@@ -8,6 +8,7 @@ import { ServicesSection } from '@/components/home/services-section';
 import { TestimonialsSection } from '@/components/home/testimonials-section';
 import { TrustStripSection } from '@/components/home/trust-strip-section';
 import type { HomeSection } from '@/types/home';
+import { ContactDetailsSection } from './contact-details-section';
 import { EstimatorSection } from './estimator-section';
 import { IncludedSection } from './included-section';
 import { NearbyAreasSection } from './nearby-areas-section';
@@ -48,5 +49,7 @@ function SectionView({ section }: { section: HomeSection }) {
             return <NearbyAreasSection section={section} />;
         case 'estimator':
             return <EstimatorSection section={section} />;
+        case 'contact_details':
+            return <ContactDetailsSection section={section} />;
     }
 }

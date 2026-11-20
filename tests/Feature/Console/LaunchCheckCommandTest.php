@@ -59,6 +59,8 @@ function launchReady(bool $ssrHealthy = true): void
         Page::factory()->create(['type' => PageType::Legal, 'slug' => $slug, 'title' => Str::headline($slug), 'is_published' => true, 'body' => $body]);
     }
 
+    Page::factory()->create(['type' => PageType::Content, 'slug' => Page::ABOUT_SLUG, 'title' => 'About Us', 'is_published' => true, 'body' => 'Who we are.']);
+
     // The generated fallback share image (as built from the logo).
     Storage::fake('public');
     $brand = Brand::current();
@@ -414,3 +416,16 @@ test('no share image at all is a warning', function () {
     expect(implode("\n", warnings()))->toContain('No social sharing image')
         ->and(blockers())->toBe([]);
 });
+
+test('the About page must be published with content, since the menus link to it', function (array $state, ?string $blocker) {
+    launchReady();
+    Page::query()->where('slug', Page::ABOUT_SLUG)->update($state);
+
+    $about = array_values(array_filter(blockers(), fn (string $message): bool => str_contains($message, 'About page')));
+
+    expect($about)->toBe($blocker === null ? [] : [$blocker]);
+})->with([
+    'published with text' => [[], null],
+    'unpublished' => [['is_published' => false], 'The About page is not published (the header and footer menus link to it).'],
+    'empty' => [['body' => null], 'The About page is published with no content.'],
+]);
