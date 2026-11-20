@@ -247,17 +247,17 @@ class DemoContentSeeder extends Seeder
             ['house-extensions', 'Single-storey extension', EstimatorUnit::SquareMetre, 1800, 2600, 30000, [
                 ['key' => 'roof_lights', 'label' => 'Roof lights', 'low' => 1500, 'high' => 3500],
                 ['key' => 'bifold_doors', 'label' => 'Bi-fold or sliding doors', 'low' => 4000, 'high' => 9000],
-            ]],
+            ], ['Floor area', 10, 80]],
             ['loft-conversions', 'Dormer loft conversion', EstimatorUnit::Project, 45000, 65000, null, [
                 ['key' => 'en_suite', 'label' => 'En-suite shower room', 'low' => 6000, 'high' => 10000],
-            ]],
-            ['kitchen-renovations', 'Kitchen renovation (excluding units)', EstimatorUnit::Project, 8000, 15000, null, []],
+            ], [null, null, null]],
+            ['kitchen-renovations', 'Kitchen renovation (excluding units)', EstimatorUnit::Project, 8000, 15000, null, [], [null, null, null]],
             ['bathroom-renovations', 'Bathroom renovation', EstimatorUnit::Project, 7000, 12000, null, [
                 ['key' => 'wet_room', 'label' => 'Wet room conversion', 'low' => 2000, 'high' => 4000],
-            ]],
+            ], [null, null, null]],
         ];
 
-        foreach ($rules as $order => [$service, $name, $unit, $low, $high, $minimum, $extras]) {
+        foreach ($rules as $order => [$service, $name, $unit, $low, $high, $minimum, $extras, [$quantityLabel, $minQuantity, $maxQuantity]]) {
             if (! isset($services[$service])) {
                 continue;
             }
@@ -266,6 +266,9 @@ class DemoContentSeeder extends Seeder
                 'service_id' => $services[$service],
                 'name' => $name,
                 'unit' => $unit,
+                'quantity_label' => $quantityLabel,
+                'min_quantity' => $minQuantity,
+                'max_quantity' => $maxQuantity,
                 'rate_low' => $low,
                 'rate_high' => $high,
                 'minimum_charge' => $minimum,

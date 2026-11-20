@@ -4,6 +4,7 @@ use App\Enums\PageSectionType;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
+use App\Models\EstimatorRule;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Service;
@@ -279,3 +280,45 @@ test('lead handling must be ready: recipients, final wording, Turnstile keys and
     'log mailer' => [fn () => config(['mail.default' => 'log']), 'MAIL_MAILER is "log"'],
     'example.com sender' => [fn () => config(['mail.from.address' => 'hello@example.com']), 'MAIL_FROM_ADDRESS'],
 ]);
+
+test('VAT registered without a VAT number blocks launch', function () {
+    launchReady();
+    app(CompanySettings::class)->fill(['vat_registered' => true, 'vat_number' => null])->save();
+
+    expect(implode("\n", blockers()))->toContain('VAT registered is on but there is no VAT number');
+
+    app(CompanySettings::class)->fill(['vat_number' => 'GB123456789'])->save();
+    expect(implode("\n", blockers()))->not->toContain('VAT registered');
+});
+
+test('the estimator is only checked while it is switched on', function () {
+    launchReady();
+    EstimatorRule::factory()->create(['is_demo' => true]);
+
+    expect(implode("\n", blockers()))->not->toContain('Estimator')->not->toContain('estimator_');
+});
+
+test('when on, the estimator needs real, recently reviewed rates and final wording; demo rules never count', function () {
+    launchReady();
+    $site = app(SiteSettings::class);
+    $site->estimator_enabled = true;
+    $site->save();
+    config(['solta.show_demo_data' => true]); // even when demo data is visible
+    EstimatorRule::factory()->create(['name' => 'Demo lofts', 'is_demo' => true]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('Demo pricing "Demo lofts" is active')
+        ->toContain('has no real (non-demo) active pricing rules')
+        ->toContain('"estimator_finishes" is still the draft text')
+        ->toContain('"estimator_disclaimer" is still the draft text');
+
+    EstimatorRule::factory()->create(['name' => 'Extensions', 'last_reviewed_on' => null]);
+    EstimatorRule::factory()->create(['name' => 'Kitchens', 'last_reviewed_on' => now()->subMonths(7)]);
+    EstimatorRule::factory()->create(['name' => 'Bathrooms', 'last_reviewed_on' => now()->subMonths(5)]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('Rates for "Extensions" have never been reviewed')
+        ->toContain('Rates for "Kitchens" were last reviewed on')
+        ->not->toContain('Rates for "Bathrooms"')
+        ->not->toContain('no real (non-demo)');
+});

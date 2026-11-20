@@ -58,6 +58,36 @@ cta: ContactLinkData,
 phone: ContactLinkData | null,
 };
 export type CustomerType = 'homeowner' | 'landlord' | 'business' | 'developer' | 'other';
+export type EstimatorData = {
+services: EstimatorServiceData[],
+vatNote: string,
+disclaimer: string,
+endpoint: string,
+};
+export type EstimatorOptionData = {
+key: string,
+label: string,
+description: string | null,
+};
+export type EstimatorSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+estimator: EstimatorData,
+};
+export type EstimatorServiceData = {
+serviceId: number,
+name: string,
+slug: string,
+quantityLabel: string | null,
+quantityUnit: string | null,
+minQuantity: number | null,
+maxQuantity: number | null,
+finishes: EstimatorOptionData[],
+extras: EstimatorOptionData[],
+notesHtml: string | null,
+};
 export type EstimatorUnit = 'sqm' | 'linear_m' | 'item' | 'room' | 'project';
 export type FaqData = {
 question: string,
@@ -147,7 +177,7 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator';
 export type PageType = 'legal' | 'content';
 export type ProcessSectionData = {
 type: PageSectionType,

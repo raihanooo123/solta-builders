@@ -75,6 +75,9 @@ class StoreQuoteRequest extends FormRequest
             'website' => ['prohibited'], // honeypot: hidden from people
             'form_token' => ['required', new MinimumFillTime],
 
+            // The estimate shown on /estimate (encrypted; invalid or old tokens are ignored).
+            'estimate_token' => ['nullable', 'string', 'max:4000'],
+
             // Attribution: only UTM parameters from the quote page's own URL.
             'utm_source' => ['nullable', 'string', 'max:255'],
             'utm_medium' => ['nullable', 'string', 'max:255'],

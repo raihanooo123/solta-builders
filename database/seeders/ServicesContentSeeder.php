@@ -59,6 +59,11 @@ class ServicesContentSeeder extends SectionDraftSeeder
                     'heading' => 'What’s included',
                     'intro' => null,
                 ],
+                'estimator' => [
+                    'eyebrow' => 'Cost guide',
+                    'heading' => 'How much does :service cost?',
+                    'intro' => 'Get a rough price range in a few clicks. It is a guide, not a quote.',
+                ],
                 'projects' => [
                     'eyebrow' => 'Projects',
                     'heading' => ':service projects',

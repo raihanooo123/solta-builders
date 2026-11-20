@@ -6,6 +6,7 @@ use App\Data\BreadcrumbData;
 use App\Data\CompanyData;
 use App\Data\ContactLinkData;
 use App\Data\Home\CtaBandSectionData;
+use App\Data\Home\EstimatorSectionData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
 use App\Data\Home\ImageData;
@@ -24,6 +25,7 @@ use App\Models\Service;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Estimator\BuildEstimator;
 use App\Support\Markdown;
 
 /**
@@ -120,6 +122,10 @@ class BuildServicePage
                 ->map(fn (Service $other) => Cards::service($other))->all()) === []
                 ? null
                 : new RelatedServicesSectionData($section->type, $eyebrow, $heading, $intro, $related),
+            // Only while the estimator is on and this service has an active rule.
+            PageSectionType::Estimator => app(BuildEstimator::class)->enabled() && ($estimator = app(BuildEstimator::class)($service->id))->services !== []
+                ? new EstimatorSectionData($section->type, $eyebrow, $heading, $intro, $estimator)
+                : null,
             PageSectionType::CtaBand => new CtaBandSectionData(
                 $section->type, $eyebrow, $heading, $intro,
                 new ContactLinkData($section->cta_label ?: $company->quote->label, $company->quote->href),
