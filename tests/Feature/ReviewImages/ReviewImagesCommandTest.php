@@ -270,7 +270,8 @@ test('photos showing people, workers or rubble are skipped', function (string $d
     ['Pile of rubble after demolition', true],
     ['Hands holding a trowel', true],
     ['Bright kitchen with white cabinets', false],
-    ['Manhattan skyline at dusk', false], // whole words only
+    ['Manhattan skyline in daylight', false], // whole words only ("man")
+    ['A house at night with festive lights', true],
     ['Modern bathroom with walk-in shower', false],
 ]);
 
