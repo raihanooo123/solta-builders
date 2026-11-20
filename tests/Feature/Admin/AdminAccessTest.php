@@ -49,11 +49,29 @@ test('is_admin cannot be mass assigned', function () {
 test('the dashboard admits allowed users and refuses others outside local development', function () {
     app()['env'] = 'production';
 
-    $this->actingAs(User::factory()->create(['email' => 'staff@soltabuilders.co.uk']))
+    $this->actingAs(User::factory()->withTwoFactor()->create(['email' => 'staff@soltabuilders.co.uk']))
         ->get(Dashboard::getUrl(panel: 'admin'))
         ->assertOk();
 
     $this->actingAs(User::factory()->create(['email' => 'someone@example.com']))
         ->get(Dashboard::getUrl(panel: 'admin'))
         ->assertForbidden();
+});
+
+test('two-factor sign-in must be set up before anyone can use the admin', function () {
+    $this->actingAs(User::factory()->owner()->create())
+        ->get(Dashboard::getUrl(panel: 'admin'))
+        ->assertRedirect()
+        ->assertRedirectContains('multi-factor');
+});
+
+test('the create-owner command makes a flagged admin with the owner role', function () {
+    $this->artisan('solta:create-owner')
+        ->expectsQuestion('Name', 'Ray Owner')
+        ->expectsQuestion('Email address', 'ray@soltabuilders.co.uk')
+        ->expectsQuestion('Password (at least 12 characters)', 'a-long-password-123')
+        ->assertSuccessful();
+
+    $user = User::query()->where('email', 'ray@soltabuilders.co.uk')->sole();
+    expect($user->is_admin)->toBeTrue()->and($user->isOwner())->toBeTrue()->and($user->hasTwoFactorEnabled())->toBeFalse();
 });

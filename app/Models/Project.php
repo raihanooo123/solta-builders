@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,7 +36,7 @@ use Spatie\MediaLibrary\HasMedia;
 class Project extends Model implements HasMedia
 {
     /** @use HasFactory<ProjectFactory> */
-    use FlushesPublicCache, HasFactory, HasSeoMeta, HasSlug, InteractsWithImageMedia, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasSeoMeta, HasSlug, InteractsWithImageMedia, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

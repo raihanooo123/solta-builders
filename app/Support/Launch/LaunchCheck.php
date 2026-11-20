@@ -552,10 +552,16 @@ class LaunchCheck
         }
 
         $panel = Filament::getPanel('admin');
-        $hasAdmin = User::query()->lazy()->contains(fn (User $user): bool => $user->canAccessPanel($panel));
+        $admins = User::query()->get()->filter(fn (User $user): bool => $user->canAccessPanel($panel));
 
-        if (! $hasAdmin) {
+        if ($admins->isEmpty()) {
             $issues[] = new LaunchIssue('Admin access', 'No user can sign in to the admin (needs is_admin, or an email at an allowed domain).');
+        } elseif (! $admins->contains(fn (User $user): bool => $user->isOwner())) {
+            $issues[] = new LaunchIssue('Admin access', 'No admin has the owner role: nobody could see leads or settings.');
+        }
+
+        foreach ($admins->reject(fn (User $user): bool => $user->hasTwoFactorEnabled()) as $user) {
+            $issues[] = new LaunchIssue('Admin access', "{$user->email} has not set up two-factor sign-in (required for every admin).");
         }
 
         return $issues;

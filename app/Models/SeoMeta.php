@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\SeoMetaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class SeoMeta extends Model
 {
     /** @use HasFactory<SeoMetaFactory> */
-    use FlushesPublicCache, HasFactory;
+    use FlushesPublicCache, HasFactory, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

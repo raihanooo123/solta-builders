@@ -70,6 +70,15 @@ class SiteSettings extends Settings
 
     public string $confirmation_email_body;
 
+    /** Lead retention (state these in the privacy notice). Spam: deleted after this many days. */
+    public int $retention_spam_days;
+
+    /** Lost, or open with no change for this long: anonymised after this many months. */
+    public int $retention_lost_months;
+
+    /** Won: anonymised this many years after closing. */
+    public int $retention_won_years;
+
     public function coverageMessage(CoverageOutcome $outcome): string
     {
         return match ($outcome) {

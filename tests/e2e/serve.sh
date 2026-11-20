@@ -24,5 +24,7 @@ rm -f "$DB_DATABASE" && touch "$DB_DATABASE"
 php artisan migrate:fresh --seed --force --no-interaction > /dev/null
 # Estimator on; campaign tracking offered (so the cookie banner shows); two old URLs.
 php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->estimator_enabled = true; $s->attribution_consent_enabled = true; $s->save(); App\Models\Redirect::create(["from_path" => "/old-extensions", "to_path" => "/services/house-extensions"]); App\Models\Redirect::create(["from_path" => "/old-offer", "status_code" => 410]);' > /dev/null
+# Admin journey: an owner with a known authenticator secret, and one new lead.
+php artisan tinker --execute '$u = new App\Models\User; $u->forceFill(["name" => "E2E Owner", "email" => "owner@e2e.test", "password" => "e2e-password-123", "is_admin" => true, "role" => "owner", "app_authentication_secret" => "JBSWY3DPEHPK3PXP"])->save(); App\Models\Lead::factory()->create(["reference" => "SB-E2E-0001", "name" => "Admin Journey"]);' > /dev/null
 php artisan cache:clear > /dev/null
 exec php artisan serve --host=127.0.0.1 --port=8400 --no-reload

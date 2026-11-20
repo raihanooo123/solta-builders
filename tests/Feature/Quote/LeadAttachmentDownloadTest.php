@@ -5,6 +5,7 @@ use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -15,11 +16,21 @@ beforeEach(function () {
 });
 
 test('a signed link downloads the file for a signed-in admin, under its original name', function () {
-    $this->actingAs(User::factory()->admin()->create())
+    $owner = User::factory()->owner()->withTwoFactor()->create();
+
+    $this->actingAs($owner)
         ->get($this->url)
         ->assertOk()
         ->assertDownload('Plan of house.pdf')
         ->assertHeader('Cache-Control', 'no-store, private');
+
+    // Each download is recorded (who, which lead), without personal data.
+    expect(Activity::query()->where('description', 'downloaded attachment')->where('causer_id', $owner->id)->count())->toBe(1);
+});
+
+test('editors and owners without two-factor sign-in are refused', function () {
+    $this->actingAs(User::factory()->editor()->withTwoFactor()->create())->get($this->url)->assertForbidden();
+    $this->actingAs(User::factory()->owner()->create())->get($this->url)->assertForbidden();
 });
 
 test('guests are sent to the admin login first', function () {

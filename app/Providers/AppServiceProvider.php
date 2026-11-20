@@ -21,6 +21,9 @@ use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Policies\ContentPolicy;
+use App\Policies\LeadPolicy;
+use App\Policies\OwnerPolicy;
 use App\Support\PublicCache;
 use App\Support\Seo\SiteSeo;
 use App\Support\Ssr\SsrGateway;
@@ -34,6 +37,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
@@ -41,6 +45,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Ssr\Gateway;
 use Inertia\Ssr\HttpGateway;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\LaravelSettings\Events\SettingsSaved;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -91,6 +96,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         $this->configureMorphMap();
+        $this->configurePolicies();
 
         Event::listen(SettingsSaved::class, fn () => PublicCache::flush());
         Event::listen(ConversionHasBeenCompletedEvent::class, fn () => PublicCache::flush());
@@ -102,6 +108,24 @@ class AppServiceProvider extends ServiceProvider
             $siteSeo = app(SiteSeo::class);
             $view->with(['siteSeo' => $siteSeo->data(), 'analyticsScript' => $siteSeo->analyticsScript()]);
         });
+    }
+
+    /**
+     * Every admin-managed model has a policy: content for owners and editors,
+     * the rest for owners only (see UserRole).
+     */
+    protected function configurePolicies(): void
+    {
+        foreach ([Area::class, Faq::class, NavigationItem::class, Page::class, PageSection::class, Project::class,
+            ProjectComparison::class, Redirect::class, SeoMeta::class, Service::class, ServiceCategory::class, Testimonial::class, Media::class] as $model) {
+            Gate::policy($model, ContentPolicy::class);
+        }
+
+        foreach ([Accreditation::class, CoverageRule::class, EstimatorRule::class, InsurancePolicy::class, User::class, Activity::class] as $model) {
+            Gate::policy($model, OwnerPolicy::class);
+        }
+
+        Gate::policy(Lead::class, LeadPolicy::class);
     }
 
     /**

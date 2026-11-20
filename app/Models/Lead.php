@@ -7,6 +7,7 @@ use App\Enums\CoverageOutcome;
 use App\Enums\CustomerType;
 use App\Enums\LeadStatus;
 use App\Enums\LeadTimeframe;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -33,6 +34,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property LeadTimeframe|null $timeframe
  * @property CarbonImmutable|null $contact_consent_at
  * @property CarbonImmutable|null $marketing_consent_at
+ * @property CarbonImmutable|null $contacted_at
+ * @property CarbonImmutable|null $closed_at
+ * @property CarbonImmutable|null $anonymised_at
  * @property CarbonImmutable|null $created_at
  *
  * A quote request. Contains personal data: attachments are stored on the private disk.
@@ -50,7 +54,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 class Lead extends Model implements HasMedia
 {
     /** @use HasFactory<LeadFactory> */
-    use HasFactory, InteractsWithMedia, SoftDeletes;
+    use HasFactory, InteractsWithMedia, RecordsAdminActivity, SoftDeletes;
 
     /** Characters used in references; excludes 0/O and 1/I to avoid misreading over the phone. */
     private const string REFERENCE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -80,6 +84,7 @@ class Lead extends Model implements HasMedia
             'marketing_consent_at' => 'datetime',
             'contacted_at' => 'datetime',
             'closed_at' => 'datetime',
+            'anonymised_at' => 'datetime',
         ];
     }
 
@@ -88,6 +93,20 @@ class Lead extends Model implements HasMedia
         static::creating(function (Lead $lead): void {
             $lead->reference ??= static::generateReference();
             $lead->postcode = static::formatPostcode($lead->postcode);
+        });
+
+        // Pipeline dates follow the status: first contact, and closing
+        // (won, lost or spam; cleared if the lead is reopened).
+        static::saving(function (Lead $lead): void {
+            if (! $lead->isDirty('status')) {
+                return;
+            }
+
+            if ($lead->status !== LeadStatus::New && $lead->contacted_at === null && $lead->status !== LeadStatus::Spam) {
+                $lead->contacted_at = now();
+            }
+
+            $lead->closed_at = $lead->status->isClosed() ? ($lead->closed_at ?? now()) : null;
         });
     }
 

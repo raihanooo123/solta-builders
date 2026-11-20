@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\FaqFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class Faq extends Model
 {
     /** @use HasFactory<FaqFactory> */
-    use FlushesPublicCache, HasFactory, IsDemoContent;
+    use FlushesPublicCache, HasFactory, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

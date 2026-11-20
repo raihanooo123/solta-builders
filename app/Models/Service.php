@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use App\Models\Concerns\RedirectsOldSlug;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -42,7 +43,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Service extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RedirectsOldSlug;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RecordsAdminActivity, RedirectsOldSlug;
 
     use InteractsWithImageMedia {
         registerMediaConversions as registerStandardConversions;
@@ -70,6 +71,10 @@ class Service extends Model implements HasMedia
     {
         $this->addMediaCollection('hero')
             ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
+        // "Ideas & inspiration" strip (build step 12): not our work, credited.
+        $this->addMediaCollection('inspiration')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
     }
 

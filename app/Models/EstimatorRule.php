@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EstimatorUnit;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\EstimatorRuleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -49,7 +50,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class EstimatorRule extends Model
 {
     /** @use HasFactory<EstimatorRuleFactory> */
-    use FlushesPublicCache, HasFactory, IsDemoContent;
+    use FlushesPublicCache, HasFactory, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

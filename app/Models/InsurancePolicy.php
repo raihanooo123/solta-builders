@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\InsuranceType;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\InsurancePolicyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,7 +29,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 class InsurancePolicy extends Model implements HasMedia
 {
     /** @use HasFactory<InsurancePolicyFactory> */
-    use FlushesPublicCache, HasFactory, InteractsWithMedia, IsDemoContent;
+    use FlushesPublicCache, HasFactory, InteractsWithMedia, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

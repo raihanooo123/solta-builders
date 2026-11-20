@@ -67,7 +67,7 @@ function launchReady(bool $ssrHealthy = true): void
     $brand->save();
     $brand->addMedia(UploadedFile::fake()->image('share-image.jpg', 1200, 630))->toMediaCollection(Brand::SHARE_IMAGE_GENERATED);
 
-    User::factory()->create(['email' => 'owner@soltabuilders.co.uk']);
+    User::factory()->owner()->withTwoFactor()->create(['email' => 'owner@soltabuilders.co.uk']);
     leadsReady();
 
     $routes = new RouteCollection;
@@ -429,3 +429,13 @@ test('the About page must be published with content, since the menus link to it'
     'unpublished' => [['is_published' => false], 'The About page is not published (the header and footer menus link to it).'],
     'empty' => [['body' => null], 'The About page is published with no content.'],
 ]);
+
+test('every admin must have two-factor sign-in, and there must be an owner', function () {
+    launchReady();
+    User::factory()->editor()->create(['email' => 'editor@soltabuilders.co.uk']);
+
+    expect(implode("\n", blockers()))->toContain('editor@soltabuilders.co.uk has not set up two-factor sign-in (required for every admin).');
+
+    User::query()->update(['role' => 'editor', 'app_authentication_secret' => null]);
+    expect(implode("\n", blockers()))->toContain('No admin has the owner role');
+});
