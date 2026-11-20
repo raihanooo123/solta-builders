@@ -19,7 +19,8 @@ import { cn } from '@/lib/utils';
  * Works without photography: gold blueprint grid and setting-out marks on
  * emerald or paper. An optional background image is decorative only (empty
  * alt, never captioned as our work) under an overlay strong enough that text
- * passes contrast even over pure white or black pixels.
+ * passes contrast even over pure white or black pixels. It loads in like the
+ * service hero (settle and fading veil) and sits on a thin gold rule.
  */
 export function HeroSection({ section }: { section: HeroSectionData }) {
     const t = useTranslations();
@@ -32,7 +33,10 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
             spacing="none"
             bleed
             aria-labelledby="hero-heading"
-            className="overflow-hidden"
+            className={cn(
+                'overflow-hidden',
+                section.background && 'border-b-2 border-gold-500',
+            )}
         >
             {section.background && (
                 <>
@@ -41,7 +45,15 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
                         alt=""
                         priority
                         sizes="100vw"
-                        className="absolute inset-0 -z-20 size-full object-cover"
+                        className="absolute inset-0 -z-20 size-full object-cover motion-safe:animate-hero-settle"
+                    />
+                    {/* Load-in veil: fades out; the image stays opaque underneath (LCP). */}
+                    <div
+                        aria-hidden
+                        className={cn(
+                            'pointer-events-none absolute inset-0 -z-10 opacity-0 motion-safe:animate-hero-veil',
+                            dark ? 'bg-emerald-950' : 'bg-paper',
+                        )}
                     />
                     <div
                         aria-hidden

@@ -10,6 +10,7 @@ use App\Models\ProjectComparison;
 use App\Models\Service;
 use App\Support\Launch\LaunchCheck;
 use App\Support\ReviewImages\ReviewImages;
+use App\Support\ReviewImages\StockPhoto;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
@@ -58,6 +59,7 @@ function fakeUnsplash(?string $alt = 'Glass-roofed kitchen extension at the back
                 'id' => substr(md5($query), 0, 8)."-{$i}",
                 'width' => 4000,
                 'alt_description' => $alt,
+                'tags' => [['title' => $query]],
                 'urls' => ['raw' => 'https://images.unsplash.com/photo-'.substr(md5($query), 0, 8)."-{$i}?ixid=abc"],
                 'links' => ['html' => 'https://unsplash.com/photos/'.$i, 'download_location' => 'https://api.unsplash.com/photos/'.$i.'/download?ixid=abc'],
                 'user' => ['name' => 'Jane Photographer', 'links' => ['html' => 'https://unsplash.com/@jane']],
@@ -171,7 +173,7 @@ test('Pexels is used when only its key is set', function () {
         'api.pexels.com/v1/search*' => fn (Request $request) => Http::response(['photos' => array_map(fn (int $i): array => [
             'id' => crc32((string) $request->data()['query']) + $i,
             'width' => 5000,
-            'alt' => 'Builder laying bricks',
+            'alt' => 'Freshly pointed brick wall',
             'url' => "https://www.pexels.com/photo/{$i}/",
             'photographer' => 'Sam Lens',
             'photographer_url' => 'https://www.pexels.com/@sam',
@@ -256,4 +258,46 @@ test('--limit keeps a run within the request budget, in priority order, and list
     $this->artisan('solta:review-images', ['--seed' => true, '--limit' => 2])->assertSuccessful();
     expect($project->fresh()?->getMedia('cover'))->toHaveCount(1)
         ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
+});
+
+test('photos showing people, workers or rubble are skipped', function (string $description, bool $excluded) {
+    $photo = new StockPhoto('Unsplash', 'x', 4000, 'https://images.unsplash.com/x', 'https://unsplash.com/photos/x', 'Jane', 'https://unsplash.com/@jane', $description, keywords: $description);
+
+    expect(ReviewImages::excluded($photo))->toBe($excluded);
+})->with([
+    ['A man is standing in a large empty building', true],
+    ['Group of construction workers on site', true],
+    ['Pile of rubble after demolition', true],
+    ['Hands holding a trowel', true],
+    ['Bright kitchen with white cabinets', false],
+    ['Manhattan skyline in daylight', false], // whole words only ("man")
+    ['A house at night with festive lights', true],
+    ['Modern bathroom with walk-in shower', false],
+]);
+
+test('--redo replaces the review image in matching slots and never touches real images', function () {
+    Queue::fake();
+    fakeUnsplash();
+    $renovations = Service::factory()->create(['name' => 'House Renovations', 'slug' => 'house-renovations']);
+    $kitchens = Service::factory()->create(['name' => 'Kitchen Renovations', 'slug' => 'kitchen-renovations']);
+    $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+    $before = $renovations->fresh()?->heroImage()?->getCustomProperty('photo_id');
+    $real = $kitchens->fresh()?->getFirstMedia('hero');
+    $real?->setCustomProperty('review_only', false)->save(); // stands in for a real, owner-supplied image
+
+    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Renovations']])
+        ->expectsOutputToContain('1 review images cleared for replacement.')
+        ->assertSuccessful();
+
+    expect($renovations->fresh()?->heroImage()?->getCustomProperty('photo_id'))->not->toBe($before)->not->toBeNull()
+        ->and($kitchens->fresh()?->getFirstMedia('hero')?->id)->toBe($real?->id);
+});
+
+test('area photos must name the place (or its county) in their description or tags', function () {
+    $photo = fn (string $text) => new StockPhoto('Unsplash', 'x', 4000, 'https://images.unsplash.com/x', 'https://unsplash.com/photos/x', 'Jane', 'https://unsplash.com/@jane', $text, keywords: $text);
+
+    expect(ReviewImages::mentions($photo('A close up of a bunch of white flowers'), ['Luton', 'Bedfordshire']))->toBeFalse()
+        ->and(ReviewImages::mentions($photo('Wardown House, Luton, on a sunny day'), ['Luton', 'Bedfordshire']))->toBeTrue()
+        ->and(ReviewImages::mentions($photo('Fields near Ampthill, Bedfordshire'), ['Luton', 'Bedfordshire']))->toBeTrue()
+        ->and(ReviewImages::mentions($photo('Anything at all'), []))->toBeTrue();
 });

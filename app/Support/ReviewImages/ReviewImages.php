@@ -37,17 +37,31 @@ final class ReviewImages
 
     /** Search subjects for each service slug; others use the service name. */
     private const array SERVICE_QUERIES = [
-        'house-extensions' => ['modern house extension glass doors', 'house extension construction', 'rear extension house'],
-        'loft-conversions' => ['loft conversion bedroom skylight', 'attic bedroom skylight', 'attic room interior'],
-        'garage-conversions' => ['converted garage home office', 'garage conversion room', 'home office interior', 'garage interior'],
-        'house-renovations' => ['house renovation interior', 'home renovation work', 'renovation interior'],
-        'kitchen-renovations' => ['modern kitchen renovation', 'new kitchen interior', 'modern kitchen'],
-        'bathroom-renovations' => ['modern bathroom renovation', 'new bathroom interior', 'modern bathroom'],
-        'internal-alterations' => ['open plan living room renovation', 'interior wall renovation', 'open plan living room'],
-        'groundworks-foundations' => ['excavator groundworks foundations', 'construction site foundations', 'excavator construction site'],
-        'brickwork-masonry' => ['bricklayer building brick wall', 'brickwork construction', 'brick wall construction'],
-        'commercial-refurbishments' => ['office refurbishment construction', 'commercial interior fit out', 'office interior renovation'],
-        'roofing' => ['roofer slate roof', 'roof tiles construction', 'roof tiles'],
+        'house-extensions' => ['modern rear extension bifold doors', 'house extension roof lantern', 'single storey extension glass doors garden', 'modern flat roof extension skylights', 'bright modern house extension glass doors'],
+        'loft-conversions' => ['bright attic bedroom skylight', 'loft bedroom roof window', 'attic room interior'],
+        'garage-conversions' => ['converted garage home office', 'bright home office interior', 'home office interior'],
+        'house-renovations' => ['bright renovated living room', 'renovated victorian house interior', 'bright modern living room interior'],
+        'kitchen-renovations' => ['modern kitchen renovation', 'bright new kitchen interior', 'modern kitchen'],
+        'bathroom-renovations' => ['modern bathroom renovation', 'bright new bathroom interior', 'modern bathroom'],
+        'internal-alterations' => ['bright open plan living room', 'open plan kitchen living room', 'open plan living room'],
+        'groundworks-foundations' => ['concrete foundation formwork', 'house foundation concrete', 'excavator construction site'],
+        'brickwork-masonry' => ['new brick wall pointing', 'brickwork detail', 'brick wall'],
+        'commercial-refurbishments' => ['bright modern office interior', 'refurbished office interior', 'modern shop interior'],
+        'roofing' => ['new slate roof', 'roof tiles house', 'roof tiles'],
+    ];
+
+    /**
+     * Photos whose descriptions or tags mention any of these are skipped:
+     * no identifiable people, no rubble or demolition, and no night, festive
+     * or winter shots (bright, finished, daytime spaces read better). Matched as whole words, case-insensitive.
+     */
+    public const array EXCLUDED_TERMS = [
+        'person', 'people', 'man', 'men', 'woman', 'women', 'boy', 'girl', 'child', 'children', 'kid', 'kids',
+        'worker', 'workers', 'builder', 'builders', 'labourer', 'laborer', 'crowd', 'portrait', 'face', 'selfie',
+        'hand', 'hands', 'guy', 'lady', 'family', 'couple', 'standing', 'sitting', 'holding',
+        'rubble', 'debris', 'demolition', 'demolished', 'ruin', 'ruins', 'abandoned', 'derelict', 'damaged', 'messy',
+        // Daytime only: no night, festive or wintry shots.
+        'night', 'nighttime', 'evening', 'dusk', 'sunset', 'dark', 'christmas', 'xmas', 'festive', 'snow', 'snowy', 'winter',
     ];
 
     /** Landmark searches for areas whose name alone matches loosely (by area name). */
@@ -67,6 +81,9 @@ final class ReviewImages
     private array $searches = [];
 
     private ?int $limit = null;
+
+    /** @var array<string, bool> photo IDs replaced with --redo: not chosen again this run */
+    private array $rejectedIds = [];
 
     /** @var array<string, bool> photo IDs already used (none twice) */
     private array $usedIds = [];
@@ -108,7 +125,7 @@ final class ReviewImages
         $directory = storage_path(self::TEMP_DIRECTORY);
         File::ensureDirectoryExists($directory);
         $this->limit = $limit;
-        $this->usedIds = self::existing()->mapWithKeys(fn (Media $media): array => [(string) $media->getCustomProperty('photo_id') => true])->all();
+        $this->usedIds = [...$this->rejectedIds, ...self::existing()->mapWithKeys(fn (Media $media): array => [(string) $media->getCustomProperty('photo_id') => true])->all()];
         $counts = ['added' => 0, 'skipped' => 0, 'missing' => 0, 'left' => [], 'requests' => 0];
         $slots = $this->slots();
 
@@ -121,7 +138,7 @@ final class ReviewImages
                 }
 
                 try {
-                    $photo = $this->pick($slot['queries'], $slot['minWidth']);
+                    $photo = $this->pick($slot['queries'], $slot['minWidth'], $slot['mention']);
 
                     if ($photo !== null) {
                         $this->spend($this->source->downloadCost());
@@ -211,7 +228,7 @@ final class ReviewImages
     }
 
     /**
-     * @return list<array{priority: int, label: string, subject: string, queries: list<string>, minWidth: int, filled: Closure(): bool, attach: Closure(string, StockPhoto, string): void}>
+     * @return list<array{priority: int, label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}>
      */
     private function slots(): array
     {
@@ -225,8 +242,10 @@ final class ReviewImages
                 'label' => 'Home hero',
                 'subject' => 'Modern house extension',
                 'queries' => ['modern house extension architecture', 'loft conversion interior architecture'],
+                'mention' => [],
                 'minWidth' => self::HERO_WIDTH,
                 'filled' => fn (): bool => $home->fresh()?->getFirstMedia(PageSection::BACKGROUND) !== null,
+                'clear' => fn (): bool => $this->deleteIfReview($home->fresh()?->getFirstMedia(PageSection::BACKGROUND)),
                 'attach' => function (string $path, StockPhoto $photo) use ($home): void {
                     // Decorative background: no alt text (see the home hero).
                     $media = $home->attachBackground($path, $photo->credit());
@@ -248,7 +267,8 @@ final class ReviewImages
                 default => ["{$area->name} skyline", "{$area->name} England"],
             };
             $queries = [...(self::AREA_QUERIES[$area->name] ?? []), ...$queries];
-            $slots[] = ['priority' => $area->name === self::FIRST_AREA ? 3 : 8] + $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries);
+            // Only photos that name the place (or its county) in their description or tags.
+            $slots[] = ['priority' => $area->name === self::FIRST_AREA ? 3 : 8] + $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries, array_values(array_filter([$area->name, $parent])));
         }
 
         $about = Page::query()->where('slug', Page::ABOUT_SLUG)->first();
@@ -283,16 +303,24 @@ final class ReviewImages
     /**
      * @param  Service|Area|Page  $model
      * @param  list<string>  $queries
-     * @return array{label: string, subject: string, queries: list<string>, minWidth: int, filled: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     * @param  list<string>  $mention  the photo's description or tags must name one of these (area photos)
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
      */
-    private function heroSlot(string $label, HasMedia $model, string $subject, array $queries): array
+    private function heroSlot(string $label, HasMedia $model, string $subject, array $queries, array $mention = []): array
     {
         return [
             'label' => $label,
             'subject' => $subject,
             'queries' => $queries,
+            'mention' => $mention,
             'minWidth' => self::HERO_WIDTH,
             'filled' => fn (): bool => $model->getMedia('hero')->isNotEmpty(),
+            'clear' => function () use ($model): bool {
+                $cleared = $this->deleteIfReview($model->getFirstMedia('hero'));
+                $model->unsetRelation('media');
+
+                return $cleared;
+            },
             'attach' => function (string $path, StockPhoto $photo, string $alt) use ($model): void {
                 $media = $model->attachHeroImage($path, $photo->credit(), $alt, isOwnWork: false);
                 self::flag($media, $photo);
@@ -303,7 +331,7 @@ final class ReviewImages
 
     /**
      * @param  list<string>  $queries
-     * @return array{label: string, subject: string, queries: list<string>, minWidth: int, filled: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
      */
     private function plainSlot(string $label, Project|ProjectComparison $model, string $collection, string $subject, array $queries, int $slot = 1): array
     {
@@ -311,8 +339,10 @@ final class ReviewImages
             'label' => $label,
             'subject' => $subject,
             'queries' => $queries,
+            'mention' => [],
             'minWidth' => self::CARD_WIDTH,
             'filled' => fn (): bool => $model->fresh()?->getMedia($collection)->count() >= $slot,
+            'clear' => fn (): bool => $this->deleteIfReview($model->fresh()?->getMedia($collection)->get($slot - 1)),
             'attach' => function (string $path, StockPhoto $photo, string $alt) use ($model, $collection): void {
                 $media = $model->addMedia($path)
                     ->withCustomProperties(['source' => $photo->credit(), 'alt' => $alt, 'is_own_work' => false])
@@ -320,6 +350,74 @@ final class ReviewImages
                 self::flag($media, $photo);
             },
         ];
+    }
+
+    private function deleteIfReview(?Media $media): bool
+    {
+        if ($media === null || $media->getCustomProperty(self::FLAG) !== true) {
+            return false;
+        }
+
+        $this->rejectedIds[(string) $media->getCustomProperty('photo_id')] = true;
+        $media->delete();
+
+        return true;
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    public static function mentions(StockPhoto $photo, array $names): bool
+    {
+        if ($names === []) {
+            return true;
+        }
+
+        $text = strtolower($photo->keywords.' '.$photo->description);
+
+        foreach ($names as $name) {
+            if (str_contains($text, strtolower($name))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function excluded(StockPhoto $photo): bool
+    {
+        $pattern = '/\\b('.implode('|', array_map(fn (string $term): string => preg_quote($term, '/'), self::EXCLUDED_TERMS)).')\\b/i';
+
+        return (bool) preg_match($pattern, $photo->keywords.' '.$photo->description);
+    }
+
+    /**
+     * Delete the review-only images in slots whose label contains any of the
+     * given texts (case-insensitive), so the next seed run replaces them.
+     * Real images are never touched.
+     *
+     * @param  list<string>  $labels
+     * @return list<string> the labels of the slots cleared
+     */
+    public function clearSlots(array $labels): array
+    {
+        $cleared = [];
+
+        foreach ($this->slots() as $slot) {
+            foreach ($labels as $label) {
+                if ($label !== '' && str_contains(strtolower($slot['label']), strtolower($label))) {
+                    if (($slot['clear'])()) {
+                        $cleared[] = $slot['label'];
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        PublicCache::flush();
+
+        return $cleared;
     }
 
     private static function flag(Media $media, StockPhoto $photo): void
@@ -337,10 +435,11 @@ final class ReviewImages
      * The first unused photo, wide enough, from the first query with one.
      *
      * @param  list<string>  $queries
+     * @param  list<string>  $mention  when set, the photo must name one of these
      *
      * @throws BudgetReached
      */
-    private function pick(array $queries, int $minWidth): ?StockPhoto
+    private function pick(array $queries, int $minWidth, array $mention = []): ?StockPhoto
     {
         foreach ($queries as $query) {
             if (! isset($this->searches[$query])) {
@@ -349,7 +448,7 @@ final class ReviewImages
             }
 
             foreach ($this->searches[$query] as $photo) {
-                if (! isset($this->usedIds[$photo->id]) && $photo->width >= $minWidth) {
+                if (! isset($this->usedIds[$photo->id]) && $photo->width >= $minWidth && ! self::excluded($photo) && self::mentions($photo, $mention)) {
                     return $photo;
                 }
             }

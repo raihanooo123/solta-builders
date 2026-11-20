@@ -18,6 +18,8 @@ final readonly class StockPhoto
         public ?string $description,
         /** Unsplash only: must be requested when the photo is downloaded (API guidelines). */
         public ?string $downloadTrackingUrl = null,
+        /** Every description and tag the API gave, for filtering. */
+        public string $keywords = '',
     ) {}
 
     /** The source/licence line stored with the media. */

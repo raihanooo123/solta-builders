@@ -73,6 +73,33 @@
     --ease-site: cubic-bezier(0.2, 0.7, 0.2, 1);
     --animate-duration-fast: 150ms;
     --animate-duration-base: 250ms;
+
+    /*
+     * Hero image load-in (about 400ms). The image itself is never transparent
+     * (it settles from a slight zoom); an emerald veil above it fades out, so
+     * the image paints, and counts for LCP, as soon as it arrives. Use with
+     * motion-safe: only; the veil is hidden under prefers-reduced-motion.
+     */
+    --animate-hero-settle: hero-settle 400ms var(--ease-site) both;
+    --animate-hero-veil: hero-veil 400ms ease-out both;
+
+    @keyframes hero-settle {
+        from {
+            transform: scale(1.04);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes hero-veil {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
 }
 
 /*

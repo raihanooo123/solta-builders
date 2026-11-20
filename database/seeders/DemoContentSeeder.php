@@ -64,7 +64,9 @@ class DemoContentSeeder extends Seeder
     {
         $projects = [
             [
-                'type' => ProjectType::Completed, 'service' => 'house-extensions', 'area' => 'harpenden',
+                // Demo projects are never `completed` (Solta's own work): only prior-team
+                // and example types, labelled as they will be at launch.
+                'type' => ProjectType::PriorTeam, 'service' => 'house-extensions', 'area' => 'harpenden',
                 'title' => 'Single-storey rear extension with roof lights',
                 'location_label' => 'Harpenden, Hertfordshire',
                 'summary' => 'A 5m-deep rear extension creating an open-plan kitchen, dining and family space.',
@@ -72,19 +74,16 @@ class DemoContentSeeder extends Seeder
                 'challenge' => 'A shared drain ran beneath the footprint and needed diverting with water authority approval.',
                 'solution' => 'Drain diversion and build-over agreement, trench-fill foundations, steel goalpost frame and three flat roof lights.',
                 'outcome' => 'Around 30m² of additional living space, completed to programme.',
-                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 14, 'completed_on' => now()->subMonths(3),
+                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 14, 'completed_on' => now()->subYears(2),
                 'is_featured' => true,
             ],
             [
-                'type' => ProjectType::Completed, 'service' => 'loft-conversions', 'area' => 'luton',
+                'type' => ProjectType::Example, 'service' => 'loft-conversions', 'area' => null,
                 'title' => 'Dormer loft conversion with en-suite',
-                'location_label' => 'Luton, Bedfordshire',
-                'summary' => 'A rear dormer adding a double bedroom and en-suite shower room.',
-                'brief' => 'A growing family needed a third bedroom without moving house.',
-                'challenge' => 'Limited head height over the existing staircase.',
+                'location_label' => null,
+                'summary' => 'How a rear dormer typically adds a double bedroom and en-suite shower room.',
                 'solution' => 'A new staircase above the existing flight and a full-width rear dormer with steel floor beams.',
-                'outcome' => 'A bright double bedroom with en-suite and eaves storage.',
-                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 10, 'completed_on' => now()->subMonths(6),
+                'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 10, 'completed_on' => null,
                 'is_featured' => true,
             ],
             [

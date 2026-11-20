@@ -38,11 +38,11 @@ class BuildServicePage
 {
     public const string TEMPLATE = 'service-template';
 
-    /** Hero image slot: half of the 80rem container from 1024px, full width below. */
-    public const string HERO_SIZES = '(min-width: 1280px) 584px, (min-width: 1024px) calc(50vw - 56px), calc(100vw - 48px)';
+    /** Hero image slot: the right half of the viewport from 1024px (full bleed), full width below. */
+    public const string HERO_SIZES = '(min-width: 1024px) 50vw, 100vw';
 
-    /** Phones (up to 639px): full width minus the 16px gutters. */
-    public const string HERO_PHONE_SIZES = 'calc(100vw - 32px)';
+    /** Phones (up to 639px): full width; only the 480 and 640 files are offered. */
+    public const string HERO_PHONE_SIZES = '100vw';
 
     public function __construct(
         private CompanySettings $company,

@@ -67,6 +67,7 @@ final class PexelsPhotos implements StockPhotoSource
                 photographer: (string) $result['photographer'],
                 photographerUrl: (string) ($result['photographer_url'] ?? 'https://www.pexels.com'),
                 description: ($result['alt'] ?? '') !== '' ? (string) $result['alt'] : null,
+                keywords: (string) ($result['alt'] ?? ''),
             );
         }
 
