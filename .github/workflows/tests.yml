@@ -1,17 +1,27 @@
 name: tests
 
+# Every push and pull request: lint, types, static analysis, the Pest suite,
+# the SSR tests (built bundle) and the Playwright journeys.
+
 on:
   push:
     branches:
+      - master
       - main
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  checks:
+    name: Lint, types and tests (incl. SSR)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout code
@@ -22,7 +32,9 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
+          extensions: gd, intl, fileinfo, exif, bcmath, zip, pdo_sqlite, sqlite3
+          ini-values: memory_limit=1G
           tools: composer:v2
           coverage: none
 
@@ -30,9 +42,62 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
 
-      - name: Run CI Checks
+      - name: Prepare the application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+
+      # npm run check, tsc, Pint, PHPStan, Pest, then build:ssr and the SSR group.
+      - name: Run CI checks
         run: composer ci:check
+
+  browser:
+    name: Browser journeys (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, fileinfo, exif, bcmath, zip, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y sqlite3
+
+      - name: Prepare the application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          npm run build
+
+      # tests/e2e/serve.sh starts the app on :8400 with its own SQLite database.
+      - name: Run Playwright
+        run: npm run test:e2e

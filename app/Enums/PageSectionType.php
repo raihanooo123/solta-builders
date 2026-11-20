@@ -23,6 +23,7 @@ enum PageSectionType: string implements HasLabel
     case Included = 'included';
     case RelatedServices = 'related_services';
     case NearbyAreas = 'nearby_areas';
+    case Estimator = 'estimator';
 
     public function getLabel(): string
     {
@@ -39,6 +40,7 @@ enum PageSectionType: string implements HasLabel
             self::Included => 'What’s included',
             self::RelatedServices => 'Related services',
             self::NearbyAreas => 'Nearby areas',
+            self::Estimator => 'Cost estimator',
         };
     }
 

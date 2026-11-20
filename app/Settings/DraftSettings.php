@@ -16,4 +16,18 @@ final class DraftSettings
         'confirmation_email_subject' => 'We have received your quote request',
         'confirmation_email_body' => "Hello :name,\n\nThank you for your quote request. Your reference is **:reference**.\n\nWe will review the details and get back to you.",
     ];
+
+    /**
+     * Estimator wording, checked only while the estimator is switched on.
+     *
+     * @var array<string, mixed>
+     */
+    public const array ESTIMATOR = [
+        'estimator_finishes' => [
+            ['key' => 'standard', 'label' => 'Standard', 'description' => 'Good-quality, practical materials and fittings.'],
+            ['key' => 'mid', 'label' => 'Mid-range', 'description' => 'Upgraded materials and fittings.'],
+            ['key' => 'premium', 'label' => 'Premium', 'description' => 'High-end materials, fittings and detailing.'],
+        ],
+        'estimator_disclaimer' => 'This is a rough guide, not a quote. The final price depends on a site visit, your design and the materials you choose.',
+    ];
 }

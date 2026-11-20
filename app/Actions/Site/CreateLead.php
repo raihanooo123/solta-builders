@@ -9,6 +9,7 @@ use App\Mail\LeadReceived;
 use App\Models\Lead;
 use App\Models\Page;
 use App\Settings\SiteSettings;
+use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -31,8 +32,9 @@ class CreateLead
         $data = $request->validated();
         $postcode = Postcode::parse($data['postcode']);
         $coverage = $postcode ? ($this->checkCoverage)($postcode) : null;
+        $estimate = EstimateToken::read($data['estimate_token'] ?? null);
 
-        $lead = DB::transaction(function () use ($request, $data, $coverage): Lead {
+        $lead = DB::transaction(function () use ($request, $data, $coverage, $estimate): Lead {
             $lead = Lead::query()->create([
                 'customer_type' => $data['customer_type'],
                 'service_id' => $data['service_id'] ?? null,
@@ -45,6 +47,9 @@ class CreateLead
                 'coverage_rule_id' => $coverage?->rule?->id,
                 'description' => $data['description'],
                 'budget_band' => $data['budget_band'] ?? null,
+                'estimate_low' => $estimate['low'] ?? null,
+                'estimate_high' => $estimate['high'] ?? null,
+                'estimate_inputs' => $estimate === null ? null : [...$estimate['inputs'], 'vat_registered' => $estimate['vat_registered']],
                 'timeframe' => $data['timeframe'] ?? null,
                 'utm_source' => $data['utm_source'] ?? null,
                 'utm_medium' => $data['utm_medium'] ?? null,

@@ -22,6 +22,13 @@ class CompanySettings extends Settings
 
     public ?string $vat_number;
 
+    /**
+     * Whether the company charges VAT. Estimates say "including VAT at 20%"
+     * when true and "No VAT is charged" when false. The launch check blocks
+     * true without a VAT number.
+     */
+    public bool $vat_registered;
+
     public ?string $phone;
 
     public ?string $whatsapp;

@@ -16,6 +16,7 @@
 | {{ __('site.mail.fields.service') }} | {{ $lead->service?->name ?? '—' }} |
 | {{ __('site.mail.fields.timeframe') }} | {{ $lead->timeframe?->getLabel() ?? '—' }} |
 | {{ __('site.mail.fields.budget') }} | {{ $lead->budget_band?->getLabel() ?? '—' }} |
+| {{ __('site.mail.fields.estimate') }} | {{ $lead->estimate_low !== null ? __('site.estimate.range', ['low' => '£'.number_format((float) $lead->estimate_low), 'high' => '£'.number_format((float) $lead->estimate_high)]).' ('.collect($lead->estimate_inputs ?? [])->only(['quantity', 'finish', 'extras'])->filter()->map(fn ($v, $k) => $k.': '.(is_array($v) ? implode(', ', $v) : $v))->implode('; ').')' : '—' }} |
 | {{ __('site.mail.fields.contact_consent') }} | {{ $lead->contact_consent_at?->timezone('Europe/London')->format('j F Y, H:i') ?? '—' }} |
 | {{ __('site.mail.fields.marketing_consent') }} | {{ $lead->marketing_consent_at ? $lead->marketing_consent_at->timezone('Europe/London')->format('j F Y, H:i') : __('site.mail.no') }} |
 | {{ __('site.mail.fields.privacy_version') }} | {{ $lead->privacy_notice_version }} |

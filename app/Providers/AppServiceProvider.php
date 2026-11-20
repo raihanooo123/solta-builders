@@ -78,11 +78,13 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Postcode checker: generous, it's cheap. Quote form: precognitive
-        // step validation is frequent; real submissions are 5 an hour per IP.
+        // step validation is frequent; real submissions (including ones that
+        // fail validation) are limited per IP, 5 an hour by default.
         RateLimiter::for('coverage', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
+        RateLimiter::for('estimate', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
         RateLimiter::for('quote', fn (Request $request) => $request->isPrecognitive()
             ? Limit::perMinute(60)->by('precog:'.$request->ip())
-            : Limit::perHour(5)->by('quote:'.$request->ip()));
+            : Limit::perHour((int) config('solta.quote_rate_limit'))->by('quote:'.$request->ip()));
 
         $this->configureDefaults();
         $this->configureMorphMap();

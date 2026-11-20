@@ -42,6 +42,17 @@ class SiteSettings extends Settings
 
     public string $coverage_message_not_covered;
 
+    /**
+     * Finish levels offered by the estimator, in order; each rule sets its own
+     * multiplier per key.
+     *
+     * @phpstan-var list<array{key: string, label: string, description: string}>
+     */
+    public array $estimator_finishes;
+
+    /** Shown with every estimate. */
+    public string $estimator_disclaimer;
+
     /** Customer confirmation email; the body is Markdown with :name and :reference. */
     public string $confirmation_email_subject;
 

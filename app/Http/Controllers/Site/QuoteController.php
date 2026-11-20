@@ -13,6 +13,8 @@ use App\Http\Requests\StoreQuoteRequest;
 use App\Models\Page;
 use App\Models\Service;
 use App\Settings\CompanySettings;
+use App\Support\Estimator\Estimate;
+use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,13 +40,16 @@ class QuoteController extends Controller
             ->filter()
             ->all();
 
+        $estimateToken = (string) $request->query('estimate', '');
+        $estimate = EstimateToken::read($estimateToken);
+
         $privacy = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->where('is_published', true)->first();
 
         return Inertia::render('quote/create', [
             'seo' => $seo->toArray(),
             'initial' => [
                 'postcode' => Postcode::parse((string) $request->query('postcode'))->formatted ?? '',
-                'service_id' => Service::query()->published()->whereKey($request->integer('service'))->value('id'),
+                'service_id' => Service::query()->published()->whereKey($estimate['inputs']['service_id'] ?? $request->integer('service'))->value('id'),
                 'utm' => $utm,
             ],
             'formToken' => Crypt::encryptString((string) now()->timestamp),
@@ -68,6 +73,11 @@ class QuoteController extends Controller
                 'siteKey' => (string) config('services.turnstile.site_key'),
             ],
             'privacyHref' => $privacy ? route('pages.show', $privacy->slug, absolute: false) : null,
+            'estimate' => $estimate === null ? null : [
+                'token' => $estimateToken,
+                'display' => __('site.estimate.range', ['low' => Estimate::money($estimate['low']), 'high' => Estimate::money($estimate['high'])]),
+                'vatNote' => $estimate['vat_registered'] ? __('site.estimate.vat_registered') : __('site.estimate.vat_not_registered'),
+            ],
         ])->withViewData(['seo' => $seo]);
     }
 

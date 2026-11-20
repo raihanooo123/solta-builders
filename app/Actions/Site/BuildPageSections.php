@@ -73,7 +73,7 @@ class BuildPageSections
                 PageSectionType::Faqs => $this->faqs($section),
                 PageSectionType::CtaBand => $this->ctaBand($section, $companyData),
                 // Service-page template sections (built by BuildServicePage).
-                PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas => null,
+                PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator => null,
             })
             ->filter()
             ->all());

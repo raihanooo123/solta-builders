@@ -44,6 +44,8 @@ type Props = {
     };
     turnstile: { enabled: boolean; siteKey: string };
     privacyHref: string | null;
+    /** From the estimator: the range shown, carried in an encrypted token. */
+    estimate: { token: string; display: string; vatNote: string } | null;
 };
 
 type QuoteForm = {
@@ -68,6 +70,7 @@ type QuoteForm = {
     utm_campaign: string;
     utm_term: string;
     utm_content: string;
+    estimate_token: string;
 };
 
 const STEPS = ['postcode', 'project', 'contact', 'review'] as const;
@@ -90,6 +93,7 @@ const STEP_FIELDS: Record<Step, (keyof QuoteForm)[]> = {
         'turnstile_token',
         'website',
         'form_token',
+        'estimate_token',
     ],
 };
 
@@ -119,6 +123,7 @@ export default function QuoteCreate({
     uploads,
     turnstile,
     privacyHref,
+    estimate,
 }: Props) {
     const t = useTranslations();
     const { company } = usePage().props;
@@ -151,6 +156,7 @@ export default function QuoteCreate({
         utm_campaign: initial.utm.utm_campaign ?? '',
         utm_term: initial.utm.utm_term ?? '',
         utm_content: initial.utm.utm_content ?? '',
+        estimate_token: estimate?.token ?? '',
     });
 
     const index = STEPS.indexOf(step);
@@ -270,6 +276,17 @@ export default function QuoteCreate({
                         <p className="text-lead text-muted-foreground">
                             {t('site.quote.intro')}
                         </p>
+                        {estimate && (
+                            <p className="rounded-sm border-l-4 border-gold-500 bg-white p-4">
+                                <span className="font-semibold text-heading">
+                                    {t('site.estimate.from_estimator')}:
+                                </span>{' '}
+                                <span className="tabular-nums">
+                                    {estimate.display}
+                                </span>
+                                . {estimate.vatNote}
+                            </p>
+                        )}
                     </div>
 
                     <ol

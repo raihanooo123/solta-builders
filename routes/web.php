@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\LeadAttachmentController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
 use App\Http\Controllers\Site\CoverageCheckController;
+use App\Http\Controllers\Site\EstimateController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PlaceholderPageController;
 use App\Http\Controllers\Site\QuoteController;
@@ -22,6 +23,8 @@ Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
 Route::get('areas/{area:slug}', [AreaController::class, 'show'])->name('areas.show');
 
 Route::post('coverage-check', CoverageCheckController::class)->middleware('throttle:coverage')->name('coverage.check');
+Route::get('estimate', [EstimateController::class, 'show'])->name('estimate.show');
+Route::post('estimate', [EstimateController::class, 'calculate'])->middleware('throttle:estimate')->name('estimate.calculate');
 Route::get('quote', [QuoteController::class, 'create'])->name('quote.create');
 Route::post('quote', [QuoteController::class, 'store'])
     ->middleware([HandlePrecognitiveRequests::class, 'throttle:quote'])

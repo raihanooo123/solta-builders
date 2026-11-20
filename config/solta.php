@@ -70,4 +70,16 @@ return [
 
     'trusted_proxies' => (string) env('TRUSTED_PROXIES', ''),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Quote form rate limit
+    |--------------------------------------------------------------------------
+    |
+    | Submissions per hour per IP address (attempts that fail validation count
+    | too). Raised only for the browser tests, which share one IP.
+    |
+    */
+
+    'quote_rate_limit' => (int) env('QUOTE_RATE_LIMIT', 5),
+
 ];

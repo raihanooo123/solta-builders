@@ -5,6 +5,7 @@ namespace App\Support\Launch;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
+use App\Models\EstimatorRule;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Service;
@@ -29,6 +30,8 @@ class LaunchCheck
 {
     public const int AREA_MIN_WORDS = 150;
 
+    public const int RATE_REVIEW_MONTHS = 6;
+
     /** Share of word 3-gram shingles two area pages may have in common. */
     public const float AREA_MAX_SIMILARITY = 0.60;
 
@@ -48,6 +51,7 @@ class LaunchCheck
             ...$this->companyDetails(),
             ...$this->homeMeta(),
             ...$this->leads(),
+            ...$this->estimator(),
             ...$this->servicePages(),
             ...$this->areaPages(),
             ...$this->legalPages(),
@@ -127,6 +131,10 @@ class LaunchCheck
             $issues[] = new LaunchIssue('Company details', 'Phone number "'.$this->company->phone.'" cannot be read, so it is not shown.');
         }
 
+        if ($this->company->vat_registered && blank($this->company->vat_number)) {
+            $issues[] = new LaunchIssue('Company details', 'VAT registered is on but there is no VAT number: estimates would say "including VAT at 20%".');
+        }
+
         if (blank($this->company->email)) {
             $issues[] = new LaunchIssue('Company details', 'Email address is missing.');
         } elseif (! filter_var($this->company->email, FILTER_VALIDATE_EMAIL)) {
@@ -191,6 +199,52 @@ class LaunchCheck
 
         if (str_ends_with((string) config('mail.from.address'), '@example.com') || blank(config('mail.from.address'))) {
             $issues[] = new LaunchIssue('Leads', 'MAIL_FROM_ADDRESS is not set to a real address on the company domain.');
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Only while the estimator is switched on. Demo rules never count as real
+     * pricing, whether or not demo data is visible.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function estimator(): array
+    {
+        if (! $this->site->estimator_enabled) {
+            return [];
+        }
+
+        $issues = [];
+        $active = EstimatorRule::query()->withoutGlobalScopes()->where('is_active', true)->with(['service' => fn ($query) => $query->withoutGlobalScopes()])->get();
+        $real = $active->where('is_demo', false);
+
+        foreach ($active->where('is_demo', true) as $rule) {
+            $issues[] = new LaunchIssue('Estimator', "Demo pricing \"{$rule->name}\" is active: replace it with real rates or switch it off.");
+        }
+
+        if ($real->isEmpty()) {
+            $issues[] = new LaunchIssue('Estimator', 'The estimator is on but has no real (non-demo) active pricing rules.');
+        }
+
+        $cutoff = now()->subMonths(self::RATE_REVIEW_MONTHS)->startOfDay();
+
+        foreach ($real as $rule) {
+            if ($rule->last_reviewed_on === null || $rule->last_reviewed_on->lt($cutoff)) {
+                $issues[] = new LaunchIssue('Estimator', sprintf(
+                    'Rates for "%s" %s (they must be reviewed at least every %d months).',
+                    $rule->name,
+                    $rule->last_reviewed_on === null ? 'have never been reviewed' : 'were last reviewed on '.$rule->last_reviewed_on->format('j F Y'),
+                    self::RATE_REVIEW_MONTHS,
+                ));
+            }
+        }
+
+        foreach (DraftSettings::ESTIMATOR as $property => $draft) {
+            if ($this->site->{$property} == $draft) {
+                $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
+            }
         }
 
         return $issues;

@@ -13,13 +13,15 @@ export CACHE_STORE=file
 export SESSION_DRIVER=file
 export QUEUE_CONNECTION=null        # emails and logo jobs are discarded
 export MAIL_MAILER=array
-export SHOW_DEMO_DATA=false
+export SHOW_DEMO_DATA=true         # demo estimator rates, for the estimator journey
 export TURNSTILE_ENABLED=false
 export POSTCODES_IO_ENABLED=false
 export INERTIA_SSR_ENABLED=false
+export QUOTE_RATE_LIMIT=100        # every journey shares one IP
 export SOLTA_DEV_PREVIEW=1          # built assets, even if a Vite dev server is running
 
 rm -f "$DB_DATABASE" && touch "$DB_DATABASE"
 php artisan migrate:fresh --seed --force --no-interaction > /dev/null
+php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->estimator_enabled = true; $s->save();' > /dev/null
 php artisan cache:clear > /dev/null
 exec php artisan serve --host=127.0.0.1 --port=8400 --no-reload
