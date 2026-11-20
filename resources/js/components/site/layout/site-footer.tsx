@@ -4,7 +4,9 @@ import { Logo } from '@/components/site/logo';
 import { ToneProvider } from '@/components/site/tone';
 import { useCurrentUrl } from '@/lib/current-url';
 import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { home } from '@/routes';
+import { useMobileActionBar } from './mobile-action-bar';
 import { SmartLink } from './smart-link';
 
 const footerLink =
@@ -20,6 +22,7 @@ export function SiteFooter() {
     const { company, navigation } = usePage().props;
     const t = useTranslations();
     const { isCurrent } = useCurrentUrl();
+    const actionBar = useMobileActionBar();
     const year = new Date().getFullYear();
     const hasContact = company.phone || company.email || company.whatsapp;
     const socialLabel = (network: string): string => {
@@ -33,7 +36,13 @@ export function SiteFooter() {
         <ToneProvider value="emerald">
             {/* Bottom padding below 1024px matches the fixed mobile action bar
                 (48px button + 16px padding + 1px border), so it never covers the footer. */}
-            <footer className="tone-emerald pb-[calc(4.0625rem+env(safe-area-inset-bottom))] lg:pb-0">
+            <footer
+                className={cn(
+                    'tone-emerald',
+                    actionBar.visible &&
+                        'pb-[calc(4.0625rem+env(safe-area-inset-bottom))] lg:pb-0',
+                )}
+            >
                 <Container className="py-12 lg:py-16">
                     <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
                         <div className="flex flex-col gap-6 lg:col-span-4">

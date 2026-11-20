@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Actions\Site\CreateLead;
+use App\Data\Home\SeoData;
+use App\Enums\BudgetBand;
+use App\Enums\CustomerType;
+use App\Enums\LeadTimeframe;
+use App\Enums\PageType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreQuoteRequest;
+use App\Models\Page;
+use App\Models\Service;
+use App\Settings\CompanySettings;
+use App\Support\Postcodes\Postcode;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class QuoteController extends Controller
+{
+    /** The only attribution recorded: UTM parameters on the quote page's own URL. */
+    public const array UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+    public function create(Request $request, CompanySettings $company): Response
+    {
+        $seo = new SeoData(
+            title: __('site.meta.title', ['page' => __('site.quote.title'), 'company' => $company->trading_name]),
+            description: __('site.quote.meta_description', ['company' => $company->trading_name]),
+            canonical: rtrim((string) config('app.url'), '/').'/quote',
+        );
+
+        $utm = collect(self::UTM_KEYS)
+            ->mapWithKeys(fn (string $key): array => [$key => mb_substr(trim((string) $request->query($key, '')), 0, 255)])
+            ->filter()
+            ->all();
+
+        $privacy = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->where('is_published', true)->first();
+
+        return Inertia::render('quote/create', [
+            'seo' => $seo->toArray(),
+            'initial' => [
+                'postcode' => Postcode::parse((string) $request->query('postcode'))->formatted ?? '',
+                'service_id' => Service::query()->published()->whereKey($request->integer('service'))->value('id'),
+                'utm' => $utm,
+            ],
+            'formToken' => Crypt::encryptString((string) now()->timestamp),
+            'services' => Service::query()->published()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Service $service): array => ['value' => (string) $service->id, 'label' => $service->name])->all(),
+            'options' => [
+                'customerTypes' => self::options(CustomerType::cases()),
+                'timeframes' => self::options(LeadTimeframe::cases()),
+                'budgetBands' => self::options(BudgetBand::cases()),
+                'contactMethods' => collect(StoreQuoteRequest::CONTACT_METHODS)
+                    ->map(fn (string $method): array => ['value' => $method, 'label' => __('site.quote.contact_methods.'.$method)])->all(),
+            ],
+            'uploads' => [
+                'maxFiles' => StoreQuoteRequest::MAX_FILES,
+                'maxFileMb' => StoreQuoteRequest::MAX_FILE_KB / 1024,
+                'maxTotalMb' => StoreQuoteRequest::MAX_TOTAL_KB / 1024,
+                'accept' => '.jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,'.implode(',', StoreQuoteRequest::FILE_TYPES),
+            ],
+            'turnstile' => [
+                'enabled' => (bool) config('services.turnstile.enabled'),
+                'siteKey' => (string) config('services.turnstile.site_key'),
+            ],
+            'privacyHref' => $privacy ? route('pages.show', $privacy->slug, absolute: false) : null,
+        ])->withViewData(['seo' => $seo]);
+    }
+
+    public function store(StoreQuoteRequest $request, CreateLead $createLead): RedirectResponse
+    {
+        $lead = $createLead($request);
+
+        return to_route('quote.thanks')->with('lead_reference', $lead->reference);
+    }
+
+    public function thanks(Request $request, CompanySettings $company): Response|RedirectResponse
+    {
+        $reference = $request->session()->get('lead_reference');
+
+        if (! is_string($reference)) {
+            return to_route('quote.create');
+        }
+
+        $seo = new SeoData(
+            title: __('site.meta.title', ['page' => __('site.quote.thanks.title'), 'company' => $company->trading_name]),
+            description: null,
+            canonical: rtrim((string) config('app.url'), '/').'/quote/thanks',
+            noindex: true,
+        );
+
+        return Inertia::render('quote/thanks', ['reference' => $reference, 'seo' => $seo->toArray()])->withViewData(['seo' => $seo]);
+    }
+
+    /**
+     * @param  list<CustomerType|LeadTimeframe|BudgetBand>  $cases
+     * @return list<array{value: string, label: string}>
+     */
+    private static function options(array $cases): array
+    {
+        return array_map(fn (CustomerType|LeadTimeframe|BudgetBand $case): array => ['value' => $case->value, 'label' => $case->getLabel()], $cases);
+    }
+}

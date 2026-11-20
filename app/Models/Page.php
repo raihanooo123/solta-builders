@@ -8,6 +8,7 @@ use App\Models\Concerns\HasFaqs;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
+use Carbon\CarbonImmutable;
 use Database\Factories\PageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,6 +16,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property PageType $type
+ * @property string $title
+ * @property string $slug
+ * @property string|null $body
+ * @property bool $is_published
+ * @property CarbonImmutable|null $last_reviewed_on
+ * @property CarbonImmutable|null $updated_at
+ */
 #[Fillable(['type', 'title', 'slug', 'summary', 'body', 'is_published', 'last_reviewed_on', 'sort_order', 'is_demo'])]
 class Page extends Model
 {

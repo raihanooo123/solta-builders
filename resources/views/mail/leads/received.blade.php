@@ -1,0 +1,40 @@
+<x-mail::message>
+# {{ __('site.mail.lead_received.heading', ['reference' => $lead->reference]) }}
+
+<x-mail::table>
+| | |
+|:--|:--|
+| {{ __('site.mail.fields.reference') }} | {{ $lead->reference }} |
+| {{ __('site.mail.fields.received') }} | {{ $lead->created_at?->timezone('Europe/London')->format('j F Y, H:i') }} |
+| {{ __('site.mail.fields.name') }} | {{ $lead->name }} |
+| {{ __('site.mail.fields.email') }} | {{ $lead->email }} |
+| {{ __('site.mail.fields.phone') }} | {{ $lead->phone ?? '—' }} |
+| {{ __('site.mail.fields.preferred_contact') }} | {{ __('site.quote.contact_methods.'.$lead->preferred_contact_method) }} |
+| {{ __('site.mail.fields.customer_type') }} | {{ $lead->customer_type->getLabel() }} |
+| {{ __('site.mail.fields.postcode') }} | {{ $lead->postcode }} |
+| {{ __('site.mail.fields.coverage') }} | {{ $lead->coverage_outcome?->getLabel() ?? '—' }}{{ $lead->coverageRule?->label ? ' ('.$lead->coverageRule->label.')' : '' }} |
+| {{ __('site.mail.fields.service') }} | {{ $lead->service?->name ?? '—' }} |
+| {{ __('site.mail.fields.timeframe') }} | {{ $lead->timeframe?->getLabel() ?? '—' }} |
+| {{ __('site.mail.fields.budget') }} | {{ $lead->budget_band?->getLabel() ?? '—' }} |
+| {{ __('site.mail.fields.contact_consent') }} | {{ $lead->contact_consent_at?->timezone('Europe/London')->format('j F Y, H:i') ?? '—' }} |
+| {{ __('site.mail.fields.marketing_consent') }} | {{ $lead->marketing_consent_at ? $lead->marketing_consent_at->timezone('Europe/London')->format('j F Y, H:i') : __('site.mail.no') }} |
+| {{ __('site.mail.fields.privacy_version') }} | {{ $lead->privacy_notice_version }} |
+| {{ __('site.mail.fields.utm') }} | {{ collect(['source' => $lead->utm_source, 'medium' => $lead->utm_medium, 'campaign' => $lead->utm_campaign, 'term' => $lead->utm_term, 'content' => $lead->utm_content])->filter()->map(fn ($v, $k) => "$k: $v")->implode(', ') ?: '—' }} |
+| {{ __('site.mail.fields.ip') }} | {{ $lead->ip_address ?? '—' }} |
+| {{ __('site.mail.fields.user_agent') }} | {{ $lead->user_agent ?? '—' }} |
+</x-mail::table>
+
+## {{ __('site.mail.fields.description') }}
+
+{{ $lead->description }}
+
+@if (count($attachments) > 0)
+## {{ __('site.mail.lead_received.files', ['count' => count($attachments)]) }}
+
+@foreach ($attachments as $file)
+- [{{ $file['name'] }}]({{ $file['url'] }}) ({{ $file['size'] }})
+@endforeach
+
+{{ __('site.mail.lead_received.files_note', ['date' => $expires->timezone('Europe/London')->format('j F Y')]) }}
+@endif
+</x-mail::message>

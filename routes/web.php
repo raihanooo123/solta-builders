@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\LeadAttachmentController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
+use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PlaceholderPageController;
+use App\Http\Controllers\Site\QuoteController;
 use App\Http\Controllers\Site\ServiceController;
 use App\Http\Middleware\PlaceholderPage;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -17,6 +21,16 @@ Route::get('services/{service:slug}', [ServiceController::class, 'show'])->name(
 Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
 Route::get('areas/{area:slug}', [AreaController::class, 'show'])->name('areas.show');
 
+Route::post('coverage-check', CoverageCheckController::class)->middleware('throttle:coverage')->name('coverage.check');
+Route::get('quote', [QuoteController::class, 'create'])->name('quote.create');
+Route::post('quote', [QuoteController::class, 'store'])
+    ->middleware([HandlePrecognitiveRequests::class, 'throttle:quote'])
+    ->name('quote.store');
+Route::get('quote/thanks', [QuoteController::class, 'thanks'])->name('quote.thanks');
+
+// Lead files from the new-lead email: signed link plus a signed-in admin.
+Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');
+
 /*
 | Placeholder pages: real URLs for the menus, served as noindex placeholders
 | (and 404 in production) until each page is built. Move a route out of this
@@ -27,7 +41,6 @@ Route::middleware(PlaceholderPage::class)
     ->group(function (): void {
         Route::get('projects', 'projects')->name('projects.index');
         Route::get('projects/{project:slug}', 'project')->name('projects.show');
-        Route::get('quote', 'quote')->name('quote.create');
         Route::get('contact', 'contact')->name('contact');
 
         // Keep last: legal and content pages live at the root (e.g. /privacy-notice).

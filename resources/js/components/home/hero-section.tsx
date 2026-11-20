@@ -1,7 +1,7 @@
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Phone } from 'lucide-react';
 import { useId } from 'react';
-import type { FormEvent } from 'react';
+import { PostcodeChecker } from '@/components/quote/postcode-checker';
 import { BlueprintDetail } from '@/components/site/blueprint-detail';
 import { Breadcrumbs } from '@/components/site/breadcrumbs';
 import { Container } from '@/components/site/container';
@@ -11,8 +11,6 @@ import { ResponsiveImage } from '@/components/site/responsive-image';
 import { Section } from '@/components/site/section';
 import { ToneProvider } from '@/components/site/tone';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import type { HeroSectionData } from '@/generated/types';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -122,8 +120,8 @@ export function HeroSection({ section }: { section: HeroSectionData }) {
 }
 
 /**
- * Sends the postcode to the quote page for now; the real coverage check
- * arrives in build step 7. Works as a plain GET form without JavaScript.
+ * The postcode checker: shows the coverage result in place, then links on to
+ * the quote form. Without JavaScript it opens the quote form with the postcode.
  */
 function PostcodeTeaser({
     heading,
@@ -133,55 +131,26 @@ function PostcodeTeaser({
     action: string;
 }) {
     const t = useTranslations();
-    const inputId = useId();
-    const hintId = useId();
     const headingId = useId();
-
-    const submit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const value = new FormData(event.currentTarget).get('postcode');
-        const postcode = typeof value === 'string' ? value.trim() : '';
-        router.get(action, postcode ? { postcode } : {});
-    };
 
     return (
         <ToneProvider value="white">
-            <form
-                action={action}
-                method="get"
-                onSubmit={submit}
+            <section
                 aria-labelledby={headingId}
                 className="tone-white w-full max-w-md rounded-sm border-t-4 border-gold-500 p-6 shadow-xl sm:p-8"
             >
                 <h2
                     id={headingId}
-                    className="font-heading text-h3 font-bold text-heading"
+                    className="mb-5 font-heading text-h3 font-bold text-heading"
                 >
                     {heading}
                 </h2>
-                <div className="mt-5 flex flex-col gap-2">
-                    <Label htmlFor={inputId}>
-                        {t('site.home.postcode_label')}
-                    </Label>
-                    <p id={hintId} className="text-sm text-muted-foreground">
-                        {t('site.home.postcode_hint')}
-                    </p>
-                    <div className="flex gap-2">
-                        <Input
-                            id={inputId}
-                            name="postcode"
-                            autoComplete="postal-code"
-                            autoCapitalize="characters"
-                            spellCheck={false}
-                            aria-describedby={hintId}
-                            className="min-w-0 flex-1 uppercase placeholder:normal-case"
-                        />
-                        <Button type="submit" variant="secondary">
-                            {t('site.home.postcode_submit')}
-                        </Button>
-                    </div>
-                </div>
-            </form>
+                <PostcodeChecker
+                    action={action}
+                    label={t('site.home.postcode_label')}
+                    hint={t('site.home.postcode_hint')}
+                />
+            </section>
         </ToneProvider>
     );
 }

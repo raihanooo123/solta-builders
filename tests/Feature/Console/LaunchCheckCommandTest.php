@@ -9,6 +9,7 @@ use App\Models\PageSection;
 use App\Models\Service;
 use App\Models\User;
 use App\Settings\CompanySettings;
+use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
 use App\Support\Launch\LaunchCheck;
 use Database\Seeders\HomeContentSeeder;
@@ -52,6 +53,7 @@ function launchReady(bool $ssrHealthy = true): void
     }
 
     User::factory()->create(['email' => 'owner@soltabuilders.co.uk']);
+    leadsReady();
 
     $routes = new RouteCollection;
     foreach (Route::getRoutes()->getRoutes() as $route) {
@@ -60,6 +62,27 @@ function launchReady(bool $ssrHealthy = true): void
         }
     }
     Route::setRoutes($routes);
+}
+
+/**
+ * Final lead wording, a recipient, production Turnstile keys and real mail.
+ */
+function leadsReady(): void
+{
+    $site = app(SiteSettings::class);
+    $site->lead_notification_emails = ['leads@soltabuilders.co.uk'];
+    foreach (array_keys(DraftSettings::SITE) as $property) {
+        $site->{$property} = 'Final wording for '.$property;
+    }
+    $site->save();
+
+    config([
+        'services.turnstile.enabled' => true,
+        'services.turnstile.site_key' => '0x4AAAAAAAreal',
+        'services.turnstile.secret_key' => '0x4AAAAAAAsecret',
+        'mail.default' => 'smtp',
+        'mail.from.address' => 'hello@soltabuilders.co.uk',
+    ]);
 }
 
 /**
@@ -238,3 +261,21 @@ test('area pages that are near-copies of each other block launch, with the score
     expect($messages)->toContain('Main text of "Harpenden" and "St Albans" is 100% similar (limit 60%)')
         ->not->toMatch('/"Hitchin" and|and "Hitchin"/');
 });
+
+test('lead handling must be ready: recipients, final wording, Turnstile keys and real mail', function (Closure $break, string $expected) {
+    launchReady();
+    leadsReady();
+    $break();
+
+    expect(implode("\n", blockers()))->toContain($expected);
+})->with([
+    'no recipients' => [fn () => app(SiteSettings::class)->fill(['lead_notification_emails' => []])->save(), 'No lead notification addresses'],
+    'bad recipient' => [fn () => app(SiteSettings::class)->fill(['lead_notification_emails' => ['nope']])->save(), '"nope" is not a valid email'],
+    'draft message' => [fn () => app(SiteSettings::class)->fill(['coverage_message_covered' => DraftSettings::SITE['coverage_message_covered']])->save(), '"coverage_message_covered" is still the draft text'],
+    'draft email body' => [fn () => app(SiteSettings::class)->fill(['confirmation_email_body' => DraftSettings::SITE['confirmation_email_body']])->save(), '"confirmation_email_body" is still the draft text'],
+    'Turnstile off' => [fn () => config(['services.turnstile.enabled' => false]), 'Turnstile is switched off'],
+    'Turnstile test keys' => [fn () => config(['services.turnstile.site_key' => '1x00000000000000000000AA']), 'test keys'],
+    'Turnstile keys missing' => [fn () => config(['services.turnstile.secret_key' => '']), 'Turnstile keys are missing'],
+    'log mailer' => [fn () => config(['mail.default' => 'log']), 'MAIL_MAILER is "log"'],
+    'example.com sender' => [fn () => config(['mail.from.address' => 'hello@example.com']), 'MAIL_FROM_ADDRESS'],
+]);
