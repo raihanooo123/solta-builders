@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ProjectType;
 use App\Jobs\GenerateLogoVariants;
 use App\Models\Project;
 use App\Models\Service;
@@ -40,4 +41,16 @@ test('seeding twice does not duplicate records', function () {
 
     expect(Service::query()->withoutGlobalScopes()->count())->toBe($services)
         ->and(Project::query()->withoutGlobalScopes()->count())->toBe($projects);
+});
+
+test('demo projects are never presented as completed work: only prior-team and example types', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $types = Project::query()->withoutGlobalScopes()->where('is_demo', true)->get()->map(fn (Project $project) => $project->type);
+
+    expect($types)->not->toBeEmpty()
+        ->and($types->contains(ProjectType::Completed))->toBeFalse()
+        ->and($types->contains(ProjectType::PriorTeam))->toBeTrue()
+        ->and($types->contains(ProjectType::Example))->toBeTrue()
+        ->and(Project::query()->withoutGlobalScopes()->where('type', ProjectType::Example)->whereNotNull('location_label')->exists())->toBeFalse();
 });

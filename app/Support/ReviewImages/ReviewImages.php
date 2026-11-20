@@ -37,7 +37,7 @@ final class ReviewImages
 
     /** Search subjects for each service slug; others use the service name. */
     private const array SERVICE_QUERIES = [
-        'house-extensions' => ['bright modern house extension glass doors', 'modern rear extension kitchen garden', 'house extension exterior'],
+        'house-extensions' => ['modern rear extension bifold doors', 'house extension roof lantern', 'single storey extension glass doors garden', 'modern flat roof extension skylights', 'bright modern house extension glass doors'],
         'loft-conversions' => ['bright attic bedroom skylight', 'loft bedroom roof window', 'attic room interior'],
         'garage-conversions' => ['converted garage home office', 'bright home office interior', 'home office interior'],
         'house-renovations' => ['bright renovated living room', 'renovated victorian house interior', 'bright modern living room interior'],
@@ -52,14 +52,16 @@ final class ReviewImages
 
     /**
      * Photos whose descriptions or tags mention any of these are skipped:
-     * no identifiable people, and no rubble or demolition (finished spaces
-     * read better). Matched as whole words, case-insensitive.
+     * no identifiable people, no rubble or demolition, and no night, festive
+     * or winter shots (bright, finished, daytime spaces read better). Matched as whole words, case-insensitive.
      */
     public const array EXCLUDED_TERMS = [
         'person', 'people', 'man', 'men', 'woman', 'women', 'boy', 'girl', 'child', 'children', 'kid', 'kids',
         'worker', 'workers', 'builder', 'builders', 'labourer', 'laborer', 'crowd', 'portrait', 'face', 'selfie',
         'hand', 'hands', 'guy', 'lady', 'family', 'couple', 'standing', 'sitting', 'holding',
         'rubble', 'debris', 'demolition', 'demolished', 'ruin', 'ruins', 'abandoned', 'derelict', 'damaged', 'messy',
+        // Daytime only: no night, festive or wintry shots.
+        'night', 'nighttime', 'evening', 'dusk', 'sunset', 'dark', 'christmas', 'xmas', 'festive', 'snow', 'snowy', 'winter',
     ];
 
     /** Landmark searches for areas whose name alone matches loosely (by area name). */
