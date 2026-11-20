@@ -22,6 +22,7 @@ export SOLTA_DEV_PREVIEW=1          # built assets, even if a Vite dev server is
 
 rm -f "$DB_DATABASE" && touch "$DB_DATABASE"
 php artisan migrate:fresh --seed --force --no-interaction > /dev/null
-php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->estimator_enabled = true; $s->save();' > /dev/null
+# Estimator on; campaign tracking offered (so the cookie banner shows); two old URLs.
+php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->estimator_enabled = true; $s->attribution_consent_enabled = true; $s->save(); App\Models\Redirect::create(["from_path" => "/old-extensions", "to_path" => "/services/house-extensions"]); App\Models\Redirect::create(["from_path" => "/old-offer", "status_code" => 410]);' > /dev/null
 php artisan cache:clear > /dev/null
 exec php artisan serve --host=127.0.0.1 --port=8400 --no-reload

@@ -13,7 +13,7 @@ test('an estimate is calculated, announced and carried into the quote form and t
     await page.getByRole('button', { name: 'Show my estimate' }).click();
 
     // Demo rates: 20 m² × £1,800–2,600 × 1.35 + roof lights £1,500–3,500, rounded.
-    const result = page.getByRole('status');
+    const result = page.getByRole('main').getByRole('status');
     await expect(result).toContainText('£50,000 to £74,000');
     await expect(result).toContainText('No VAT is charged.');
     await expect(result).not.toContainText('where applicable');
@@ -72,5 +72,5 @@ test('the estimator explains a size outside the allowed range', async ({
         'aria-invalid',
         'true',
     );
-    await expect(page.getByRole('status')).toBeEmpty();
+    await expect(page.getByRole('main').getByRole('status')).toBeEmpty();
 });

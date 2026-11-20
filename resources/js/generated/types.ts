@@ -1,3 +1,4 @@
+export type AnalyticsProvider = 'plausible' | 'fathom';
 export type AreaGroupData = {
 name: string,
 href: string | null,
@@ -43,9 +44,31 @@ socials: SocialLinkData[],
 serviceAreaLabel: string,
 quote: ContactLinkData,
 };
+export type ConsentCategoryData = {
+key: string,
+label: string,
+description: string,
+};
+export type ConsentData = {
+version: number,
+cookie: string,
+maxAgeDays: number,
+categories: ConsentCategoryData[],
+policyHref: string | null,
+};
 export type ContactLinkData = {
 label: string,
 href: string,
+};
+export type ContentPageData = {
+title: string,
+summary: string | null,
+bodyHtml: string | null,
+isLegal: boolean,
+lastReviewed: string | null,
+lastReviewedIso: string | null,
+breadcrumbs: BreadcrumbData[],
+contents: TocItemData[],
 };
 export type CoverageOutcome = 'covered' | 'on_request' | 'not_covered';
 export type CoverageRuleType = 'postcode_area' | 'postcode_district' | 'radius';
@@ -221,6 +244,10 @@ title: string,
 description: string | null,
 canonical: string,
 noindex: boolean,
+ogTitle: string | null,
+ogDescription: string | null,
+image: ShareImageData | null,
+type: string,
 };
 export type ServiceCardData = {
 name: string,
@@ -258,6 +285,19 @@ categories: ServiceCategoryCardData[],
 allHref: string | null,
 categoryNav: boolean,
 };
+export type ShareImageData = {
+url: string,
+width: number,
+height: number,
+alt: string,
+mimeType: string,
+};
+export type SiteSeoData = {
+siteName: string,
+locale: string,
+image: ShareImageData | null,
+analytics: 'plausible' | 'fathom' | null,
+};
 export type SocialLinkData = {
 network: string,
 url: string,
@@ -278,6 +318,10 @@ eyebrow: string | null,
 heading: string,
 intro: string | null,
 testimonials: TestimonialCardData[],
+};
+export type TocItemData = {
+id: string,
+text: string,
 };
 export type TrustAccreditationData = {
 name: string,

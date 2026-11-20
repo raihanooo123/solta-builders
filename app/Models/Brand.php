@@ -6,6 +6,7 @@ use App\Jobs\GenerateLogoVariants;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Support\LogoVariants;
 use App\Support\RasterImageInspector;
+use App\Support\Seo\ShareImageGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -38,6 +39,12 @@ class Brand extends Model implements HasMedia
 
     public const string LOGO_MARK = 'logo_mark';
 
+    /** Social sharing image uploaded in the admin (cropped to 1200×630 as "og"). */
+    public const string SHARE_IMAGE = 'share_image';
+
+    /** Fallback sharing image generated from the logo (see ShareImageGenerator). */
+    public const string SHARE_IMAGE_GENERATED = 'share_image_generated';
+
     /** Suffixes of the generated companions of each logo collection. */
     public const string LIGHT = '_light';
 
@@ -64,6 +71,28 @@ class Brand extends Model implements HasMedia
                     ->acceptsMimeTypes(['image/png']);
             }
         }
+
+        $this->addMediaCollection(self::SHARE_IMAGE)
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+
+        $this->addMediaCollection(self::SHARE_IMAGE_GENERATED)
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg']);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function logoCollections(): array
+    {
+        $collections = [];
+
+        foreach ([self::LOGO_STACKED, self::LOGO_HORIZONTAL, self::LOGO_MARK] as $collection) {
+            array_push($collections, $collection, $collection.self::LIGHT, $collection.self::DARK);
+        }
+
+        return $collections;
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -72,7 +101,9 @@ class Brand extends Model implements HasMedia
         $trim = $media?->getCustomProperty('trim');
 
         foreach (self::LOGO_WIDTHS as $width) {
-            $conversion = $this->addMediaConversion("w{$width}")->nonQueued();
+            $conversion = $this->addMediaConversion("w{$width}")
+                ->performOnCollections(...self::logoCollections())
+                ->nonQueued();
 
             if ($trim !== null) {
                 $conversion->manualCrop($trim['width'], $trim['height'], $trim['x'], $trim['y']);
@@ -80,6 +111,14 @@ class Brand extends Model implements HasMedia
 
             $conversion->fit(Fit::Max, $width, $width * 4)->format('webp');
         }
+
+        // JPEG: the most widely accepted format for link previews.
+        $this->addMediaConversion('og')
+            ->performOnCollections(self::SHARE_IMAGE)
+            ->nonQueued()
+            ->fit(Fit::Crop, ShareImageGenerator::WIDTH, ShareImageGenerator::HEIGHT)
+            ->format('jpg')
+            ->quality(85);
     }
 
     /**

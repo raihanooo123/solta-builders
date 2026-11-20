@@ -47,6 +47,7 @@ return [
         'registered_office' => 'Registered office: :address.',
         'vat' => 'VAT number: :number.',
         'copyright' => '© :year :name',
+        'cookie_settings' => 'Cookie settings',
     ],
 
     'days' => [
@@ -113,6 +114,66 @@ return [
 
     'meta' => [
         'title' => ':page | :company',
+        'share_image_alt' => ':company logo',
+    ],
+
+    'pages' => [
+        'last_reviewed' => 'Last reviewed :date',
+        'contents' => 'On this page',
+        'empty' => 'This page has no content yet.',
+    ],
+
+    'errors' => [
+        '403' => [
+            'title' => 'Access denied',
+            'body' => 'You do not have permission to view this page.',
+        ],
+        '404' => [
+            'title' => 'Page not found',
+            'body' => 'The page you were looking for does not exist or has moved.',
+        ],
+        '410' => [
+            'title' => 'Page removed',
+            'body' => 'This page has been removed and is no longer available.',
+        ],
+        '429' => [
+            'title' => 'Too many requests',
+            'body' => 'You have made too many requests in a short time. Please wait a minute and try again.',
+        ],
+        '500' => [
+            'title' => 'Something went wrong',
+            'body' => 'Sorry, there is a problem on our side. Please try again in a few minutes.',
+        ],
+        '503' => [
+            'title' => 'Back shortly',
+            'body' => 'The website is being updated. Please try again in a few minutes.',
+        ],
+        'code' => 'Error :status',
+        'home' => 'Go to the home page',
+        'services' => 'See our services',
+        'call' => 'Call :phone',
+    ],
+
+    'consent' => [
+        'heading' => 'Cookie choices',
+        'body' => 'We use essential cookies to make this website work. With your permission we would also like to use the optional cookies below. Nothing optional is set unless you accept it.',
+        'policy' => 'Read our cookie policy',
+        'accept_all' => 'Accept all',
+        'reject_all' => 'Reject all',
+        'manage' => 'Manage preferences',
+        'preferences_title' => 'Cookie preferences',
+        'preferences_intro' => 'Choose which optional cookies we may use. You can change this at any time from "Cookie settings" at the bottom of every page.',
+        'essential' => 'Essential',
+        'essential_description' => 'Needed for the website to work, for example to keep the quote form secure.',
+        'always_on' => 'Always on',
+        'save' => 'Save preferences',
+        'saved' => 'Your cookie choices have been saved.',
+        'categories' => [
+            'attribution' => [
+                'label' => 'Campaign tracking',
+                'description' => 'Remembers which advert or campaign link brought you here (for up to 30 days), so it is included if you later ask for a quote.',
+            ],
+        ],
     ],
 
     'services' => [

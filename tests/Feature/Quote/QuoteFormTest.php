@@ -20,33 +20,6 @@ beforeEach(function () {
     app(SiteSettings::class)->fill(['lead_notification_emails' => ['leads@example.org', 'office@example.org']])->save();
 });
 
-/**
- * @return array<string, mixed>
- */
-function validQuote(array $overrides = []): array
-{
-    $overrides = array_map(fn ($value) => $value instanceof Closure ? $value() : $value, $overrides);
-
-    return [
-        'postcode' => 'lu1 1aa',
-        'service_id' => null,
-        'description' => 'A single-storey rear extension, about 4 by 3 metres.',
-        'timeframe' => 'within_3_months',
-        'budget_band' => '25k_50k',
-        'name' => 'Sam Example',
-        'email' => 'sam@example.org',
-        'phone' => '07700 900123',
-        'preferred_contact_method' => 'whatsapp',
-        'customer_type' => 'homeowner',
-        'contact_consent' => '1',
-        'marketing_consent' => '0',
-        'turnstile_token' => 'token',
-        'website' => '',
-        'form_token' => Crypt::encryptString((string) now()->subMinute()->timestamp),
-        ...$overrides,
-    ];
-}
-
 test('the quote page prefills the postcode and records only UTM parameters from its own URL', function () {
     $this->get('/quote?postcode=lu11aa&utm_source=google&utm_campaign=lofts&gclid=abc&ref=x')
         ->assertOk()
@@ -200,6 +173,5 @@ test('the thank-you page shows the reference once and is not indexed', function 
         ->assertInertia(fn (AssertableInertia $page) => $page->component('quote/thanks')->where('reference', 'SB-2611-ABCDE'));
 });
 
-test('attribution is kept across pages only once analytics consent exists')->todo(note: 'Build step 9: cookie consent. Until then only UTM parameters on the quote URL are recorded.');
-
-test('the privacy notice names postcodes.io and Cloudflare Turnstile as processors')->todo(note: 'Build step 9: legal pages.');
+// Attribution across pages (with consent): tests/Feature/Seo/ConsentTest.php.
+// The privacy notice naming postcodes.io and Turnstile: a launch check warning (LaunchCheckCommandTest).

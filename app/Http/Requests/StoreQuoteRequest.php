@@ -78,7 +78,9 @@ class StoreQuoteRequest extends FormRequest
             // The estimate shown on /estimate (encrypted; invalid or old tokens are ignored).
             'estimate_token' => ['nullable', 'string', 'max:4000'],
 
-            // Attribution: only UTM parameters from the quote page's own URL.
+            // Attribution: UTM parameters from the quote URL, or (with consent) the landing page.
+            'landing_page' => ['nullable', 'string', 'max:500'],
+            'referrer' => ['nullable', 'string', 'max:500'],
             'utm_source' => ['nullable', 'string', 'max:255'],
             'utm_medium' => ['nullable', 'string', 'max:255'],
             'utm_campaign' => ['nullable', 'string', 'max:255'],

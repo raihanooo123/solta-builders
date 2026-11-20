@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Container } from '@/components/site/container';
 import { Logo } from '@/components/site/logo';
 import { ToneProvider } from '@/components/site/tone';
+import { openCookieSettings } from '@/lib/consent';
 import { useCurrentUrl } from '@/lib/current-url';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -19,7 +20,7 @@ const columnHeading =
  * disclosure: registered name, number, place of registration and office).
  */
 export function SiteFooter() {
-    const { company, navigation } = usePage().props;
+    const { company, navigation, consent } = usePage().props;
     const t = useTranslations();
     const { isCurrent } = useCurrentUrl();
     const actionBar = useMobileActionBar();
@@ -38,7 +39,7 @@ export function SiteFooter() {
                 (48px button + 16px padding + 1px border), so it never covers the footer. */}
             <footer
                 className={cn(
-                    'tone-emerald',
+                    'tone-emerald print:hidden',
                     actionBar.visible &&
                         'pb-[calc(4.0625rem+env(safe-area-inset-bottom))] lg:pb-0',
                 )}
@@ -214,6 +215,17 @@ export function SiteFooter() {
                                     name: company.legalName,
                                 })}
                             </p>
+                            {consent.categories.length > 0 && (
+                                <p>
+                                    <button
+                                        type="button"
+                                        onClick={openCookieSettings}
+                                        className={`${footerLink} underline`}
+                                    >
+                                        {t('site.footer.cookie_settings')}
+                                    </button>
+                                </p>
+                            )}
                         </div>
 
                         {company.socials.length > 0 && (

@@ -7,7 +7,9 @@ use App\Data\BrandData;
 use App\Data\CompanyData;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Consent\Consent;
 use App\Support\PublicCache;
+use App\Support\Seo\SiteSeo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Middleware;
@@ -47,7 +49,7 @@ class HandleInertiaRequests extends Middleware
 
     /**
      * Site-wide data the client keeps across visits: the logo, company details,
-     * menus and interface wording. Cached server-side; the cache is cleared when
+     * menus, interface wording, sharing defaults and cookie consent set-up. Cached server-side; the cache is cleared when
      * content or settings change.
      *
      * @return array<string, mixed>
@@ -67,6 +69,8 @@ class HandleInertiaRequests extends Middleware
             )->toArray()),
             'navigation' => fn (): array => PublicCache::remember('shared.navigation', fn (): array => app(BuildNavigation::class)()->toArray()),
             'translations' => fn (): array => Arr::dot(['site' => (array) trans('site')]),
+            'site' => fn (): array => app(SiteSeo::class)->data()->toArray(),
+            'consent' => fn (): array => PublicCache::remember('shared.consent', fn (): array => app(Consent::class)->data()->toArray()),
         ];
     }
 }

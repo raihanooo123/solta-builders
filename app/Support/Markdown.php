@@ -27,4 +27,37 @@ final class Markdown
 
         return trim($html) === '' ? null : trim($html);
     }
+
+    /**
+     * As toHtml(), with an `id` on every H2 for a table of contents.
+     *
+     * @return array{html: string|null, headings: list<array{id: string, text: string}>}
+     */
+    public static function withHeadingIds(?string $markdown): array
+    {
+        $html = self::toHtml($markdown);
+        $headings = [];
+
+        if ($html === null) {
+            return ['html' => null, 'headings' => []];
+        }
+
+        $html = (string) preg_replace_callback('#<h2>(.*?)</h2>#is', function (array $match) use (&$headings): string {
+            $text = trim(html_entity_decode(strip_tags($match[1]), ENT_QUOTES | ENT_HTML5));
+            $base = Str::slug($text) ?: 'section';
+            $id = $base;
+            $suffix = 2;
+
+            while (in_array($id, array_column($headings, 'id'), true)) {
+                $id = "{$base}-{$suffix}";
+                $suffix++;
+            }
+
+            $headings[] = ['id' => $id, 'text' => $text];
+
+            return '<h2 id="'.e($id).'">'.$match[1].'</h2>';
+        }, $html);
+
+        return ['html' => $html, 'headings' => $headings];
+    }
 }

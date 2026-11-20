@@ -13,6 +13,7 @@ use App\Http\Requests\StoreQuoteRequest;
 use App\Models\Page;
 use App\Models\Service;
 use App\Settings\CompanySettings;
+use App\Support\Consent\Consent;
 use App\Support\Estimator\Estimate;
 use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
@@ -24,10 +25,13 @@ use Inertia\Response;
 
 class QuoteController extends Controller
 {
-    /** The only attribution recorded: UTM parameters on the quote page's own URL. */
+    /**
+     * Attribution: UTM parameters on the quote page's own URL; or, with
+     * "attribution" consent, those remembered from the landing page.
+     */
     public const array UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
-    public function create(Request $request, CompanySettings $company): Response
+    public function create(Request $request, CompanySettings $company, Consent $consent): Response
     {
         $seo = new SeoData(
             title: __('site.meta.title', ['page' => __('site.quote.title'), 'company' => $company->trading_name]),
@@ -35,10 +39,7 @@ class QuoteController extends Controller
             canonical: rtrim((string) config('app.url'), '/').'/quote',
         );
 
-        $utm = collect(self::UTM_KEYS)
-            ->mapWithKeys(fn (string $key): array => [$key => mb_substr(trim((string) $request->query($key, '')), 0, 255)])
-            ->filter()
-            ->all();
+        $attribution = $this->attribution($request, $consent);
 
         $estimateToken = (string) $request->query('estimate', '');
         $estimate = EstimateToken::read($estimateToken);
@@ -50,7 +51,9 @@ class QuoteController extends Controller
             'initial' => [
                 'postcode' => Postcode::parse((string) $request->query('postcode'))->formatted ?? '',
                 'service_id' => Service::query()->published()->whereKey($estimate['inputs']['service_id'] ?? $request->integer('service'))->value('id'),
-                'utm' => $utm,
+                'utm' => $attribution['utm'],
+                'landing_page' => $attribution['landing_page'],
+                'referrer' => $attribution['referrer'],
             ],
             'formToken' => Crypt::encryptString((string) now()->timestamp),
             'services' => Service::query()->published()->orderBy('name')->get(['id', 'name'])
@@ -104,6 +107,39 @@ class QuoteController extends Controller
         );
 
         return Inertia::render('quote/thanks', ['reference' => $reference, 'seo' => $seo->toArray()])->withViewData(['seo' => $seo]);
+    }
+
+    /**
+     * @return array{utm: array<string, string>, landing_page: string|null, referrer: string|null}
+     */
+    private function attribution(Request $request, Consent $consent): array
+    {
+        $clean = fn (mixed $value, int $max): string => mb_substr(trim(is_string($value) ? $value : ''), 0, $max);
+
+        $utm = collect(self::UTM_KEYS)
+            ->mapWithKeys(fn (string $key): array => [$key => $clean($request->query($key), 255)])
+            ->filter()
+            ->all();
+
+        if ($utm !== [] || ! $consent->granted($request, Consent::ATTRIBUTION)) {
+            return ['utm' => $utm, 'landing_page' => null, 'referrer' => null];
+        }
+
+        $cookie = $request->cookie(Consent::ATTRIBUTION_COOKIE);
+        $stored = is_string($cookie) ? json_decode($cookie, true) : null;
+
+        if (! is_array($stored)) {
+            return ['utm' => [], 'landing_page' => null, 'referrer' => null];
+        }
+
+        $landing = $clean($stored['landing_page'] ?? null, 500);
+        $referrer = $clean($stored['referrer'] ?? null, 500);
+
+        return [
+            'utm' => collect(self::UTM_KEYS)->mapWithKeys(fn (string $key): array => [$key => $clean($stored[$key] ?? null, 255)])->filter()->all(),
+            'landing_page' => str_starts_with($landing, '/') ? $landing : null,
+            'referrer' => str_starts_with($referrer, 'https://') || str_starts_with($referrer, 'http://') ? $referrer : null,
+        ];
     }
 
     /**

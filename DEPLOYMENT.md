@@ -82,7 +82,16 @@ php artisan queue:restart            # and restart the SSR process
 php artisan solta:launch-check       # must pass before going live
 ```
 
-## 8. Content and legal (before launch; the launch check lists what is missing)
+## 8. Search engines, analytics and cookies
+
+- Set `APP_ENV=production`. Any other value sends `X-Robots-Tag: noindex, nofollow` on every response and serves a `robots.txt` that blocks everything, so a staging site is never indexed.
+- Do not create `public/robots.txt`: the web server would serve it instead of the generated one (the launch check blocks it).
+- After the first deploy, submit `https://soltabuilders.co.uk/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+- Share image: upload one in the admin (cropped to 1200×630), or run `php artisan solta:logo-variants` to generate the emerald/logo fallback. Existing service and area hero images need their sharing rendition once: `php artisan media-library:regenerate --only=og`.
+- Analytics (optional, cookieless): set the provider (Plausible or Fathom) and the site domain or ID in Site settings. The script loads in production only. Create goals named exactly `Quote submitted` and `Estimate calculated`. Name the provider in the privacy notice and cookie policy (the launch check warns otherwise).
+- Cookie banner: appears only when an optional category is switched on (currently only "Campaign tracking", Site settings `attribution_consent_enabled`). The cookie policy must then describe `solta_consent` and `solta_attribution`.
+
+## 9. Content and legal (before launch; the launch check lists what is missing)
 
 - [ ] Privacy notice (build step 9) names the processors: **postcodes.io** (postcode lookup for
       the coverage checker; the postcode is sent to it), **Cloudflare** (Turnstile spam check,

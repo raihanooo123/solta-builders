@@ -8,6 +8,7 @@ use App\Models\Concerns\HasFaqs;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RedirectsOldSlug;
 use Carbon\CarbonImmutable;
 use Database\Factories\PageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -30,7 +31,10 @@ use Illuminate\Database\Eloquent\Model;
 class Page extends Model
 {
     /** @use HasFactory<PageFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, HasSlug, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, HasSlug, IsDemoContent, RedirectsOldSlug;
+
+    /** The About page (marked up as schema.org AboutPage). */
+    public const string ABOUT_SLUG = 'about-us';
 
     /**
      * Legal pages the site must publish before launch (UK GDPR, cookies,
@@ -43,6 +47,11 @@ class Page extends Model
         'complaints-procedure',
         'accessibility-statement',
     ];
+
+    public static function publicPathFor(string $slug): string
+    {
+        return route('pages.show', $slug, absolute: false);
+    }
 
     /**
      * @return array<string, string>

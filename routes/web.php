@@ -6,14 +6,19 @@ use App\Http\Controllers\Site\AreaController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PlaceholderPageController;
 use App\Http\Controllers\Site\QuoteController;
+use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\ServiceController;
 use App\Http\Middleware\PlaceholderPage;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+Route::get('robots.txt', [SeoFilesController::class, 'robots'])->name('robots');
+Route::get('sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
 
 Route::get('_design', DesignSystemController::class)->name('dev.design-system');
 
@@ -45,9 +50,9 @@ Route::middleware(PlaceholderPage::class)
         Route::get('projects', 'projects')->name('projects.index');
         Route::get('projects/{project:slug}', 'project')->name('projects.show');
         Route::get('contact', 'contact')->name('contact');
-
-        // Keep last: legal and content pages live at the root (e.g. /privacy-notice).
-        Route::get('{page:slug}', 'page')
-            ->where('page', '[a-z0-9]+(?:-[a-z0-9]+)*')
-            ->name('pages.show');
     });
+
+// Keep last: legal and content pages live at the root (e.g. /privacy-notice).
+Route::get('{page:slug}', PageController::class)
+    ->where('page', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('pages.show');
