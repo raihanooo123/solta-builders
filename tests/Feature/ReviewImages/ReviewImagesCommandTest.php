@@ -11,6 +11,7 @@ use App\Models\Service;
 use App\Support\Launch\LaunchCheck;
 use App\Support\ReviewImages\ReviewImages;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -222,4 +223,37 @@ test('downloaded files are ignored by git', function () {
 
         expect($process->getExitCode())->toBe(0, "{$path} is not ignored by git");
     }
+});
+
+test('--limit keeps a run within the request budget, in priority order, and lists what is left', function () {
+    Queue::fake();
+    config(['solta.show_demo_data' => true]);
+    fakeUnsplash();
+    $service = Service::factory()->create(['name' => 'Extensions', 'slug' => 'extensions']);
+    $bedford = Area::factory()->create(['name' => 'Bedford']); // created first, seeded last
+    $luton = Area::factory()->create(['name' => 'Luton']);
+    $project = Project::factory()->for($service)->create(['is_demo' => true, 'title' => 'Rear extension']);
+    $home = PageSection::factory()->create(['page' => 'home', 'type' => PageSectionType::Hero]);
+    $about = Page::factory()->create(['slug' => Page::ABOUT_SLUG]);
+
+    // Home, About, the service and Luton: a search plus a download call each.
+    expect(Artisan::call('solta:review-images', ['--seed' => true, '--limit' => 8]))->toBe(0)
+        ->and(Artisan::output())
+        ->toContain('8 API requests')
+        ->toContain('4 slots left for a later run')
+        ->toContain('Demo project cover: Rear extension')
+        ->toContain('Area: Bedford');
+
+    expect(Http::recorded(fn (Request $request) => str_starts_with($request->url(), 'https://api.unsplash.com/')))->toHaveCount(8)
+        ->and($home->fresh()?->background())->not->toBeNull()
+        ->and($about->fresh()?->getMedia('hero'))->toHaveCount(1)
+        ->and($service->fresh()?->getMedia('hero'))->toHaveCount(1)
+        ->and($luton->fresh()?->getMedia('hero'))->toHaveCount(1)
+        ->and($project->fresh()?->getMedia('cover'))->toHaveCount(0)
+        ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
+
+    // The next run carries on with the cover first.
+    $this->artisan('solta:review-images', ['--seed' => true, '--limit' => 2])->assertSuccessful();
+    expect($project->fresh()?->getMedia('cover'))->toHaveCount(1)
+        ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
 });

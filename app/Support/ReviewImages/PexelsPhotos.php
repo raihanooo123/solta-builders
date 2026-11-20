@@ -17,6 +17,25 @@ final class PexelsPhotos implements StockPhotoSource
 
     public function __construct(private string $apiKey) {}
 
+    private int $requests = 0;
+
+    private ?int $remaining = null;
+
+    public function requestsMade(): int
+    {
+        return $this->requests;
+    }
+
+    public function requestsRemaining(): ?int
+    {
+        return $this->remaining;
+    }
+
+    public function downloadCost(): int
+    {
+        return 0;
+    }
+
     public function name(): string
     {
         return 'Pexels';
@@ -77,6 +96,10 @@ final class PexelsPhotos implements StockPhotoSource
 
     private function guard(Response $response): void
     {
+        $this->requests++;
+        $header = $response->header('X-Ratelimit-Remaining');
+        $this->remaining = is_numeric($header) ? (int) $header : $this->remaining;
+
         if ($response->status() === 429) {
             throw new RateLimited('Pexels rate limit reached (200 requests an hour).');
         }

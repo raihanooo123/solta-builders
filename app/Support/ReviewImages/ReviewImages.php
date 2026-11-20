@@ -52,8 +52,16 @@ final class ReviewImages
 
     private const string TEMP_DIRECTORY = 'app/review-images';
 
+    /** The area seeded first (with the home hero, About and services). */
+    private const string FIRST_AREA = 'Luton';
+
+    /** Demo project covers seeded in the first batch. */
+    private const int FIRST_COVERS = 4;
+
     /** @var array<string, list<StockPhoto>> */
     private array $searches = [];
+
+    private ?int $limit = null;
 
     /** @var array<string, bool> photo IDs already used (none twice) */
     private array $usedIds = [];
@@ -78,13 +86,15 @@ final class ReviewImages
     }
 
     /**
-     * Fill every empty slot. Slots that already have an image (review or
-     * real) are left alone, so a run stopped by a rate limit can continue.
+     * Fill empty slots in priority order (home hero, About, services, Luton,
+     * four demo project covers, then the rest). Slots that already have an
+     * image (review or real) are left alone, so later runs carry on. With a
+     * limit, the run stops before making more API requests than that.
      *
      * @param  Closure(string): void  $report
-     * @return array{added: int, skipped: int, missing: int}
+     * @return array{added: int, skipped: int, missing: int, left: list<string>, requests: int}
      */
-    public function seed(Closure $report): array
+    public function seed(Closure $report, ?int $limit = null): array
     {
         if (app()->isProduction()) {
             throw new RuntimeException('Review images are for local review only and cannot be added in production.');
@@ -92,18 +102,33 @@ final class ReviewImages
 
         $directory = storage_path(self::TEMP_DIRECTORY);
         File::ensureDirectoryExists($directory);
+        $this->limit = $limit;
         $this->usedIds = self::existing()->mapWithKeys(fn (Media $media): array => [(string) $media->getCustomProperty('photo_id') => true])->all();
-        $counts = ['added' => 0, 'skipped' => 0, 'missing' => 0];
+        $counts = ['added' => 0, 'skipped' => 0, 'missing' => 0, 'left' => [], 'requests' => 0];
+        $slots = $this->slots();
 
         try {
-            foreach ($this->slots() as $slot) {
+            foreach ($slots as $index => $slot) {
                 if (($slot['filled'])()) {
                     $counts['skipped']++;
 
                     continue;
                 }
 
-                $photo = $this->pick($slot['queries'], $slot['minWidth']);
+                try {
+                    $photo = $this->pick($slot['queries'], $slot['minWidth']);
+
+                    if ($photo !== null) {
+                        $this->spend($this->source->downloadCost());
+                    }
+                } catch (BudgetReached) {
+                    $counts['left'] = array_values(array_map(
+                        fn (array $remaining): string => $remaining['label'],
+                        array_filter(array_slice($slots, $index), fn (array $remaining): bool => ! ($remaining['filled'])()),
+                    ));
+
+                    break;
+                }
 
                 if ($photo === null) {
                     $counts['missing']++;
@@ -117,14 +142,35 @@ final class ReviewImages
                 ($slot['attach'])($path, $photo, $alt);
                 $this->usedIds[$photo->id] = true;
                 $counts['added']++;
-                $report("  {$slot['label']}: {$photo->photographer} ({$photo->provider})");
+                $report("  {$slot['label']}: \"{$alt}\" by {$photo->photographer}, {$photo->pageUrl}");
             }
         } finally {
+            $counts['requests'] = $this->source->requestsMade();
             File::deleteDirectory($directory);
             PublicCache::flush();
         }
 
         return $counts;
+    }
+
+    /**
+     * Stop before a request would go over the run's limit, or over what the
+     * API says is left this hour.
+     *
+     * @throws BudgetReached
+     */
+    private function spend(int $requests): void
+    {
+        if ($requests === 0) {
+            return;
+        }
+
+        $made = $this->source->requestsMade();
+        $remaining = $this->source->requestsRemaining();
+
+        if (($this->limit !== null && $made + $requests > $this->limit) || ($remaining !== null && $remaining < $requests)) {
+            throw new BudgetReached;
+        }
     }
 
     /**
@@ -160,7 +206,7 @@ final class ReviewImages
     }
 
     /**
-     * @return list<array{label: string, subject: string, queries: list<string>, minWidth: int, filled: Closure(): bool, attach: Closure(string, StockPhoto, string): void}>
+     * @return list<array{priority: int, label: string, subject: string, queries: list<string>, minWidth: int, filled: Closure(): bool, attach: Closure(string, StockPhoto, string): void}>
      */
     private function slots(): array
     {
@@ -170,6 +216,7 @@ final class ReviewImages
 
         if ($home !== null) {
             $slots[] = [
+                'priority' => 0,
                 'label' => 'Home hero',
                 'subject' => 'Modern house extension',
                 'queries' => ['modern house extension architecture', 'loft conversion interior architecture'],
@@ -184,7 +231,7 @@ final class ReviewImages
         }
 
         foreach (Service::query()->orderBy('sort_order')->orderBy('name')->get() as $service) {
-            $slots[] = $this->heroSlot("Service: {$service->name}", $service, $service->name, self::SERVICE_QUERIES[$service->slug] ?? ["{$service->name} building work"]);
+            $slots[] = ['priority' => 2] + $this->heroSlot("Service: {$service->name}", $service, $service->name, self::SERVICE_QUERIES[$service->slug] ?? ["{$service->name} building work"]);
         }
 
         foreach (Area::query()->with('parent')->orderBy('type')->orderBy('name')->get() as $area) {
@@ -194,31 +241,34 @@ final class ReviewImages
                 AreaType::County => ["{$area->name} countryside England", "{$area->name} England"],
                 default => ["{$area->name} skyline", "{$area->name} England"],
             };
-            $slots[] = $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries);
+            $slots[] = ['priority' => $area->name === self::FIRST_AREA ? 3 : 8] + $this->heroSlot("Area: {$area->name}", $area, "View of {$area->name}", $queries);
         }
 
         $about = Page::query()->where('slug', Page::ABOUT_SLUG)->first();
 
         if ($about !== null) {
-            $slots[] = $this->heroSlot('About page', $about, 'Building tools and plans on a workbench', ['construction tools blueprints', 'building plans tools materials']);
+            $slots[] = ['priority' => 1] + $this->heroSlot('About page', $about, 'Building tools and plans on a workbench', ['construction tools blueprints', 'building plans tools materials']);
         }
 
-        foreach (Project::query()->withoutGlobalScopes()->where('is_demo', true)->with('service')->get() as $project) {
+        foreach (Project::query()->withoutGlobalScopes()->where('is_demo', true)->with('service')->orderBy('id')->get()->values() as $position => $project) {
             $subject = $project->service->name ?? $project->title;
             $queries = [$project->title, "{$subject} finished"];
 
-            $slots[] = $this->plainSlot("Demo project cover: {$project->title}", $project, 'cover', $project->title, $queries);
+            $slots[] = ['priority' => $position < self::FIRST_COVERS ? 4 : 5] + $this->plainSlot("Demo project cover: {$project->title}", $project, 'cover', $project->title, $queries);
 
             foreach ([1, 2] as $number) {
-                $slots[] = $this->plainSlot("Demo project gallery {$number}: {$project->title}", $project, 'gallery', $project->title, $queries, slot: $number);
+                $slots[] = ['priority' => 6] + $this->plainSlot("Demo project gallery {$number}: {$project->title}", $project, 'gallery', $project->title, $queries, slot: $number);
             }
         }
 
         foreach (ProjectComparison::query()->withoutGlobalScopes()->where('is_demo', true)->with('project.service')->get() as $comparison) {
             $subject = $comparison->project->service->name ?? $comparison->caption ?? 'Renovation';
-            $slots[] = $this->plainSlot("Demo before: {$comparison->caption}", $comparison, 'before', "{$subject} before work", ["{$subject} before renovation", 'old room before renovation']);
-            $slots[] = $this->plainSlot("Demo after: {$comparison->caption}", $comparison, 'after', "{$subject} after work", ["{$subject} after renovation", "modern {$subject}"]);
+            $slots[] = ['priority' => 7] + $this->plainSlot("Demo before: {$comparison->caption}", $comparison, 'before', "{$subject} before work", ["{$subject} before renovation", 'old room before renovation']);
+            $slots[] = ['priority' => 7] + $this->plainSlot("Demo after: {$comparison->caption}", $comparison, 'after', "{$subject} after work", ["{$subject} after renovation", "modern {$subject}"]);
         }
+
+        // Stable sort: priority first, then the order above.
+        usort($slots, fn (array $a, array $b): int => $a['priority'] <=> $b['priority']);
 
         return $slots;
     }
@@ -280,11 +330,16 @@ final class ReviewImages
      * The first unused photo, wide enough, from the first query with one.
      *
      * @param  list<string>  $queries
+     *
+     * @throws BudgetReached
      */
     private function pick(array $queries, int $minWidth): ?StockPhoto
     {
         foreach ($queries as $query) {
-            $this->searches[$query] ??= $this->source->search($query);
+            if (! isset($this->searches[$query])) {
+                $this->spend(1 + $this->source->downloadCost());
+                $this->searches[$query] = $this->source->search($query);
+            }
 
             foreach ($this->searches[$query] as $photo) {
                 if (! isset($this->usedIds[$photo->id]) && $photo->width >= $minWidth) {

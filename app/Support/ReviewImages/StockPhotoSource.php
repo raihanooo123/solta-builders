@@ -6,6 +6,15 @@ interface StockPhotoSource
 {
     public function name(): string;
 
+    /** API requests made so far (image file downloads don't count). */
+    public function requestsMade(): int;
+
+    /** Requests left this hour, as last reported by the API (null if unknown). */
+    public function requestsRemaining(): ?int;
+
+    /** API requests a download costs besides the file itself (Unsplash: 1, the tracking call). */
+    public function downloadCost(): int;
+
     /**
      * Landscape photos for a search, best matches first.
      *

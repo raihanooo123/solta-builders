@@ -20,6 +20,25 @@ final class UnsplashPhotos implements StockPhotoSource
 
     public function __construct(private string $accessKey) {}
 
+    private int $requests = 0;
+
+    private ?int $remaining = null;
+
+    public function requestsMade(): int
+    {
+        return $this->requests;
+    }
+
+    public function requestsRemaining(): ?int
+    {
+        return $this->remaining;
+    }
+
+    public function downloadCost(): int
+    {
+        return 1;
+    }
+
     public function name(): string
     {
         return 'Unsplash';
@@ -90,6 +109,10 @@ final class UnsplashPhotos implements StockPhotoSource
 
     private function guard(Response $response): void
     {
+        $this->requests++;
+        $header = $response->header('X-Ratelimit-Remaining');
+        $this->remaining = is_numeric($header) ? (int) $header : $this->remaining;
+
         if ($response->status() === 429 || ($response->status() === 403 && str_contains(strtolower($response->body()), 'rate limit'))) {
             throw new RateLimited('Unsplash rate limit reached (demo keys allow 50 requests an hour).');
         }
