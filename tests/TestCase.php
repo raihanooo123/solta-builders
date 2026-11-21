@@ -36,5 +36,8 @@ abstract class TestCase extends BaseTestCase
 
         // Tests never reach real services (postcodes.io, Cloudflare): fake them.
         Http::preventStrayRequests();
+
+        // Review-image rejections from tests never touch the real list in storage.
+        config(['solta.review_images_rejected_file' => sys_get_temp_dir().'/solta-rejected-'.getmypid().'-'.uniqid().'.json']);
     }
 }

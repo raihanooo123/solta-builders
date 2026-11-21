@@ -54,7 +54,7 @@ class PageSection extends Model implements HasMedia
     public const array DRAFT_FIELDS = ['eyebrow', 'heading', 'intro', 'items', 'teaser_heading'];
 
     /** Rendition widths for the hero background. */
-    public const array BACKGROUND_WIDTHS = [640, 960, 1280, 1600, 1920];
+    public const array BACKGROUND_WIDTHS = [480, 640, 960, 1280, 1600, 1920];
 
     /**
      * @return array<string, string>

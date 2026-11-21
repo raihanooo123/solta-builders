@@ -26,7 +26,7 @@ class HomeController extends Controller
             return [
                 'sections' => array_map(fn ($section): array => $section->toArray(), $sections),
                 'jsonLd' => $structuredData->forHome($sections),
-                'preload' => $background ? [['srcset' => $background->srcset, 'sizes' => '100vw', 'media' => null]] : [],
+                'preload' => $background?->preloads() ?? [],
             ];
         });
 
