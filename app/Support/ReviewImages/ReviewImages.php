@@ -231,7 +231,7 @@ final class ReviewImages
     }
 
     /**
-     * @return list<array{priority: int, label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}>
+     * @return list<array{priority: int, label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, target: Closure(): ?Media, attach: Closure(string, StockPhoto, string): void}>
      */
     private function slots(): array
     {
@@ -248,7 +248,7 @@ final class ReviewImages
                 'mention' => [],
                 'minWidth' => self::HERO_WIDTH,
                 'filled' => fn (): bool => $home->fresh()?->getFirstMedia(PageSection::BACKGROUND) !== null,
-                'clear' => fn (): bool => $this->deleteIfReview($home->fresh()?->getFirstMedia(PageSection::BACKGROUND)),
+                'target' => fn (): ?Media => $home->fresh()?->getFirstMedia(PageSection::BACKGROUND),
                 'attach' => function (string $path, StockPhoto $photo) use ($home): void {
                     // Decorative background: no alt text (see the home hero).
                     $media = $home->attachBackground($path, $photo->credit());
@@ -313,7 +313,7 @@ final class ReviewImages
      * @param  Service|Area|Page  $model
      * @param  list<string>  $queries
      * @param  list<string>  $mention  the photo's description or tags must name one of these (area photos)
-     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, target: Closure(): ?Media, attach: Closure(string, StockPhoto, string): void}
      */
     private function heroSlot(string $label, HasMedia $model, string $subject, array $queries, array $mention = []): array
     {
@@ -323,13 +323,8 @@ final class ReviewImages
             'queries' => $queries,
             'mention' => $mention,
             'minWidth' => self::HERO_WIDTH,
-            'filled' => fn (): bool => $model->getMedia('hero')->isNotEmpty(),
-            'clear' => function () use ($model): bool {
-                $cleared = $this->deleteIfReview($model->getFirstMedia('hero'));
-                $model->unsetRelation('media');
-
-                return $cleared;
-            },
+            'filled' => fn (): bool => $model->fresh()?->getMedia('hero')->isNotEmpty() === true,
+            'target' => fn (): ?Media => $model->fresh()?->getFirstMedia('hero'),
             'attach' => function (string $path, StockPhoto $photo, string $alt) use ($model): void {
                 $media = $model->attachHeroImage($path, $photo->credit(), $alt, isOwnWork: false);
                 self::flag($media, $photo);
@@ -340,7 +335,7 @@ final class ReviewImages
 
     /**
      * @param  list<string>  $queries
-     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, target: Closure(): ?Media, attach: Closure(string, StockPhoto, string): void}
      */
     private function plainSlot(string $label, Project|ProjectComparison $model, string $collection, string $subject, array $queries, int $slot = 1): array
     {
@@ -351,7 +346,7 @@ final class ReviewImages
             'mention' => [],
             'minWidth' => self::CARD_WIDTH,
             'filled' => fn (): bool => $model->fresh()?->getMedia($collection)->count() >= $slot,
-            'clear' => fn (): bool => $this->deleteIfReview($model->fresh()?->getMedia($collection)->get($slot - 1)),
+            'target' => fn (): ?Media => $model->fresh()?->getMedia($collection)->get($slot - 1),
             'attach' => function (string $path, StockPhoto $photo, string $alt) use ($model, $collection): void {
                 $media = $model->addMedia($path)
                     ->withCustomProperties(['source' => $photo->credit(), 'alt' => $alt, 'is_own_work' => false])
@@ -410,17 +405,29 @@ final class ReviewImages
      */
     public function clearSlots(array $labels): array
     {
-        $cleared = [];
+        // Find every image first, then delete: slots in a collection are
+        // numbered by position, so deleting as we go would shift the rest.
+        $targets = [];
 
         foreach ($this->slots() as $slot) {
             foreach ($labels as $label) {
                 if ($label !== '' && str_contains(strtolower($slot['label']), strtolower($label))) {
-                    if (($slot['clear'])()) {
-                        $cleared[] = $slot['label'];
+                    $media = ($slot['target'])();
+
+                    if ($media !== null && $media->getCustomProperty(self::FLAG) === true) {
+                        $targets[$media->id] = [$slot['label'], $media];
                     }
 
                     break;
                 }
+            }
+        }
+
+        $cleared = [];
+
+        foreach ($targets as [$label, $media]) {
+            if ($this->deleteIfReview($media)) {
+                $cleared[] = $label;
             }
         }
 
@@ -431,7 +438,7 @@ final class ReviewImages
 
     /**
      * @param  list<string>  $queries
-     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, clear: Closure(): bool, attach: Closure(string, StockPhoto, string): void}
+     * @return array{label: string, subject: string, queries: list<string>, mention: list<string>, minWidth: int, filled: Closure(): bool, target: Closure(): ?Media, attach: Closure(string, StockPhoto, string): void}
      */
     private function inspirationSlot(Service $service, int $number, array $queries): array
     {
@@ -442,7 +449,7 @@ final class ReviewImages
             'mention' => [],
             'minWidth' => self::CARD_WIDTH,
             'filled' => fn (): bool => $service->fresh()?->getMedia('inspiration')->count() >= $number,
-            'clear' => fn (): bool => $this->deleteIfReview($service->fresh()?->getMedia('inspiration')->get($number - 1)),
+            'target' => fn (): ?Media => $service->fresh()?->getMedia('inspiration')->get($number - 1),
             'attach' => function (string $path, StockPhoto $photo, string $alt) use ($service): void {
                 $media = $service->addMedia($path)
                     ->withCustomProperties([

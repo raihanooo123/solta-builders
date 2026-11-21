@@ -303,3 +303,23 @@ test('area photos must name the place (or its county) in their description or ta
         ->and(ReviewImages::mentions($photo('Fields near Ampthill, Bedfordshire'), ['Luton', 'Bedfordshire']))->toBeTrue()
         ->and(ReviewImages::mentions($photo('Anything at all'), []))->toBeTrue();
 });
+
+test('--redo on several photos in one collection replaces exactly those photos', function () {
+    Queue::fake();
+    fakeUnsplash();
+    $service = Service::factory()->create(['name' => 'Loft Conversions', 'slug' => 'loft-conversions']);
+    $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+    $before = $service->fresh()?->getMedia('inspiration')->map(fn ($media) => $media->getCustomProperty('photo_id'))->all();
+
+    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Inspiration 1: Loft', 'Inspiration 2: Loft']])
+        ->expectsOutputToContain('2 review images cleared for replacement.')
+        ->assertSuccessful();
+
+    $after = $service->fresh()?->getMedia('inspiration')->map(fn ($media) => $media->getCustomProperty('photo_id'))->all();
+
+    // Photos 3 and 4 are untouched; 1 and 2 are gone and replaced.
+    expect($after)->toHaveCount(4)
+        ->and($after)->toContain($before[2], $before[3])
+        ->not->toContain($before[0])
+        ->not->toContain($before[1]);
+});
