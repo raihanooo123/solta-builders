@@ -54,3 +54,6 @@ yarn-error.log
 # Local review stock photos (solta:review-images): never committed. Media files
 # themselves live under storage/app/public, which is also ignored.
 /storage/app/review-images
+
+# Local database dumps (composer db:backup): personal data, never committed.
+/storage/backups

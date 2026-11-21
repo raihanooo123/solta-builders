@@ -24,11 +24,13 @@ use App\Models\User;
 use App\Policies\ContentPolicy;
 use App\Policies\LeadPolicy;
 use App\Policies\OwnerPolicy;
+use App\Support\Database\DatabaseBackup;
 use App\Support\PublicCache;
 use App\Support\Seo\SiteSeo;
 use App\Support\Ssr\SsrGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
@@ -97,6 +99,17 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureMorphMap();
         $this->configurePolicies();
+
+        // Local safety net: back up MySQL before migrate, seed, wipe or reset.
+        // If the backup fails, the exception stops the command from running.
+        Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            $backup = app(DatabaseBackup::class);
+
+            if ($backup->shouldBackUpBefore($event->command) && ! $event->input->hasParameterOption('--pretend')) {
+                $path = $backup->run('before '.$event->command);
+                $event->output->writeln('<info>Database backed up first:</info> '.str_replace(base_path().'/', '', $path));
+            }
+        });
 
         Event::listen(SettingsSaved::class, fn () => PublicCache::flush());
         Event::listen(ConversionHasBeenCompletedEvent::class, fn () => PublicCache::flush());
