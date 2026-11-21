@@ -62,6 +62,8 @@ final class ReviewImages
         'rubble', 'debris', 'demolition', 'demolished', 'ruin', 'ruins', 'abandoned', 'derelict', 'damaged', 'messy',
         // Daytime only: no night, festive or wintry shots.
         'night', 'nighttime', 'evening', 'dusk', 'sunset', 'dark', 'christmas', 'xmas', 'festive', 'snow', 'snowy', 'winter',
+        // Not work a local builder shows.
+        'mall', 'malls', 'escalator', 'escalators',
     ];
 
     /** Landmark searches for areas whose name alone matches loosely (by area name). */
@@ -85,8 +87,34 @@ final class ReviewImages
 
     private ?int $limit = null;
 
-    /** @var array<string, bool> photo IDs replaced with --redo: not chosen again this run */
+    /** @var array<string, bool> photo IDs replaced with --redo: never chosen again (persisted) */
     private array $rejectedIds = [];
+
+    /** Remembered across runs, so a replaced photo is never picked again. */
+    public static function rejectedFile(): string
+    {
+        return storage_path('app/review-images-rejected.json');
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    public static function rejected(): array
+    {
+        $ids = json_decode((string) @file_get_contents(self::rejectedFile()), true);
+
+        return is_array($ids) ? array_fill_keys(array_map('strval', $ids), true) : [];
+    }
+
+    /**
+     * @param  list<string>  $ids
+     */
+    public static function reject(array $ids): void
+    {
+        $all = array_keys([...self::rejected(), ...array_fill_keys($ids, true)]);
+        sort($all);
+        file_put_contents(self::rejectedFile(), json_encode($all, JSON_PRETTY_PRINT));
+    }
 
     /** @var array<string, bool> photo IDs already used (none twice) */
     private array $usedIds = [];
@@ -128,7 +156,7 @@ final class ReviewImages
         $directory = storage_path(self::TEMP_DIRECTORY);
         File::ensureDirectoryExists($directory);
         $this->limit = $limit;
-        $this->usedIds = [...$this->rejectedIds, ...self::existing()->mapWithKeys(fn (Media $media): array => [(string) $media->getCustomProperty('photo_id') => true])->all()];
+        $this->usedIds = [...self::rejected(), ...$this->rejectedIds, ...self::existing()->mapWithKeys(fn (Media $media): array => [(string) $media->getCustomProperty('photo_id') => true])->all()];
         $counts = ['added' => 0, 'skipped' => 0, 'missing' => 0, 'left' => [], 'requests' => 0];
         $slots = $this->slots();
 
@@ -430,6 +458,8 @@ final class ReviewImages
                 $cleared[] = $label;
             }
         }
+
+        self::reject(array_keys($this->rejectedIds));
 
         PublicCache::flush();
 

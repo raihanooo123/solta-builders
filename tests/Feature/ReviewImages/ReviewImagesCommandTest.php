@@ -323,3 +323,27 @@ test('--redo on several photos in one collection replaces exactly those photos',
         ->not->toContain($before[0])
         ->not->toContain($before[1]);
 });
+
+test('a photo replaced with --redo is never chosen again, even in later runs', function () {
+    Queue::fake();
+    fakeUnsplash();
+    $rejected = storage_path('app/review-images-rejected.json');
+    $backup = is_file($rejected) ? file_get_contents($rejected) : null;
+    @unlink($rejected);
+
+    try {
+        $service = Service::factory()->create(['name' => 'Brickwork', 'slug' => 'brickwork']);
+        $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+        $first = $service->fresh()?->heroImage()?->getCustomProperty('photo_id');
+
+        $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Service: Brickwork']])->assertSuccessful();
+        expect(json_decode((string) file_get_contents($rejected), true))->toContain($first);
+
+        // A fresh process forgets nothing: clearing by hand and seeding again skips it.
+        $service->fresh()?->getFirstMedia('hero')?->delete();
+        $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+        expect($service->fresh()?->heroImage()?->getCustomProperty('photo_id'))->not->toBe($first);
+    } finally {
+        $backup === null ? @unlink($rejected) : file_put_contents($rejected, $backup);
+    }
+});
