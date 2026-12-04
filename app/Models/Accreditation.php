@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\AccreditationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,7 +29,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 class Accreditation extends Model implements HasMedia
 {
     /** @use HasFactory<AccreditationFactory> */
-    use FlushesPublicCache, HasFactory, HasSlug, InteractsWithMedia, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasSlug, InteractsWithMedia, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

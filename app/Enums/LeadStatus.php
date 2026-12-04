@@ -43,4 +43,10 @@ enum LeadStatus: string implements HasColor, HasLabel
     {
         return ! in_array($this, [self::Won, self::Lost, self::Spam], true);
     }
+
+    /** Won, lost or spam: the lead's closing date is set. */
+    public function isClosed(): bool
+    {
+        return in_array($this, [self::Won, self::Lost, self::Spam], true);
+    }
 }

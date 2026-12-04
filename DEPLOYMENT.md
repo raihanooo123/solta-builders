@@ -82,7 +82,14 @@ php artisan queue:restart            # and restart the SSR process
 php artisan solta:launch-check       # must pass before going live
 ```
 
-## 8. Search engines, analytics and cookies
+## 8. Admin, scheduler and retention
+
+- Scheduler (lead retention runs daily at 03:15): add the cron entry `* * * * * cd /path/to/site && php artisan schedule:run >> /dev/null 2>&1`.
+- The queue worker (section 3) also delivers the admin's new-lead notifications.
+- First admin: `php artisan solta:create-owner`. Every admin must set up two-factor sign-in (authenticator app) at first sign-in and keep the recovery codes; the launch check blocks while anyone has it off. Add editors in the admin under Settings → Users.
+- Retention periods (Site settings → Retention: spam 30 days, lost 24 months, won 6 years by default) must be stated in the privacy notice.
+
+## 9. Search engines, analytics and cookies
 
 - Set `APP_ENV=production`. Any other value sends `X-Robots-Tag: noindex, nofollow` on every response and serves a `robots.txt` that blocks everything, so a staging site is never indexed.
 - Do not create `public/robots.txt`: the web server would serve it instead of the generated one (the launch check blocks it).
@@ -91,7 +98,7 @@ php artisan solta:launch-check       # must pass before going live
 - Analytics (optional, cookieless): set the provider (Plausible or Fathom) and the site domain or ID in Site settings. The script loads in production only. Create goals named exactly `Quote submitted` and `Estimate calculated`. Name the provider in the privacy notice and cookie policy (the launch check warns otherwise).
 - Cookie banner: appears only when an optional category is switched on (currently only "Campaign tracking", Site settings `attribution_consent_enabled`). The cookie policy must then describe `solta_consent` and `solta_attribution`.
 
-## 9. Content and legal (before launch; the launch check lists what is missing)
+## 10. Content and legal (before launch; the launch check lists what is missing)
 
 - [ ] Privacy notice (build step 9) names the processors: **postcodes.io** (postcode lookup for
       the coverage checker; the postcode is sent to it), **Cloudflare** (Turnstile spam check,

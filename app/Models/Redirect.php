@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
+use App\Models\Concerns\RecordsAdminActivity;
 use App\Support\Redirects\RedirectRules;
 use Carbon\CarbonImmutable;
 use Database\Factories\RedirectFactory;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Model;
 class Redirect extends Model
 {
     /** @use HasFactory<RedirectFactory> */
-    use FlushesPublicCache, HasFactory;
+    use FlushesPublicCache, HasFactory, RecordsAdminActivity;
 
     public const array STATUS_CODES = [301, 302, 410];
 

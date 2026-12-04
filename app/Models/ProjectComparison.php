@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\ProjectComparisonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Spatie\MediaLibrary\HasMedia;
 class ProjectComparison extends Model implements HasMedia
 {
     /** @use HasFactory<ProjectComparisonFactory> */
-    use FlushesPublicCache, HasFactory, InteractsWithImageMedia, IsDemoContent;
+    use FlushesPublicCache, HasFactory, InteractsWithImageMedia, IsDemoContent, RecordsAdminActivity;
 
     public function registerMediaCollections(): void
     {

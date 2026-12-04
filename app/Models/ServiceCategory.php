@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\ServiceCategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ServiceCategory extends Model
 {
     /** @use HasFactory<ServiceCategoryFactory> */
-    use FlushesPublicCache, HasFactory, HasSlug, IsDemoContent;
+    use FlushesPublicCache, HasFactory, HasSlug, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

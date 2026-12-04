@@ -6,6 +6,7 @@ use App\Enums\PageSectionType;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasFaqs;
 use App\Models\Concerns\HasSeoMeta;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\PageSectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,7 +43,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class PageSection extends Model implements HasMedia
 {
     /** @use HasFactory<PageSectionFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, InteractsWithMedia;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasSeoMeta, InteractsWithMedia, RecordsAdminActivity;
 
     public const string BACKGROUND = 'background';
 

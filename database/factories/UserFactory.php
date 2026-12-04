@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -46,10 +47,34 @@ class UserFactory extends Factory
     /**
      * Allowed into the Filament admin regardless of email domain.
      */
+    /** A flagged admin with the owner role (full access). */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
+            'role' => UserRole::Owner,
+        ]);
+    }
+
+    public function owner(): static
+    {
+        return $this->admin();
+    }
+
+    /** A flagged admin with the editor role (content only). */
+    public function editor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'role' => UserRole::Editor,
+        ]);
+    }
+
+    /** Two-factor sign-in set up (a known test secret). */
+    public function withTwoFactor(string $secret = 'JBSWY3DPEHPK3PXP'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'app_authentication_secret' => $secret,
         ]);
     }
 }

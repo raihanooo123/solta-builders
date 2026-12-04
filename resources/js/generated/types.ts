@@ -359,4 +359,5 @@ accreditations: TrustAccreditationData[],
 insurance: TrustInsuranceData[],
 coverageLabel: string,
 };
+export type UserRole = 'owner' | 'editor';
 export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';

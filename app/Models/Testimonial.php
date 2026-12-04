@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TestimonialSource;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
 use Database\Factories\TestimonialFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Testimonial extends Model
 {
     /** @use HasFactory<TestimonialFactory> */
-    use FlushesPublicCache, HasFactory, IsDemoContent;
+    use FlushesPublicCache, HasFactory, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>

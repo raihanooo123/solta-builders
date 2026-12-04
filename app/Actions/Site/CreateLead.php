@@ -9,6 +9,7 @@ use App\Mail\LeadReceived;
 use App\Models\Lead;
 use App\Models\Page;
 use App\Settings\SiteSettings;
+use App\Support\Admin\NewLeadAlert;
 use App\Support\Consent\Consent;
 use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
@@ -85,6 +86,8 @@ class CreateLead
         }
 
         Mail::to($lead->email, $lead->name)->queue((new LeadConfirmation($lead))->afterCommit());
+
+        NewLeadAlert::send($lead);
 
         return $lead;
     }

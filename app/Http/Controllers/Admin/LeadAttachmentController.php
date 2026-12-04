@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\User;
+use App\Support\Admin\ActivityLog;
 use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,9 +13,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Downloads a lead attachment from the private disk. Requires both a valid,
- * unexpired signed URL (from the new-lead email) and a signed-in admin; anyone
- * else is sent to the admin login, then back here.
+ * Downloads a lead attachment from the private disk. Requires a valid,
+ * unexpired signed URL (from the new-lead email) and a signed-in owner with
+ * two-factor sign-in set up; guests are sent to the admin login, then back
+ * here. Each download is recorded in the activity log.
  */
 class LeadAttachmentController extends Controller
 {
@@ -30,7 +32,10 @@ class LeadAttachmentController extends Controller
             return redirect()->guest($panel->getLoginUrl());
         }
 
-        abort_unless($user->canAccessPanel($panel), 403);
+        // Leads are owner-only (editors get 403), and two-factor sign-in is required.
+        abort_unless($user->canAccessPanel($panel) && $user->can('view', $media->model) && $user->hasTwoFactorEnabled(), 403);
+
+        ActivityLog::record('downloaded attachment', $media->model, ['file' => $media->id]);
 
         $response = response()->download(
             $media->getPath(),

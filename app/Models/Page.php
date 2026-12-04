@@ -10,6 +10,7 @@ use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
+use App\Models\Concerns\RecordsAdminActivity;
 use App\Models\Concerns\RedirectsOldSlug;
 use Carbon\CarbonImmutable;
 use Database\Factories\PageFactory;
@@ -35,7 +36,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Page extends Model implements HasMedia
 {
     /** @use HasFactory<PageFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RedirectsOldSlug;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RecordsAdminActivity, RedirectsOldSlug;
 
     use InteractsWithImageMedia {
         registerMediaConversions as registerStandardConversions;

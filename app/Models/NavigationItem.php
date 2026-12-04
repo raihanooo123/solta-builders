@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\NavigationLinkType;
 use App\Enums\NavigationLocation;
 use App\Models\Concerns\FlushesPublicCache;
+use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\NavigationItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,7 +39,7 @@ use Illuminate\Support\Str;
 class NavigationItem extends Model
 {
     /** @use HasFactory<NavigationItemFactory> */
-    use FlushesPublicCache, HasFactory;
+    use FlushesPublicCache, HasFactory, RecordsAdminActivity;
 
     /**
      * Named routes an editor may link to: public pages that take no parameters.
