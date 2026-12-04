@@ -8,11 +8,10 @@ use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PageController;
-use App\Http\Controllers\Site\PlaceholderPageController;
+use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\QuoteController;
 use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\ServiceController;
-use App\Http\Middleware\PlaceholderPage;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -41,17 +40,8 @@ Route::get('contact', ContactController::class)->name('contact');
 // Lead files from the new-lead email: signed link plus a signed-in admin.
 Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');
 
-/*
-| Placeholder pages: real URLs for the menus, served as noindex placeholders
-| (and 404 in production) until each page is built. Move a route out of this
-| group when its real controller replaces the placeholder.
-*/
-Route::middleware(PlaceholderPage::class)
-    ->controller(PlaceholderPageController::class)
-    ->group(function (): void {
-        Route::get('projects', 'projects')->name('projects.index');
-        Route::get('projects/{project:slug}', 'project')->name('projects.show');
-    });
+Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
 
 // Keep last: legal and content pages live at the root (e.g. /privacy-notice).
 Route::get('{page:slug}', PageController::class)

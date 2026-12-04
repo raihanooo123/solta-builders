@@ -27,6 +27,7 @@ use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Markdown;
+use App\Support\Portfolio\Portfolio;
 
 /**
  * An area page: hero and main text from the area, then the enabled sections of
@@ -147,11 +148,12 @@ class BuildAreaPage
      */
     private function projects(PageSection $section, array $areaIds, ?string $eyebrow, string $heading, ?string $intro, int $limit): ?ProjectsSectionData
     {
-        if (Project::query()->published()->count() < max(1, $this->site->portfolio_min_projects)) {
+        // Real work only (examples live on /projects), once the portfolio minimum is met.
+        if (! app(Portfolio::class)->minimumMet()) {
             return null;
         }
 
-        $projects = Project::query()->published()->whereIn('area_id', $areaIds)->with(['service', 'media'])
+        $projects = Project::query()->realWork()->whereIn('area_id', $areaIds)->with(['service', 'media'])
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('completed_on')->limit($limit)->get()
             ->map(fn (Project $project) => Cards::project($project))->all();
 

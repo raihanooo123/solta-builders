@@ -19,6 +19,7 @@ export POSTCODES_IO_ENABLED=false
 export INERTIA_SSR_ENABLED=false
 export QUOTE_RATE_LIMIT=100        # every journey shares one IP
 export SOLTA_DEV_PREVIEW=1          # built assets, even if a Vite dev server is running
+export QUEUE_CONVERSIONS_BY_DEFAULT=false  # image renditions made at once (the queue is off)
 
 rm -f "$DB_DATABASE" && touch "$DB_DATABASE"
 php artisan migrate:fresh --seed --force --no-interaction > /dev/null
@@ -26,5 +27,19 @@ php artisan migrate:fresh --seed --force --no-interaction > /dev/null
 php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->estimator_enabled = true; $s->attribution_consent_enabled = true; $s->save(); App\Models\Redirect::create(["from_path" => "/old-extensions", "to_path" => "/services/house-extensions"]); App\Models\Redirect::create(["from_path" => "/old-offer", "status_code" => 410]);' > /dev/null
 # Admin journey: an owner with a known authenticator secret, and one new lead.
 php artisan tinker --execute '$u = new App\Models\User; $u->forceFill(["name" => "E2E Owner", "email" => "owner@e2e.test", "password" => "e2e-password-123", "is_admin" => true, "role" => "owner", "app_authentication_secret" => "JBSWY3DPEHPK3PXP"])->save(); App\Models\Lead::factory()->create(["reference" => "SB-E2E-0001", "name" => "Admin Journey"]);' > /dev/null
+# Portfolio journey: the grid on (two earlier-work demo projects meet a minimum
+# of 2), generated test images on one project and two inspiration photos.
+php artisan tinker --execute '
+$png = function (array $rgb): string { $i = imagecreatetruecolor(1600, 1200); imagefill($i, 0, 0, imagecolorallocate($i, ...$rgb)); $p = tempnam(sys_get_temp_dir(), "e2e").".png"; imagepng($i, $p); return $p; };
+$s = app(App\Settings\SiteSettings::class); $s->portfolio_min_projects = 2; $s->save();
+$project = App\Models\Project::query()->where("slug", "demo-single-storey-rear-extension-with-roof-lights")->firstOrFail();
+$project->addMedia($png([90, 110, 120]))->withCustomProperties(["alt" => "Test cover", "source" => "Generated test image"])->toMediaCollection("cover");
+foreach ([[150, 130, 110], [110, 150, 130]] as $n => $rgb) { $project->addMedia($png($rgb))->withCustomProperties(["alt" => "Test photo ".($n + 2), "caption" => "Test caption ".($n + 2), "source" => "Generated test image"])->toMediaCollection("gallery"); }
+$pair = $project->comparisons()->firstOrFail();
+$pair->addMedia($png([60, 60, 60]))->withCustomProperties(["alt" => "Before test"])->toMediaCollection("before");
+$pair->addMedia($png([200, 200, 200]))->withCustomProperties(["alt" => "After test"])->toMediaCollection("after");
+$service = App\Models\Service::query()->where("slug", "kitchen-renovations")->firstOrFail();
+foreach ([1, 2] as $n) { $service->addMedia($png([180, 170, 150]))->withCustomProperties(["alt" => "Test kitchen $n", "caption" => "Test kitchen $n", "credit" => "Test Photographer", "source" => "Generated test image"])->toMediaCollection("inspiration"); }
+' > /dev/null
 php artisan cache:clear > /dev/null
 exec php artisan serve --host=127.0.0.1 --port=8400 --no-reload

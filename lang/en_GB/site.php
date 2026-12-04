@@ -131,6 +131,61 @@ return [
         'checker_label' => 'Your postcode',
     ],
 
+    'portfolio' => [
+        'breadcrumb' => 'Projects',
+        'heading' => 'Recent projects',
+        'examples_heading' => 'Project types we deliver',
+        'all_services' => 'All services',
+        'all_areas' => 'All areas',
+        'filter_service' => 'Service',
+        'filter_area' => 'Area',
+        'clear' => 'Clear filters',
+        'results' => '{0} No projects|{1} :count project|[2,*] :count projects',
+        'none' => 'No projects match these filters yet.',
+        'view' => 'View project',
+        'gallery' => 'Photos',
+        'open_photo' => 'Open photo :number of :total',
+        'compare' => 'Before and after',
+        'compare_label' => 'Before and after comparison: slide to compare',
+        'compare_value' => ':percent% after shown',
+        'before' => 'Before',
+        'after' => 'After',
+        'reviews' => 'What the customer said',
+        'weeks' => '{1} :count week|[2,*] :count weeks',
+        'facts' => [
+            'service' => 'Service',
+            'location' => 'Location',
+            'completed' => 'Completed',
+            'duration' => 'Duration',
+            'budget' => 'Budget',
+        ],
+        'story' => [
+            'brief' => 'The brief',
+            'challenge' => 'The challenge',
+            'solution' => 'What was done',
+            'approach' => 'How it is usually done',
+            'outcome' => 'The outcome',
+        ],
+    ],
+
+    'lightbox' => [
+        'Previous' => 'Previous photo',
+        'Next' => 'Next photo',
+        'Close' => 'Close',
+        'Lightbox' => 'Photo viewer',
+        'Photo gallery' => 'Photos',
+        'Carousel' => 'carousel',
+        'Slide' => 'photo',
+        'counter' => '{index} of {total}',
+    ],
+
+    'inspiration' => [
+        'notice' => 'Inspiration only: these photos show other people’s projects, not Solta Builders’ work.',
+        'credit' => 'Photo: :credit',
+        'previous' => 'Previous photos',
+        'next' => 'Next photos',
+    ],
+
     'pages' => [
         'last_reviewed' => 'Last reviewed :date',
         'contents' => 'On this page',
@@ -354,17 +409,6 @@ return [
             'finish' => 'finish',
             'extras' => 'extras',
             'extras.*' => 'extra',
-        ],
-    ],
-
-    'placeholder' => [
-        'eyebrow' => 'Coming soon',
-        'body' => 'This page is being built. In the meantime, call us or request a free quote.',
-        'titles' => [
-            'services' => 'Our services',
-            'areas' => 'Areas we cover',
-            'projects' => 'Our projects',
-            'quote' => 'Get a free quote',
         ],
     ],
 

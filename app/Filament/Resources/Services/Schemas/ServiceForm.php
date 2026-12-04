@@ -30,6 +30,8 @@ class ServiceForm
                 MarkdownEditor::make('body')->fileAttachments(false)->label('Main text')->columnSpanFull()
                     ->helperText('Markdown. "#" headings become H2. Required before launch.'),
                 TagsInput::make('included')->label('What’s included')->columnSpanFull()->splitKeys(['Enter']),
+                TextInput::make('inspiration_heading')->label('“Ideas & inspiration” heading')->maxLength(120)->columnSpanFull()
+                    ->helperText('E.g. "Ideas for your extension". Leave empty to use the template heading. Add the photos under Images → Ideas & inspiration.'),
             ]),
             Section::make('Visibility')->columns(4)->columnSpanFull()->components([
                 Toggle::make('is_published')->label('Published'),

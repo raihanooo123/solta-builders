@@ -36,6 +36,7 @@ use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Portfolio\Portfolio;
 use Illuminate\Support\Collection;
 
 /**
@@ -75,7 +76,8 @@ class BuildPageSections
                 PageSectionType::CtaBand => $this->ctaBand($section, $companyData),
                 PageSectionType::ContactDetails => $this->contactDetails($section, $companyData),
                 // Service-page template sections (built by BuildServicePage).
-                PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator => null,
+                PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
+                PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples => null,
             })
             ->filter()
             ->all());
@@ -239,22 +241,23 @@ class BuildPageSections
         );
     }
 
+    /**
+     * Home "Featured work": a bento strip of real work (featured first),
+     * shown only once the portfolio minimum is met.
+     */
     private function projects(PageSection $section): ?ProjectsSectionData
     {
-        $published = Project::query()->published();
-        $threshold = max(1, $this->site->portfolio_min_projects);
-
-        if (blank($section->heading) || $published->count() < $threshold) {
+        if (blank($section->heading) || ! app(Portfolio::class)->minimumMet()) {
             return null;
         }
 
         $projects = Project::query()
-            ->published()
+            ->realWork()
             ->with(['service', 'media'])
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderByDesc('completed_on')
-            ->limit(max(1, (int) $section->option('limit')))
+            ->limit(max(1, (int) ($section->option('limit') ?: 5)))
             ->get()
             ->map(fn (Project $project): ProjectCardData => Cards::project($project))
             ->all();
@@ -266,6 +269,7 @@ class BuildPageSections
             intro: $section->intro ?: null,
             projects: $projects,
             allHref: route('projects.index', absolute: false),
+            bento: $section->page === 'home',
         );
     }
 

@@ -10,6 +10,7 @@ use App\Enums\TestimonialSource;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Testimonial;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Card data shared by every page that lists services, projects or reviews,
@@ -47,7 +48,7 @@ final class Cards
             serviceName: $project->service?->name,
             badge: $project->type->publicBadge(),
             disclosure: $project->type->publicDisclosure(),
-            image: $media ? ImageData::card($media, alt: $project->title) : null,
+            image: $media ? self::projectImage($media, (string) ($media->getCustomProperty('alt') ?: $project->title)) : null,
         );
     }
 
@@ -62,5 +63,14 @@ final class Cards
             sourceUrl: $testimonial->source_url ?: null,
             reviewedOn: $testimonial->reviewed_on?->translatedFormat('F Y'),
         );
+    }
+
+    /**
+     * Project images: the width renditions (bento tiles, gallery, slider)
+     * once generated, else the 4:3 card. Sizes are set where they are shown.
+     */
+    public static function projectImage(Media $media, string $alt): ?ImageData
+    {
+        return ImageData::fromWidths($media, Project::PORTFOLIO_WIDTHS, $alt) ?? ImageData::card($media, $alt);
     }
 }

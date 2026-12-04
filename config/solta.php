@@ -82,4 +82,19 @@ return [
 
     'quote_rate_limit' => (int) env('QUOTE_RATE_LIMIT', 5),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Local database backups
+    |--------------------------------------------------------------------------
+    |
+    | `composer db:backup` (and, automatically, any migrate / seed / wipe /
+    | reset on a local MySQL database) dumps to this folder, keeping the
+    | newest ten. MYSQLDUMP_PATH overrides where mysqldump is found.
+    |
+    */
+
+    'db_backup_path' => storage_path('backups'),
+
+    'mysqldump_path' => (string) env('MYSQLDUMP_PATH', ''),
+
 ];

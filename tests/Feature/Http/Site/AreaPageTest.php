@@ -65,18 +65,21 @@ test('reviews come from the area, and a county page includes its towns', functio
         ->and(collect($countyReviews)->pluck('authorName')->sort()->values()->all())->toBe(['County customer', 'Town customer']);
 });
 
-test('projects include the towns below a county, keep their labels, and respect the portfolio minimum', function () {
+test('projects include the towns below a county, keep their labels, respect the minimum and never include examples', function () {
     app(SiteSettings::class)->fill(['portfolio_min_projects' => 2])->save();
+    Project::factory()->create(['area_id' => $this->town->id, 'type' => ProjectType::PriorTeam, 'title' => 'Earlier dormer']);
     Project::factory()->create(['area_id' => $this->town->id, 'type' => ProjectType::Example, 'title' => 'Example dormer']);
 
+    // Examples don't count towards the minimum.
     expect(collect(areaProps('hertfordshire')['sections'])->pluck('type'))->not->toContain('projects');
 
-    Project::factory()->create();
+    Project::factory()->create(['type' => ProjectType::Completed]);
     $projects = collect(areaProps('hertfordshire')['sections'])->firstWhere('type', 'projects');
 
     expect($projects['heading'])->toBe('Projects in Hertfordshire')
-        ->and($projects['projects'][0]['badge'])->toBe(ProjectType::Example->publicBadge())
-        ->and($projects['projects'][0]['disclosure'])->toBe(ProjectType::Example->publicDisclosure());
+        ->and(collect($projects['projects'])->pluck('title')->all())->toBe(['Earlier dormer'])
+        ->and($projects['projects'][0]['badge'])->toBe(ProjectType::PriorTeam->publicBadge())
+        ->and($projects['projects'][0]['disclosure'])->toBe(ProjectType::PriorTeam->publicDisclosure());
 });
 
 test('nearby areas list only areas with pages: the towns below, then neighbours', function () {

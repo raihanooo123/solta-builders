@@ -10,6 +10,7 @@ use App\Enums\AreaType;
 use App\Models\Area;
 use App\Models\Brand;
 use App\Models\Page;
+use App\Models\Project;
 use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\OpeningHours;
@@ -124,6 +125,32 @@ class StructuredData
         }
 
         return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * A project page: the business, the page (about the project) and breadcrumbs.
+     *
+     * @param  list<BreadcrumbData>  $breadcrumbs
+     * @return array<string, mixed>
+     */
+    public function forProject(Project $project, string $url, string $description, array $breadcrumbs): array
+    {
+        $cover = $project->getFirstMedia('cover');
+
+        return ['@context' => 'https://schema.org', '@graph' => [
+            $this->generalContractor(),
+            self::clean([
+                '@type' => 'WebPage',
+                '@id' => $url.'#webpage',
+                'url' => $url,
+                'name' => $project->title,
+                'description' => $description,
+                'inLanguage' => 'en-GB',
+                'about' => ['@id' => $this->siteUrl().'#organisation'],
+                'primaryImageOfPage' => $cover && $cover->hasGeneratedConversion('w1280') ? $cover->getFullUrl('w1280') : null,
+            ]),
+            $this->breadcrumbList($breadcrumbs),
+        ]];
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\FlushesPublicCache;
-use App\Models\Concerns\InteractsWithImageMedia;
+use App\Models\Concerns\HasPortfolioImages;
 use App\Models\Concerns\IsDemoContent;
 use App\Models\Concerns\RecordsAdminActivity;
 use Database\Factories\ProjectComparisonFactory;
@@ -20,7 +20,7 @@ use Spatie\MediaLibrary\HasMedia;
 class ProjectComparison extends Model implements HasMedia
 {
     /** @use HasFactory<ProjectComparisonFactory> */
-    use FlushesPublicCache, HasFactory, InteractsWithImageMedia, IsDemoContent, RecordsAdminActivity;
+    use FlushesPublicCache, HasFactory, HasPortfolioImages, IsDemoContent, RecordsAdminActivity;
 
     public function registerMediaCollections(): void
     {

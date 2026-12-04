@@ -76,6 +76,9 @@
         "types:check": [
             "phpstan analyse --memory-limit=1G"
         ],
+        "db:backup": [
+            "@php artisan solta:db-backup"
+        ],
         "test": [
             "@php artisan config:clear --ansi",
             "@lint:check",
@@ -134,6 +137,7 @@
     "prefer-stable": true,
     "scripts-descriptions": {
         "preview": "Production-like local run: built assets plus the standalone SSR server (no Vite dev server).",
-        "test:ssr": "Build the SSR bundle and check pages render on the server."
+        "test:ssr": "Build the SSR bundle and check pages render on the server.",
+        "db:backup": "Dump the local MySQL database to storage/backups (newest 10 kept). Also runs automatically before migrate, seed, wipe and reset."
     }
 }

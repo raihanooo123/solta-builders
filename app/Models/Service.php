@@ -37,7 +37,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * The hero image follows the rules in HasHeroImage.
  */
 #[Fillable([
-    'service_category_id', 'name', 'slug', 'menu_label', 'headline', 'icon', 'summary', 'intro', 'body', 'included',
+    'service_category_id', 'name', 'slug', 'menu_label', 'headline', 'icon', 'summary', 'intro', 'body', 'included', 'inspiration_heading',
     'show_in_menu', 'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Service extends Model implements HasMedia

@@ -242,7 +242,8 @@ test('--limit keeps a run within the request budget, in priority order, and list
     expect(Artisan::call('solta:review-images', ['--seed' => true, '--limit' => 8]))->toBe(0)
         ->and(Artisan::output())
         ->toContain('8 API requests')
-        ->toContain('4 slots left for a later run')
+        ->toContain('8 slots left for a later run')
+        ->toContain('Inspiration 1: Extensions')
         ->toContain('Demo project cover: Rear extension')
         ->toContain('Area: Bedford');
 
@@ -254,9 +255,10 @@ test('--limit keeps a run within the request budget, in priority order, and list
         ->and($project->fresh()?->getMedia('cover'))->toHaveCount(0)
         ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
 
-    // The next run carries on with the cover first.
+    // The next run carries on in priority order: the service's inspiration photos first.
     $this->artisan('solta:review-images', ['--seed' => true, '--limit' => 2])->assertSuccessful();
-    expect($project->fresh()?->getMedia('cover'))->toHaveCount(1)
+    expect($service->fresh()?->getMedia('inspiration'))->toHaveCount(1)
+        ->and($project->fresh()?->getMedia('cover'))->toHaveCount(0)
         ->and($bedford->fresh()?->getMedia('hero'))->toHaveCount(0);
 });
 
@@ -285,7 +287,7 @@ test('--redo replaces the review image in matching slots and never touches real 
     $real = $kitchens->fresh()?->getFirstMedia('hero');
     $real?->setCustomProperty('review_only', false)->save(); // stands in for a real, owner-supplied image
 
-    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Renovations']])
+    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Service: House Renovations']])
         ->expectsOutputToContain('1 review images cleared for replacement.')
         ->assertSuccessful();
 
@@ -300,4 +302,48 @@ test('area photos must name the place (or its county) in their description or ta
         ->and(ReviewImages::mentions($photo('Wardown House, Luton, on a sunny day'), ['Luton', 'Bedfordshire']))->toBeTrue()
         ->and(ReviewImages::mentions($photo('Fields near Ampthill, Bedfordshire'), ['Luton', 'Bedfordshire']))->toBeTrue()
         ->and(ReviewImages::mentions($photo('Anything at all'), []))->toBeTrue();
+});
+
+test('--redo on several photos in one collection replaces exactly those photos', function () {
+    Queue::fake();
+    fakeUnsplash();
+    $service = Service::factory()->create(['name' => 'Loft Conversions', 'slug' => 'loft-conversions']);
+    $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+    $before = $service->fresh()?->getMedia('inspiration')->map(fn ($media) => $media->getCustomProperty('photo_id'))->all();
+
+    $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Inspiration 1: Loft', 'Inspiration 2: Loft']])
+        ->expectsOutputToContain('2 review images cleared for replacement.')
+        ->assertSuccessful();
+
+    $after = $service->fresh()?->getMedia('inspiration')->map(fn ($media) => $media->getCustomProperty('photo_id'))->all();
+
+    // Photos 3 and 4 are untouched; 1 and 2 are gone and replaced.
+    expect($after)->toHaveCount(4)
+        ->and($after)->toContain($before[2], $before[3])
+        ->not->toContain($before[0])
+        ->not->toContain($before[1]);
+});
+
+test('a photo replaced with --redo is never chosen again, even in later runs', function () {
+    Queue::fake();
+    fakeUnsplash();
+    $rejected = storage_path('app/review-images-rejected.json');
+    $backup = is_file($rejected) ? file_get_contents($rejected) : null;
+    @unlink($rejected);
+
+    try {
+        $service = Service::factory()->create(['name' => 'Brickwork', 'slug' => 'brickwork']);
+        $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+        $first = $service->fresh()?->heroImage()?->getCustomProperty('photo_id');
+
+        $this->artisan('solta:review-images', ['--seed' => true, '--redo' => ['Service: Brickwork']])->assertSuccessful();
+        expect(json_decode((string) file_get_contents($rejected), true))->toContain($first);
+
+        // A fresh process forgets nothing: clearing by hand and seeding again skips it.
+        $service->fresh()?->getFirstMedia('hero')?->delete();
+        $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
+        expect($service->fresh()?->heroImage()?->getCustomProperty('photo_id'))->not->toBe($first);
+    } finally {
+        $backup === null ? @unlink($rejected) : file_put_contents($rejected, $backup);
+    }
 });
