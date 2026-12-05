@@ -18,7 +18,8 @@ export function Card({ variant = 'default', className, ...props }: CardProps) {
             className={cn(
                 'relative flex flex-col overflow-hidden rounded-sm border bg-card text-card-foreground',
                 variant === 'interactive' &&
-                    'group/card transition-[transform,box-shadow] duration-250 ease-[var(--ease-site)] before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-1 before:origin-left before:scale-x-0 before:bg-rule before:transition-transform before:duration-250 focus-within:-translate-y-0.5 focus-within:shadow-lg focus-within:before:scale-x-100 hover:-translate-y-0.5 hover:shadow-lg hover:before:scale-x-100',
+                    // Focus ring on the card itself: the card clips overflow, so a ring drawn by the link would be cut off.
+                    'group/card transition-[transform,box-shadow] duration-250 ease-[var(--ease-site)] before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-1 before:origin-left before:scale-x-0 before:bg-rule before:transition-transform before:duration-250 focus-within:-translate-y-0.5 focus-within:shadow-lg focus-within:before:scale-x-100 hover:-translate-y-0.5 hover:shadow-lg hover:before:scale-x-100 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring',
                 variant === 'inverse' && 'tone-emerald border-transparent',
                 className,
             )}
@@ -91,7 +92,7 @@ export function CardLink({
     return (
         <Comp
             className={cn(
-                'text-heading after:absolute after:inset-0 after:z-0 hover:underline focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring',
+                'text-heading after:absolute after:inset-0 after:z-0 hover:underline focus-visible:outline-none',
                 className,
             )}
             {...props}

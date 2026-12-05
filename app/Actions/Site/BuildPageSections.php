@@ -120,7 +120,8 @@ class BuildPageSections
             phone: $section->option('show_phone') ? $company->phone : null,
             teaserHeading: $teaser ? (string) $section->option('teaser_heading') : null,
             teaserAction: $teaser ? $company->quote->href : null,
-            background: $background ? ImageData::fromWidths($background, PageSection::BACKGROUND_WIDTHS, alt: '') : null,
+            // Full-width background: phones are offered only the 480 and 640 files (LCP).
+            background: $background ? ImageData::fromWidths($background, PageSection::BACKGROUND_WIDTHS, alt: '')?->withSlots('100vw', '100vw') : null,
             breadcrumbs: $breadcrumbs,
         );
     }

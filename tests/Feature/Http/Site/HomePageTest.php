@@ -57,7 +57,17 @@ test('the hero background is preloaded when there is one', function () {
     PageSection::factory()->ofType(PageSectionType::Hero)->create()
         ->attachBackground(makeTestPng(1600, 900, [90, 90, 90], ['x' => 0, 'y' => 0, 'width' => 1600, 'height' => 900]), 'Licensed stock image');
 
-    $this->get('/')->assertSee('<link rel="preload" as="image"', escape: false)->assertSee('fetchpriority="high"', escape: false);
+    $html = (string) $this->get('/')->assertSee('fetchpriority="high"', escape: false)->getContent();
+    preg_match_all('#<link rel="preload" as="image"[^>]*>#', $html, $preloads);
+
+    // Phones preload (and are offered) only the 480 and 640 files.
+    expect($preloads[0])->toHaveCount(2)
+        ->and($preloads[0][0])->toContain('media="(max-width: 639px)"')->toContain('-w480.webp')->toContain('-w640.webp')->not->toContain('-w960')
+        ->and($preloads[0][1])->toContain('media="(min-width: 640px)"')->toContain('-w1600.webp');
+});
+
+test('pages send no Link preload headers, so scripts never start ahead of the hero image', function () {
+    expect($this->get('/')->headers->has('Link'))->toBeFalse();
 });
 
 test('no image is preloaded without a hero background', function () {

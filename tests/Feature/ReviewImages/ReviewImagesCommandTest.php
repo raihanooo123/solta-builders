@@ -327,9 +327,8 @@ test('--redo on several photos in one collection replaces exactly those photos',
 test('a photo replaced with --redo is never chosen again, even in later runs', function () {
     Queue::fake();
     fakeUnsplash();
-    $rejected = storage_path('app/review-images-rejected.json');
-    $backup = is_file($rejected) ? file_get_contents($rejected) : null;
-    @unlink($rejected);
+    $rejected = ReviewImages::rejectedFile();
+    expect($rejected)->not->toStartWith(storage_path()); // tests use a temporary list
 
     try {
         $service = Service::factory()->create(['name' => 'Brickwork', 'slug' => 'brickwork']);
@@ -344,6 +343,6 @@ test('a photo replaced with --redo is never chosen again, even in later runs', f
         $this->artisan('solta:review-images', ['--seed' => true])->assertSuccessful();
         expect($service->fresh()?->heroImage()?->getCustomProperty('photo_id'))->not->toBe($first);
     } finally {
-        $backup === null ? @unlink($rejected) : file_put_contents($rejected, $backup);
+        @unlink($rejected);
     }
 });

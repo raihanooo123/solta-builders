@@ -93,7 +93,7 @@ final class ReviewImages
     /** Remembered across runs, so a replaced photo is never picked again. */
     public static function rejectedFile(): string
     {
-        return storage_path('app/review-images-rejected.json');
+        return (string) config('solta.review_images_rejected_file', storage_path('app/review-images-rejected.json'));
     }
 
     /**
