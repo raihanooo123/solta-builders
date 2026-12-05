@@ -14,6 +14,7 @@ use App\Models\Faq;
 use App\Models\InsurancePolicy;
 use App\Models\Project;
 use App\Models\ProjectComparison;
+use App\Models\ProjectReveal;
 use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
@@ -41,13 +42,14 @@ class DemoContentSeeder extends Seeder
         $this->seedInsurance();
         $this->seedEstimatorRules($services->all());
         $this->seedFaqs();
+        $this->call(DemoRevealSeeder::class);
     }
 
     private function removeExistingDemoContent(): void
     {
         /** @var list<class-string<Model>> $models */
         $models = [
-            ProjectComparison::class, Testimonial::class, Project::class, Faq::class,
+            ProjectReveal::class, ProjectComparison::class, Testimonial::class, Project::class, Faq::class,
             EstimatorRule::class, Accreditation::class, InsurancePolicy::class,
         ];
 

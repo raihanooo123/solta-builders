@@ -6,6 +6,7 @@ use App\Filament\RelationManagers\ImagesRelationManager;
 use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
+use App\Filament\Resources\Projects\Pages\ManageProjectReveal;
 use App\Filament\Resources\Projects\RelationManagers\ComparisonsRelationManager;
 use App\Filament\Resources\Projects\Schemas\ProjectForm;
 use App\Filament\Resources\Projects\Tables\ProjectsTable;
@@ -52,6 +53,7 @@ class ProjectResource extends Resource
             'index' => ListProjects::route('/'),
             'create' => CreateProject::route('/create'),
             'edit' => EditProject::route('/{record}/edit'),
+            'reveal' => ManageProjectReveal::route('/{record}/x-ray-reveal'),
         ];
     }
 }

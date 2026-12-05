@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LeadAttachmentController;
+use App\Http\Controllers\Admin\RevealPreviewController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
 use App\Http\Controllers\Site\ContactController;
@@ -39,6 +40,9 @@ Route::get('contact', ContactController::class)->name('contact');
 
 // Lead files from the new-lead email: signed link plus a signed-in admin.
 Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');
+
+// X-ray Reveal preview from the admin editor: signed link plus a signed-in admin.
+Route::get('admin/x-ray-preview/{project}', RevealPreviewController::class)->name('admin.reveal-preview');
 
 Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

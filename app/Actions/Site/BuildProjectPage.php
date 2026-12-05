@@ -9,6 +9,7 @@ use App\Data\Portfolio\ComparisonData;
 use App\Data\Portfolio\FactData;
 use App\Data\Portfolio\GalleryImageData;
 use App\Data\Portfolio\ProjectPageData;
+use App\Data\Portfolio\RevealData;
 use App\Data\Portfolio\StorySectionData;
 use App\Enums\ProjectType;
 use App\Models\Project;
@@ -20,7 +21,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A project page: the type's badge and disclosure, facts, story, gallery
- * (cover first) for the lightbox, before/after pairs and linked reviews.
+ * (cover first) for the lightbox, before/after pairs, the X-ray Reveal (only
+ * while live) and linked reviews.
  */
 class BuildProjectPage
 {
@@ -29,9 +31,14 @@ class BuildProjectPage
         private SiteSettings $site,
     ) {}
 
-    public function __invoke(Project $project): ProjectPageData
+    /**
+     * `$draftReveal` is for the admin preview only: it shows the project's
+     * reveal as it stands, published or not.
+     */
+    public function __invoke(Project $project, bool $draftReveal = false): ProjectPageData
     {
-        $project->loadMissing(['service', 'area', 'media', 'comparisons.media']);
+        $project->loadMissing(['service', 'area', 'media', 'comparisons.media', 'reveal.media']);
+        $reveal = $project->reveal;
         $example = $project->type === ProjectType::Example;
         $cover = $project->getFirstMedia('cover');
 
@@ -65,6 +72,7 @@ class BuildProjectPage
             testimonials: $example ? [] : Testimonial::query()->published()->where('project_id', $project->id)->get()
                 ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->all(),
             cta: CompanyData::fromSettings($this->company, $this->site)->quote,
+            reveal: $reveal !== null && ($draftReveal || $reveal->isLive()) ? RevealData::fromReveal($reveal) : null,
         );
     }
 

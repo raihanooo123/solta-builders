@@ -166,6 +166,18 @@ return [
             'approach' => 'How it is usually done',
             'outcome' => 'The outcome',
         ],
+        'reveal' => [
+            'heading' => 'Behind the finish',
+            'intro' => 'The same view before the finishes went in.',
+            'show' => 'Reveal what’s behind the finish',
+            'hide' => 'Show finished view',
+            'shown' => 'Showing the view before the finishes went in.',
+            'hidden' => 'Showing the finished view.',
+            'details' => 'Hidden details',
+            'finished_alt' => 'The finished room',
+            'behind_alt' => 'The same view before the finishes went in',
+            'preview' => 'Admin preview: this X-ray Reveal is not necessarily live.',
+        ],
     ],
 
     'lightbox' => [
