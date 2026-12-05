@@ -77,6 +77,7 @@ php artisan migrate --force
 php artisan db:seed --force          # first deploy only: brand, services, areas, menus, page drafts
 php artisan solta:logo-variants      # light/dark logo versions
 php artisan storage:link
+php artisan data:cache-structures    # every deploy: the cached Laravel Data structures survive code changes
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan queue:restart            # and restart the SSR process
 php artisan solta:launch-check       # must pass before going live

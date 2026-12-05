@@ -44,5 +44,6 @@ class ProjectPageData extends Data
         #[DataCollectionOf(TestimonialCardData::class)]
         public array $testimonials,
         public ContactLinkData $cta,
+        public ?RevealData $reveal = null,
     ) {}
 }

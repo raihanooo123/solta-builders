@@ -300,6 +300,7 @@ gallery: GalleryImageData[],
 comparisons: ComparisonData[],
 testimonials: TestimonialCardData[],
 cta: ContactLinkData,
+reveal: RevealData | null,
 };
 export type ProjectType = 'completed' | 'prior_team' | 'example';
 export type ProjectsSectionData = {
@@ -317,6 +318,24 @@ eyebrow: string | null,
 heading: string,
 intro: string | null,
 services: ServiceCardData[],
+};
+export type RevealData = {
+finished: ImageData,
+finishedFrame: RevealFrameData,
+behind: ImageData,
+behindFrame: RevealFrameData,
+pins: RevealPinData[],
+};
+export type RevealFrameData = {
+x: number,
+y: number,
+scale: number,
+rotate: number,
+};
+export type RevealPinData = {
+text: string,
+x: number,
+y: number,
 };
 export type SeoData = {
 title: string,

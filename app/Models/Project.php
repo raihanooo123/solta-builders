@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
@@ -88,6 +89,16 @@ class Project extends Model implements HasMedia
     public function comparisons(): HasMany
     {
         return $this->hasMany(ProjectComparison::class)->orderBy('sort_order');
+    }
+
+    /**
+     * The X-ray Reveal pair (one per project).
+     *
+     * @return HasOne<ProjectReveal, $this>
+     */
+    public function reveal(): HasOne
+    {
+        return $this->hasOne(ProjectReveal::class);
     }
 
     /**

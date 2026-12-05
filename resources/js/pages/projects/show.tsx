@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Info } from 'lucide-react';
 import { BeforeAfter } from '@/components/portfolio/before-after';
 import { Gallery } from '@/components/portfolio/gallery';
+import { XrayReveal } from '@/components/portfolio/xray-reveal';
 import { Breadcrumbs } from '@/components/site/breadcrumbs';
 import { Heading } from '@/components/site/heading';
 import { PageMeta } from '@/components/site/page-meta';
@@ -20,9 +21,12 @@ import { useTranslations } from '@/lib/i18n';
 export default function ProjectShow({
     project,
     seo,
+    revealPreview = false,
 }: {
     project: ProjectPageData;
     seo: SeoData;
+    /** Set only on the admin preview (signed link). */
+    revealPreview?: boolean;
 }) {
     const t = useTranslations();
 
@@ -112,6 +116,33 @@ export default function ProjectShow({
                                 </p>
                             </section>
                         ))}
+                    </div>
+                </Section>
+            )}
+
+            {project.reveal && (
+                <Section id="x-ray" tone="white" aria-labelledby="xray-heading">
+                    {revealPreview && (
+                        <p className="mb-6 flex gap-2 rounded-sm border-l-4 border-gold-500 bg-gold-50 p-3 text-sm text-charcoal-900">
+                            <Info
+                                aria-hidden
+                                className="mt-0.5 size-4 shrink-0"
+                            />
+                            {t('site.portfolio.reveal.preview')}
+                        </p>
+                    )}
+                    <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+                        <div className="flex flex-col gap-3 lg:col-span-4">
+                            <Heading as="h2" id="xray-heading">
+                                {t('site.portfolio.reveal.heading')}
+                            </Heading>
+                            <p className="text-muted-foreground">
+                                {t('site.portfolio.reveal.intro')}
+                            </p>
+                        </div>
+                        <div className="lg:col-span-8">
+                            <XrayReveal reveal={project.reveal} />
+                        </div>
                     </div>
                 </Section>
             )}

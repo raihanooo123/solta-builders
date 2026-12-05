@@ -15,6 +15,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\ProjectComparison;
+use App\Models\ProjectReveal;
 use App\Models\Redirect;
 use App\Models\SeoMeta;
 use App\Models\Service;
@@ -130,7 +131,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configurePolicies(): void
     {
         foreach ([Area::class, Faq::class, NavigationItem::class, Page::class, PageSection::class, Project::class,
-            ProjectComparison::class, Redirect::class, SeoMeta::class, Service::class, ServiceCategory::class, Testimonial::class, Media::class] as $model) {
+            ProjectComparison::class, ProjectReveal::class, Redirect::class, SeoMeta::class, Service::class, ServiceCategory::class, Testimonial::class, Media::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
 
@@ -160,6 +161,7 @@ class AppServiceProvider extends ServiceProvider
             'page_section' => PageSection::class,
             'project' => Project::class,
             'project_comparison' => ProjectComparison::class,
+            'project_reveal' => ProjectReveal::class,
             'redirect' => Redirect::class,
             'seo_meta' => SeoMeta::class,
             'service' => Service::class,
