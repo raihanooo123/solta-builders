@@ -194,15 +194,23 @@ test('the estimator works out a size from measurements, shows the typical breakd
     );
 });
 
-test('from tablet width up, floating WhatsApp and Call icons stay in view while scrolling; phones keep the action bar', async ({
+test('Call and WhatsApp stay one tap away while scrolling: header on desktop, floating on tablets, action bar on phones', async ({
     page,
 }, testInfo) => {
-    await page.goto('/services/house-extensions');
+    const whatsAppHref =
+        'https://wa.me/447700900123?text=' +
+        encodeURIComponent(
+            'Hello, I would like to ask about House Extensions.',
+        );
     const floating = page.getByTestId('floating-contact');
     const actionBar = page.getByRole('navigation', {
         name: 'Contact',
         exact: true,
     });
+    const scrollDown = () =>
+        page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+
+    await page.goto('/services/house-extensions');
 
     if (testInfo.project.name === 'mobile') {
         await expect(floating).toBeHidden();
@@ -211,26 +219,38 @@ test('from tablet width up, floating WhatsApp and Call icons stay in view while 
         return;
     }
 
+    // Desktop: the sticky header keeps its round buttons in view.
+    const header = page.getByRole('banner');
+    await scrollDown();
+    await expect(
+        header.getByRole('link', { name: 'Message us on WhatsApp' }),
+    ).toBeInViewport();
+    await expect(
+        header.getByRole('link', { name: 'Message us on WhatsApp' }),
+    ).toHaveAttribute('href', whatsAppHref);
+    await expect(
+        header.getByRole('link', { name: 'Call us on 01632 960123' }),
+    ).toHaveAttribute('href', 'tel:+441632960123');
+    await expect(floating).toBeHidden();
     await expect(actionBar).toBeHidden();
+
+    // Tablet: the header scrolls away, then the floating buttons appear.
+    await page.setViewportSize({ width: 820, height: 1000 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(floating).toHaveCSS('opacity', '0');
+    await scrollDown();
     const whatsapp = floating.getByRole('link', {
         name: 'Message us on WhatsApp',
     });
     const call = floating.getByRole('link', {
         name: 'Call us on 01632 960123',
     });
-
-    await page.mouse.wheel(0, 3000);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(whatsapp).toBeInViewport();
     await expect(call).toBeInViewport();
-    await expect(whatsapp).toHaveAttribute(
-        'href',
-        'https://wa.me/447700900123?text=' +
-            encodeURIComponent(
-                'Hello, I would like to ask about House Extensions.',
-            ),
-    );
+    await expect(floating).toHaveCSS('opacity', '1');
+    await expect(whatsapp).toHaveAttribute('href', whatsAppHref);
     await expect(call).toHaveAttribute('href', 'tel:+441632960123');
+    await expect(actionBar).toBeHidden();
 
     // At least 44 × 44px to tap.
     const box = await whatsapp.boundingBox();

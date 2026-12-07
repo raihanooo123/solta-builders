@@ -17,6 +17,10 @@
  */
 
 @theme {
+    /* WhatsApp green, darkened from #25D366 so the white mark has 3.5:1 contrast. */
+    --color-whatsapp: #1a9e4f;
+    --color-whatsapp-hover: #15843f;
+
     /* Brand scales */
     --color-emerald-50: #eef5f2;
     --color-emerald-100: #d5e8e0;

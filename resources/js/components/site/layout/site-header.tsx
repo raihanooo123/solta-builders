@@ -1,18 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Phone } from 'lucide-react';
 import { Container } from '@/components/site/container';
 import { Logo } from '@/components/site/logo';
-import { OpenStatus } from '@/components/site/open-status';
 import { ToneProvider } from '@/components/site/tone';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/lib/i18n';
 import { home } from '@/routes';
+import { ContactIcons } from './contact-icons';
 import { DesktopNavigation } from './desktop-navigation';
 import { MobileMenu } from './mobile-menu';
 
 /**
- * 64px tall on mobile, 72px from 1024px (sticky there; on mobile the action bar
- * keeps Call and Quote in reach instead). Uses the horizontal logo, which falls
+ * 64px tall on mobile, 72px from 1024px (sticky there, so its round Call and
+ * WhatsApp buttons stay in view; on tablets FloatingContact takes over once
+ * it scrolls away, and on phones the action bar). Uses the horizontal logo, which falls
  * back to the stacked one until uploaded.
  */
 export function SiteHeader() {
@@ -41,26 +41,10 @@ export function SiteHeader() {
                     <DesktopNavigation />
 
                     <div className="flex items-center gap-2">
-                        <OpenStatus className="hidden text-sm whitespace-nowrap 2xl:flex" />
-                        {company.phone && (
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className="hidden px-3 lg:inline-flex"
-                            >
-                                <a
-                                    href={company.phone.href}
-                                    aria-label={t('site.header.call_us', {
-                                        phone: company.phone.label,
-                                    })}
-                                >
-                                    <Phone aria-hidden />
-                                    <span className="hidden tabular-nums xl:inline">
-                                        {company.phone.label}
-                                    </span>
-                                </a>
-                            </Button>
-                        )}
+                        <ContactIcons
+                            size="header"
+                            className="mr-1 hidden md:flex"
+                        />
                         <Button
                             asChild
                             variant="primary"
