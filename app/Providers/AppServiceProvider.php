@@ -9,6 +9,7 @@ use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\InsurancePolicy;
 use App\Models\Lead;
 use App\Models\NavigationItem;
@@ -166,6 +167,7 @@ class AppServiceProvider extends ServiceProvider
             'estimator_rule' => EstimatorRule::class,
             'faq' => Faq::class,
             'guarantee' => Guarantee::class,
+            'guide' => Guide::class,
             'insurance_policy' => InsurancePolicy::class,
             'lead' => Lead::class,
             'navigation_item' => NavigationItem::class,

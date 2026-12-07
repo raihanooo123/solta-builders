@@ -350,6 +350,71 @@ return [
         'empty' => 'This page has no content yet.',
     ],
 
+    'guides' => [
+        'heading' => 'Guides',
+        'breadcrumb' => 'Guides',
+        'meta_description' => 'Plain-English guides to building work: what it costs and what permission you need.',
+        'types' => [
+            'cost' => 'Cost guide',
+            'planning' => 'Planning guide',
+        ],
+        'filter_label' => 'Show guides',
+        'filter_all' => 'All guides',
+        'empty' => 'There are no guides of this type yet.',
+        'reading_time' => '{1} :count minute read|[2,*] :count minute read',
+        'author' => 'Written by :name, :role',
+        'last_reviewed' => 'Last reviewed :date',
+        'contents' => 'On this page',
+        'print' => 'Print this guide',
+        'disclaimer_label' => 'Please note',
+        'cost' => [
+            'heading' => 'Typical costs today',
+            'intro' => 'Live figures from our cost estimator.',
+            'per_unit' => ':low to :high per :unit',
+            'minimum' => 'Minimum charge :amount.',
+            'estimate' => 'Estimate your project',
+            'units' => [
+                'sqm' => 'm²',
+                'linear_m' => 'metre',
+                'item' => 'item',
+                'room' => 'room',
+                'project' => 'project',
+            ],
+        ],
+        'faqs' => 'Questions people ask',
+        'services' => 'Related services',
+        'related' => 'More guides',
+        'all' => 'All guides',
+        'read' => 'Read the guide',
+    ],
+
+    'video' => [
+        'play' => 'Play video: :title',
+        'transcript' => 'Show transcript',
+        'credit' => 'Video: :credit',
+        'not_our_work' => 'This video shows someone else’s work, not Solta Builders’.',
+        'provider_notice' => [
+            'youtube' => 'Plays from YouTube (privacy-enhanced mode). YouTube may set cookies once you press play.',
+            'vimeo' => 'Plays from Vimeo. Vimeo may set cookies once you press play.',
+        ],
+        'captions' => 'English',
+    ],
+
+    'coverage_map' => [
+        'title' => 'Map of the areas we cover',
+        'description' => 'A simplified map, not to scale for distances on the ground. Every place on it is listed below.',
+        'base' => 'Our base: :town',
+        'radius' => 'Within :miles miles of :place',
+        'covered' => 'We cover',
+        'on_request' => 'By request',
+        'towns' => 'Towns',
+        'your_postcode' => 'Your postcode: :postcode',
+        'outside' => 'Your postcode is outside the area shown on the map.',
+        'unplaced' => 'We could not place this postcode on the map.',
+        'list_heading' => 'Places on the map',
+        'legend' => 'Key',
+    ],
+
     'errors' => [
         '403' => [
             'title' => 'Access denied',

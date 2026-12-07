@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(fn () => fakeServices());
 
-test('the checker returns the outcome, the message from settings and a link to the quote form', function () {
+test('the checker returns the outcome, the message from settings, a link to the quote form and where the postcode is', function () {
     CoverageRule::factory()->create(['value' => 'LU', 'outcome' => CoverageOutcome::Covered]);
     app(SiteSettings::class)->fill(['coverage_message_covered' => 'Yes, we cover you.'])->save();
 
@@ -18,6 +18,8 @@ test('the checker returns the outcome, the message from settings and a link to t
             'outcome' => 'covered',
             'message' => 'Yes, we cover you.',
             'quoteHref' => '/quote?postcode=LU1%201AA',
+            'latitude' => 51.8787,
+            'longitude' => -0.42,
         ]);
 });
 

@@ -5,6 +5,7 @@ namespace App\Actions\Site;
 use App\Data\BreadcrumbData;
 use App\Data\CompanyData;
 use App\Data\ContactLinkData;
+use App\Data\Guides\GuidesSectionData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\EstimatorSectionData;
 use App\Data\Home\FaqData;
@@ -20,6 +21,7 @@ use App\Data\Home\SectionData;
 use App\Data\Home\ServiceHeroData;
 use App\Data\Home\ServicePageData;
 use App\Data\Home\TestimonialsSectionData;
+use App\Data\Home\VideoSectionData;
 use App\Enums\PageSectionType;
 use App\Models\Faq;
 use App\Models\PageSection;
@@ -29,11 +31,14 @@ use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Estimator\BuildEstimator;
+use App\Support\Guides\Guides;
 use App\Support\Markdown;
 use App\Support\OwnershipWording;
 use App\Support\Portfolio\Portfolio;
 use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
+use App\Support\Video\Videos;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -136,6 +141,12 @@ class BuildServicePage
                 : null,
             PageSectionType::Inspiration => $this->inspiration($section, $service, $eyebrow, $heading, $intro),
             PageSectionType::Team => app(BuildTeamSection::class)($section, $service, $heading, $eyebrow, $intro),
+            PageSectionType::Video => ($video = Videos::for($service)) === null
+                ? null
+                : new VideoSectionData($section->type, $eyebrow, $heading, $intro, $video),
+            PageSectionType::Guides => ($guides = Guides::linked(fn (Builder $query) => $query->whereHas('services', fn (Builder $query) => $query->whereKey($service->id)), $limit)) === []
+                ? null
+                : new GuidesSectionData($section->type, $eyebrow, $heading, $intro, $guides, route('guides.index', absolute: false)),
             PageSectionType::Protection => Protection::isEmpty($protection = Protection::summary())
                 ? null
                 : new ProtectionSectionData($section->type, $eyebrow, $heading, $intro, $protection, compact: true),

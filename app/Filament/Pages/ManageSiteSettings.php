@@ -89,6 +89,10 @@ class ManageSiteSettings extends OwnerSettingsPage
                     MarkdownEditor::make('estimate_email_body')->fileAttachments(false)->label('"Email me this estimate" message')->required()->columnSpanFull()
                         ->helperText('Shown above the estimate. Use :service. The figures, the disclaimer and a button to request a quote are added below.'),
                 ]),
+                Tab::make('Guides')->components([
+                    Textarea::make('guides_planning_disclaimer')->label('Shown on every planning guide')->required()->rows(3)->maxLength(600)
+                        ->helperText('Planning rules change and every property differs: say that the guide is general information, not advice.'),
+                ]),
                 Tab::make('Analytics and cookies')->columns(2)->components([
                     Select::make('analytics_provider')->label('Cookieless analytics')->options(AnalyticsProvider::class)->placeholder('None'),
                     TextInput::make('analytics_site_id')->label('Site domain or ID')->maxLength(253)

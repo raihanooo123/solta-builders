@@ -5,6 +5,7 @@ namespace App\Actions\Site;
 use App\Data\BreadcrumbData;
 use App\Data\CompanyData;
 use App\Data\ContactLinkData;
+use App\Data\Guides\GuidesSectionData;
 use App\Data\Home\AreaLinkData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\FaqData;
@@ -26,9 +27,11 @@ use App\Models\Service;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Guides\Guides;
 use App\Support\Markdown;
 use App\Support\Portfolio\Portfolio;
 use App\Support\Reviews\ReviewsPage;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * An area page: hero and main text from the area, then the enabled sections of
@@ -129,6 +132,9 @@ class BuildAreaPage
                 ->map(fn (Service $service) => Cards::service($service))->all()) === []
                 ? null
                 : new RelatedServicesSectionData($section->type, $eyebrow, $heading, $intro, $services),
+            PageSectionType::Guides => ($guides = Guides::linked(fn (Builder $query) => $query->whereHas('areas', fn (Builder $query) => $query->whereKey($areaIds)), $limit)) === []
+                ? null
+                : new GuidesSectionData($section->type, $eyebrow, $heading, $intro, $guides, route('guides.index', absolute: false)),
             PageSectionType::NearbyAreas => ($nearby = $this->nearby($area)) === []
                 ? null
                 : new NearbyAreasSectionData($section->type, $eyebrow, $heading, $intro, $nearby),

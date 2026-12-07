@@ -13,6 +13,7 @@ import { ResponsiveImage } from '@/components/site/responsive-image';
 import { Section } from '@/components/site/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { TapToPlayVideo } from '@/components/video/tap-to-play-video';
 import type { ProjectPageData, SeoData } from '@/generated/types';
 import { useEnquiryContext } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
@@ -154,6 +155,17 @@ export default function ProjectShow({
                                 </p>
                             </section>
                         ))}
+                    </div>
+                </Section>
+            )}
+
+            {project.video && (
+                <Section tone="white" aria-labelledby="video-heading">
+                    <div className="max-w-4xl">
+                        <Heading as="h2" id="video-heading" className="sr-only">
+                            {project.video.title}
+                        </Heading>
+                        <TapToPlayVideo video={project.video} />
                     </div>
                 </Section>
             )}

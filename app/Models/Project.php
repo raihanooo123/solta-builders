@@ -9,6 +9,7 @@ use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasPortfolioImages;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\HasVideo;
 use App\Models\Concerns\IsDemoContent;
 use App\Models\Concerns\RecordsAdminActivity;
 use Carbon\CarbonImmutable;
@@ -37,12 +38,13 @@ use Spatie\MediaLibrary\HasMedia;
     'service_id', 'area_id', 'type', 'title', 'slug', 'location_label', 'property_type', 'summary', 'brief',
     'challenge', 'solution', 'outcome', 'featured_testimonial_id', 'budget_band', 'show_budget', 'duration_weeks',
     'floor_area_m2', 'planning_route', 'extra_facts', 'completed_on',
+    'video_url', 'video_title', 'video_caption', 'video_transcript',
     'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Project extends Model implements HasMedia
 {
     /** @use HasFactory<ProjectFactory> */
-    use FlushesPublicCache, HasFactory, HasPortfolioImages, HasSeoMeta, HasSlug, IsDemoContent, RecordsAdminActivity;
+    use FlushesPublicCache, HasFactory, HasPortfolioImages, HasSeoMeta, HasSlug, HasVideo, IsDemoContent, RecordsAdminActivity;
 
     /**
      * @return array<string, string>
@@ -72,6 +74,8 @@ class Project extends Model implements HasMedia
 
         $this->addMediaCollection('cover')->singleFile()->acceptsMimeTypes($images);
         $this->addMediaCollection('gallery')->acceptsMimeTypes($images);
+        // Poster renditions come from the portfolio widths (every collection).
+        $this->registerVideoCollections();
     }
 
     /**

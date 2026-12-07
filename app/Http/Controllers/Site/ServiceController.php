@@ -16,6 +16,7 @@ use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\PublicCache;
 use App\Support\Seo\StructuredData;
+use App\Support\Video\Videos;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -68,7 +69,9 @@ class ServiceController extends Controller
 
             return [
                 'page' => $page->toArray(),
-                'jsonLd' => $structuredData->forService($service, $canonical, $description, BuildServicePage::breadcrumbs($service), $faqs),
+                'jsonLd' => $structuredData->forService($service, $canonical, $description, BuildServicePage::breadcrumbs($service), $faqs,
+                    // Described only when the page shows it.
+                    collect($page->sections)->contains('type', PageSectionType::Video->value) ? Videos::for($service) : null),
                 'seo' => [
                     'title' => $meta?->meta_title ?: __('site.meta.title', ['page' => $service->name, 'company' => $company->trading_name]),
                     'description' => $description,

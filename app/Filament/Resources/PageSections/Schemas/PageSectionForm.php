@@ -30,6 +30,7 @@ class PageSectionForm
         'projects' => 'Projects',
         'reviews' => 'Reviews',
         'protection' => 'Your protection',
+        'guides' => 'Guides',
         'service-template' => 'Service page template (:service, :category)',
         'area-template' => 'Area page template (:area, :parent)',
         'project-template' => 'Project pages (timeline heading, “Planning a similar project?”)',

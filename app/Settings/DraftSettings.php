@@ -56,6 +56,15 @@ final class DraftSettings
     ];
 
     /**
+     * Shown on every planning guide; checked while a planning guide is published.
+     *
+     * @var array<string, string>
+     */
+    public const array GUIDES = [
+        'guides_planning_disclaimer' => 'This guide is general information, not legal or planning advice. Rules change and every property is different, so check with your local planning authority (or ask us) before you start work.',
+    ];
+
+    /**
      * Estimator wording, checked only while the estimator is switched on.
      *
      * @var array<string, mixed>

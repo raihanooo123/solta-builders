@@ -30,8 +30,9 @@ class NavigationSeeder extends Seeder
         $this->route(NavigationLocation::Header, 'Services', 'services.index', 0, servicesMenu: true);
         $this->route(NavigationLocation::Header, 'Areas We Cover', 'areas.index', 1);
         $this->route(NavigationLocation::Header, 'Projects', 'projects.index', 2);
-        $this->page(NavigationLocation::Header, 'about-us', 3, label: 'About');
-        $this->route(NavigationLocation::Header, 'Contact', 'contact', 4);
+        $this->route(NavigationLocation::Header, 'Guides', 'guides.index', 3);
+        $this->page(NavigationLocation::Header, 'about-us', 4, label: 'About');
+        $this->route(NavigationLocation::Header, 'Contact', 'contact', 5);
     }
 
     private function seedFooter(): void
@@ -43,9 +44,10 @@ class NavigationSeeder extends Seeder
         $this->route(NavigationLocation::Footer, 'Projects', 'projects.index', 1, parent: $company);
         $this->route(NavigationLocation::Footer, 'Reviews', 'reviews.index', 2, parent: $company);
         $this->route(NavigationLocation::Footer, 'Your Protection', 'protection.index', 3, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Areas We Cover', 'areas.index', 4, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Contact', 'contact', 5, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Get a Free Quote', 'quote.create', 6, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Guides', 'guides.index', 4, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Areas We Cover', 'areas.index', 5, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Contact', 'contact', 6, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Get a Free Quote', 'quote.create', 7, parent: $company);
 
         $legal = $this->heading('Legal', 2);
         foreach (['privacy-notice', 'cookie-policy', 'terms-and-conditions', 'complaints-procedure', 'accessibility-statement'] as $order => $slug) {

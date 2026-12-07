@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\AreaType;
+use App\Enums\CoverageOutcome;
+use App\Enums\CoverageRuleType;
 use App\Enums\GuaranteeType;
 use App\Enums\PageSectionType;
 use App\Enums\PageType;
@@ -7,8 +10,10 @@ use App\Enums\ProjectType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\Brand;
+use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -25,6 +30,7 @@ use App\Support\PublicCache;
 use Database\Seeders\ContactContentSeeder;
 use Database\Seeders\HomeContentSeeder;
 use Database\Seeders\ProtectionContentSeeder;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Artisan;
@@ -523,4 +529,68 @@ test('draft callback and "What happens next?" text blocks launch', function () {
     expect(implode("\n", blockers()))
         ->toContain('Contact page, "Callback request form" section still has draft text in: heading, intro')
         ->toContain('Quote page, "How we work" section still has draft text in: heading, items');
+});
+
+test('guides: published demo or empty guides block launch; a guide not reviewed for a year is a warning', function () {
+    launchReady();
+    Guide::factory()->create(['title' => 'Sample guide', 'is_demo' => true]);
+    Guide::factory()->create(['title' => 'Empty guide', 'body' => null]);
+    Guide::factory()->create(['title' => 'Old guide', 'last_reviewed_on' => now()->subMonths(Guide::REVIEW_MONTHS + 1)]);
+    Guide::factory()->create(['title' => 'Fresh guide']);
+    Guide::factory()->unpublished()->create(['title' => 'Unfinished guide', 'body' => null]);
+
+    expect(implode("\n", blockers()))
+        ->toContain('Guide "Sample guide" is demo content and is published')
+        ->toContain('Guide "Empty guide" is published with no text.')
+        ->not->toContain('Unfinished guide')
+        ->and(implode("\n", warnings()))
+        ->toContain('Guide "Old guide" has not been reviewed for over 12 months')
+        ->not->toContain('Fresh guide');
+});
+
+test('the draft planning disclaimer blocks launch only while a planning guide is published', function () {
+    launchReady();
+    Guide::factory()->create();
+
+    expect(implode("\n", blockers()))->not->toContain('guides_planning_disclaimer');
+
+    Guide::factory()->planning()->create();
+
+    expect(implode("\n", blockers()))->toContain('Site setting "guides_planning_disclaimer" is still the draft text');
+
+    app(SiteSettings::class)->fill(['guides_planning_disclaimer' => 'Final wording.'])->save();
+
+    expect(implode("\n", blockers()))->not->toContain('guides_planning_disclaimer');
+});
+
+test('coverage rules and area pages missing from the coverage map are warnings', function () {
+    launchReady();
+    fakeServices(['postcodes' => fn (Request $request) => str_ends_with($request->url(), '/LU1')
+        ? Http::response(['result' => ['latitude' => 51.879, 'longitude' => -0.417]])
+        : Http::response([], 404)]);
+    CoverageRule::factory()->create(['type' => CoverageRuleType::PostcodeDistrict, 'value' => 'ZZ9', 'outcome' => CoverageOutcome::Covered]);
+    CoverageRule::factory()->create(['type' => CoverageRuleType::PostcodeDistrict, 'value' => 'ZZ8', 'outcome' => CoverageOutcome::NotCovered]);
+    CoverageRule::factory()->create(['type' => CoverageRuleType::PostcodeDistrict, 'value' => 'LU1', 'outcome' => CoverageOutcome::Covered]);
+    Area::factory()->create(['type' => AreaType::Town, 'name' => 'Unplaced Town', 'show_page' => true]);
+    Area::factory()->create(['type' => AreaType::Town, 'name' => 'Placed Town', 'show_page' => true, 'map_postcode' => 'LU1']);
+
+    expect(implode("\n", warnings()))
+        ->toContain('These coverage rules have no map position (open and save them again to look it up): ZZ9.')
+        ->toContain('These area pages are not on the map (set a map postcode): Unplaced Town.')
+        ->not->toContain('Placed Town')
+        ->and(implode("\n", blockers()))->not->toContain('map');
+});
+
+test('an uploaded video without captions is a warning, and YouTube or Vimeo must be in the privacy notice once used', function () {
+    launchReady();
+    $project = Project::factory()->create(['title' => 'Loft with video', 'video_title' => 'Tour']);
+    $project->addMedia(UploadedFile::fake()->createWithContent('tour.mp4', "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".str_repeat("\x00", 64)))->toMediaCollection(Project::VIDEO);
+    Service::factory()->create(['video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'video_title' => 'Tour']);
+    Project::factory()->create(['is_published' => false, 'video_url' => 'https://vimeo.com/76979871']);
+
+    expect(implode("\n", warnings()))
+        ->toContain('Project "Loft with video" has an uploaded video without captions (.vtt).')
+        ->toContain('"Privacy Notice" does not mention: YouTube (videos that play from YouTube when pressed)')
+        ->not->toContain('Vimeo')
+        ->and(implode("\n", blockers()))->not->toContain('video');
 });

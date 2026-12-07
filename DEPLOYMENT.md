@@ -20,7 +20,7 @@ while anything blocks launch).
 
 ## 2. Upload limits (must match the quote form: 5 files, 10 MB each, 30 MB total)
 
-- [ ] `php.ini` (FPM and CLI): `upload_max_filesize = 10M`, `post_max_size = 32M`
+- [ ] `php.ini` (FPM and CLI): `upload_max_filesize = 60M`, `post_max_size = 64M` (admin video uploads are up to 50 MB; see config/livewire.php), and the web server's request body limit to match (nginx `client_max_body_size 64m`)
       (30 MB of files plus the form), `max_file_uploads = 10`, `memory_limit = 256M` or more.
 - [ ] nginx: `client_max_body_size 32m;`
 - [ ] Cloudflare: the request body limit on the current plan is above 32 MB.

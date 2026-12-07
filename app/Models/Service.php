@@ -7,6 +7,7 @@ use App\Models\Concerns\HasFaqs;
 use App\Models\Concerns\HasHeroImage;
 use App\Models\Concerns\HasSeoMeta;
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\HasVideo;
 use App\Models\Concerns\InteractsWithImageMedia;
 use App\Models\Concerns\IsDemoContent;
 use App\Models\Concerns\RecordsAdminActivity;
@@ -34,17 +35,20 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $body Markdown
  * @property list<string>|null $included
  * @property bool $is_published
+ * @property bool $video_is_own_work false for a video of someone else's work (credited)
+ * @property string|null $video_credit
  *
  * The hero image follows the rules in HasHeroImage.
  */
 #[Fillable([
     'service_category_id', 'name', 'slug', 'menu_label', 'headline', 'icon', 'summary', 'intro', 'body', 'included', 'inspiration_heading',
+    'video_url', 'video_title', 'video_caption', 'video_transcript', 'video_is_own_work', 'video_credit',
     'show_in_menu', 'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Service extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceFactory> */
-    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, IsDemoContent, RecordsAdminActivity, RedirectsOldSlug;
+    use FlushesPublicCache, HasFactory, HasFaqs, HasHeroImage, HasSeoMeta, HasSlug, HasVideo, IsDemoContent, RecordsAdminActivity, RedirectsOldSlug;
 
     use InteractsWithImageMedia {
         registerMediaConversions as registerStandardConversions;
@@ -65,6 +69,7 @@ class Service extends Model implements HasMedia
             'show_in_menu' => 'boolean',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
+            'video_is_own_work' => 'boolean',
         ];
     }
 
@@ -77,12 +82,15 @@ class Service extends Model implements HasMedia
         // "Ideas & inspiration" strip (build step 12): not our work, credited.
         $this->addMediaCollection('inspiration')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
+        $this->registerVideoCollections();
     }
 
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->registerStandardConversions($media);
         $this->registerHeroConversions();
+        $this->registerVideoPosterConversions();
     }
 
     /**
@@ -117,6 +125,16 @@ class Service extends Model implements HasMedia
     public function teamMembers(): BelongsToMany
     {
         return $this->belongsToMany(TeamMember::class);
+    }
+
+    /**
+     * Cost and planning guides about this service.
+     *
+     * @return BelongsToMany<Guide, $this>
+     */
+    public function guides(): BelongsToMany
+    {
+        return $this->belongsToMany(Guide::class);
     }
 
     /**

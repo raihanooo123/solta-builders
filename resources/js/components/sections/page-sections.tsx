@@ -11,13 +11,16 @@ import type { HomeSection } from '@/types/home';
 import { CallbackSection } from './callback-section';
 import { CommitmentsSection } from './commitments-section';
 import { ContactDetailsSection } from './contact-details-section';
+import { CoverageMapSection } from './coverage-map-section';
 import { EstimatorSection } from './estimator-section';
+import { GuidesSection } from './guides-section';
 import { InspirationSection } from './inspiration-section';
 import { IncludedSection } from './included-section';
 import { NearbyAreasSection } from './nearby-areas-section';
 import { ProtectionSection } from './protection-section';
 import { RelatedServicesSection } from './related-services-section';
 import { TeamSection } from './team-section';
+import { VideoSection } from './video-section';
 
 /** Renders sections in the order the server sends (already filtered). */
 export function PageSections({ sections }: { sections: HomeSection[] }) {
@@ -66,5 +69,11 @@ function SectionView({ section }: { section: HomeSection }) {
             return <TeamSection section={section} />;
         case 'callback':
             return <CallbackSection section={section} />;
+        case 'guides':
+            return <GuidesSection section={section} />;
+        case 'coverage_map':
+            return <CoverageMapSection section={section} />;
+        case 'video':
+            return <VideoSection section={section} />;
     }
 }

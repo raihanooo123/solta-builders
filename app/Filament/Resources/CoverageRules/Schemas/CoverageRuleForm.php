@@ -4,8 +4,10 @@ namespace App\Filament\Resources\CoverageRules\Schemas;
 
 use App\Enums\CoverageOutcome;
 use App\Enums\CoverageRuleType;
+use App\Models\CoverageRule;
 use App\Support\Postcodes\Postcode;
 use App\Support\Postcodes\PostcodeLookup;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -38,6 +40,11 @@ class CoverageRuleForm
             TextInput::make('radius_miles')->label('Radius (miles)')->numeric()->minValue(1)->maxValue(100)
                 ->visible(fn (Get $get): bool => $type($get) === CoverageRuleType::Radius)
                 ->required(fn (Get $get): bool => $type($get) === CoverageRuleType::Radius),
+            Placeholder::make('map_position')->label('Coverage map position')
+                ->content(fn (?CoverageRule $record): string => $record?->map_latitude !== null
+                    ? "{$record->map_latitude}, {$record->map_longitude}"
+                    : 'Looked up when you save (a postcode area is placed at its first district, e.g. LU1).')
+                ->visible(fn (Get $get): bool => $type($get) !== CoverageRuleType::Radius && $type($get) !== null),
             TextInput::make('priority')->numeric()->default(0)->helperText('Higher wins.'),
             Select::make('area_id')->label('Area')->relationship('area', 'name')->searchable()->preload(),
             TextInput::make('label')->maxLength(120),
