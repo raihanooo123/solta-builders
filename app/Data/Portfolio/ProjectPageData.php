@@ -45,5 +45,11 @@ class ProjectPageData extends Data
         public array $testimonials,
         public ContactLinkData $cta,
         public ?RevealData $reveal = null,
+        /** The client's brief, shown on its own under the hero. */
+        public ?string $brief = null,
+        public ?TimelineData $timeline = null,
+        /** The featured review; it is not repeated in `testimonials`. */
+        public ?TestimonialCardData $featuredReview = null,
+        public ?SimilarProjectCtaData $similar = null,
     ) {}
 }

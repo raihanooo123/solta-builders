@@ -6,6 +6,7 @@ use App\Enums\BudgetBand;
 use App\Enums\EstimatorUnit;
 use App\Enums\GuaranteeType;
 use App\Enums\InsuranceType;
+use App\Enums\PlanningRoute;
 use App\Enums\ProjectType;
 use App\Enums\ReviewStatus;
 use App\Enums\TestimonialSource;
@@ -84,6 +85,14 @@ class DemoContentSeeder extends Seeder
                 'outcome' => 'Around 30m² of additional living space, completed to programme.',
                 'budget_band' => BudgetBand::From50kTo100k, 'duration_weeks' => 14, 'completed_on' => now()->subYears(2),
                 'is_featured' => true,
+                'property_type' => '1930s semi-detached house', 'floor_area_m2' => 30, 'planning_route' => PlanningRoute::PermittedDevelopment,
+                'extra_facts' => [['label' => 'Roof lights', 'value' => '3']],
+                'timeline' => [
+                    ['Week 1', 'Site set-up and drain diversion', 'Hoarding, skip and welfare, then the shared drain diverted under the build-over agreement.'],
+                    ['Weeks 2–4', 'Foundations and slab', 'Trench-fill foundations inspected by building control, then the insulated floor slab.'],
+                    ['Weeks 5–8', 'Walls, steel and roof', 'Blockwork, the steel goalpost frame and the flat roof with three roof lights.'],
+                    ['Weeks 9–14', 'First fix to handover', 'Electrics, plumbing, plastering, the kitchen fit and a final walk-through.'],
+                ],
             ],
             [
                 'type' => ProjectType::Example, 'service' => 'loft-conversions', 'area' => null,
@@ -138,6 +147,10 @@ class DemoContentSeeder extends Seeder
                 'challenge' => $data['challenge'] ?? null,
                 'solution' => $data['solution'],
                 'outcome' => $data['outcome'] ?? null,
+                'property_type' => $data['property_type'] ?? null,
+                'floor_area_m2' => $data['floor_area_m2'] ?? null,
+                'planning_route' => $data['planning_route'] ?? null,
+                'extra_facts' => $data['extra_facts'] ?? null,
                 'budget_band' => $data['budget_band'],
                 'duration_weeks' => $data['duration_weeks'],
                 'completed_on' => $data['completed_on'],
@@ -146,6 +159,10 @@ class DemoContentSeeder extends Seeder
                 'sort_order' => $order,
                 'is_demo' => true,
             ]);
+
+            foreach ($data['timeline'] ?? [] as $step => [$label, $title, $body]) {
+                $project->timelineSteps()->create(['stage_label' => $label, 'title' => $title, 'body' => $body, 'sort_order' => $step, 'is_demo' => true]);
+            }
 
             if ($data['type'] !== ProjectType::Example) {
                 ProjectComparison::query()->create([
@@ -195,6 +212,15 @@ class DemoContentSeeder extends Seeder
                 'sort_order' => $order,
                 'is_demo' => true,
             ]);
+        }
+
+        // The extension case study features its client's review.
+        $project = Project::query()->where('slug', 'demo-single-storey-rear-extension-with-roof-lights')->first();
+        $review = Testimonial::query()->where('author_name', 'Demo Reviewer A')->first();
+
+        if ($project !== null && $review !== null) {
+            $review->update(['project_id' => $project->id]);
+            $project->update(['featured_testimonial_id' => $review->id]);
         }
     }
 

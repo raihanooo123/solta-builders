@@ -8,6 +8,7 @@ use App\Mail\LeadConfirmation;
 use App\Mail\LeadReceived;
 use App\Models\Lead;
 use App\Models\Page;
+use App\Models\Project;
 use App\Settings\SiteSettings;
 use App\Support\Admin\NewLeadAlert;
 use App\Support\Consent\Consent;
@@ -42,6 +43,9 @@ class CreateLead
             $lead = Lead::query()->create([
                 'customer_type' => $data['customer_type'],
                 'service_id' => $data['service_id'] ?? null,
+                'similar_project_id' => filled($data['similar_project'] ?? null)
+                    ? Project::query()->published()->where('slug', $data['similar_project'])->value('id')
+                    : null,
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,

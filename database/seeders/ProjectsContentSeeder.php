@@ -39,6 +39,19 @@ class ProjectsContentSeeder extends SectionDraftSeeder
                     'intro' => 'Tell us about it and we will come back to you with next steps.',
                 ],
             ],
+            // Wording on every project page (the case study layout is fixed).
+            'project-template' => [
+                'timeline' => [
+                    'eyebrow' => 'How it was built',
+                    'heading' => 'Build timeline',
+                    'intro' => null,
+                ],
+                'cta_band' => [
+                    'eyebrow' => null,
+                    'heading' => 'Planning a similar project?',
+                    'intro' => 'Tell us what you have in mind. We have noted this project on your request so we know what you liked.',
+                ],
+            ],
         ];
     }
 }

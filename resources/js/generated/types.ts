@@ -278,8 +278,9 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall' | 'protection' | 'commitments' | 'team';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall' | 'protection' | 'commitments' | 'team' | 'timeline';
 export type PageType = 'legal' | 'content';
+export type PlanningRoute = 'permitted_development' | 'lawful_development_certificate' | 'prior_approval' | 'householder_planning' | 'not_needed';
 export type PortfolioData = {
 minimumMet: boolean,
 eyebrow: string | null,
@@ -330,6 +331,10 @@ comparisons: ComparisonData[],
 testimonials: TestimonialCardData[],
 cta: ContactLinkData,
 reveal: RevealData | null,
+brief: string | null,
+timeline: TimelineData | null,
+featuredReview: TestimonialCardData | null,
+similar: SimilarProjectCtaData | null,
 };
 export type ProjectType = 'completed' | 'prior_team' | 'example';
 export type ProjectsSectionData = {
@@ -463,6 +468,13 @@ height: number,
 alt: string,
 mimeType: string,
 };
+export type SimilarProjectCtaData = {
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+cta: ContactLinkData,
+phone: ContactLinkData | null,
+};
 export type SiteSeoData = {
 siteName: string,
 locale: string,
@@ -514,6 +526,18 @@ heading: string,
 intro: string | null,
 testimonials: TestimonialCardData[],
 allReviewsHref: string | null,
+};
+export type TimelineData = {
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+steps: TimelineStepData[],
+};
+export type TimelineStepData = {
+stageLabel: string | null,
+title: string,
+body: string | null,
+photo: ImageData | null,
 };
 export type TocItemData = {
 id: string,

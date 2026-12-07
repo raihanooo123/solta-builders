@@ -3,6 +3,7 @@
 use App\Enums\GuaranteeType;
 use App\Enums\PageSectionType;
 use App\Enums\PageType;
+use App\Enums\ProjectType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\Brand;
@@ -11,6 +12,8 @@ use App\Models\Guarantee;
 use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Project;
+use App\Models\ProjectTimelineStep;
 use App\Models\Service;
 use App\Models\TeamMember;
 use App\Models\User;
@@ -482,4 +485,17 @@ test('a published team member without a photo is a warning', function () {
     expect(implode("\n", warnings()))
         ->toContain('Team member "Sam Example" has no photo')
         ->not->toContain('Hidden Person');
+});
+
+test('a completed project without the client’s brief or a timeline is a warning', function () {
+    launchReady();
+    Project::factory()->create(['type' => ProjectType::Completed, 'title' => 'Bare project', 'brief' => null]);
+    $full = Project::factory()->create(['type' => ProjectType::Completed, 'title' => 'Full case study', 'brief' => 'More space.']);
+    ProjectTimelineStep::factory()->for($full)->create();
+    Project::factory()->example()->create(['title' => 'Example', 'brief' => null]);
+
+    expect(implode("\n", warnings()))
+        ->toContain('Project "Bare project" is missing the client’s brief and a build timeline.')
+        ->not->toContain('Full case study')
+        ->not->toContain('"Example"');
 });

@@ -108,8 +108,10 @@ test('a project page shows its label, facts (budget only if switched on), story 
             ['label' => 'Duration', 'value' => '12 weeks'],
             ['label' => 'Budget', 'value' => BudgetBand::From50kTo100k->getLabel()],
         ])
-        ->where('project.story', fn ($story) => collect($story)->pluck('heading')->all() === ['The brief', 'The challenge', 'What was done', 'The outcome'])
-        ->where('project.cta.href', '/quote')
+        // The brief is shown on its own, above the story.
+        ->where('project.brief', 'More space.')
+        ->where('project.story', fn ($story) => collect($story)->pluck('heading')->all() === ['The challenge', 'What was done', 'The outcome'])
+        ->where('project.cta.href', "/quote?service={$this->extensions->id}&project=rear-extension")
         ->where('project.breadcrumbs.1', ['label' => 'Projects', 'href' => '/projects']));
 
     $project->update(['show_budget' => false]);

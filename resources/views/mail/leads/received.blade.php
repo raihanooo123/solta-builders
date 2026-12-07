@@ -14,6 +14,9 @@
 | {{ __('site.mail.fields.postcode') }} | {{ $lead->postcode }} |
 | {{ __('site.mail.fields.coverage') }} | {{ $lead->coverage_outcome?->getLabel() ?? '—' }}{{ $lead->coverageRule?->label ? ' ('.$lead->coverageRule->label.')' : '' }} |
 | {{ __('site.mail.fields.service') }} | {{ $lead->service?->name ?? '—' }} |
+@if ($lead->similarProject)
+| {{ __('site.mail.fields.similar_project') }} | [{{ $lead->similarProject->title }}]({{ route('projects.show', $lead->similarProject->slug) }}) |
+@endif
 | {{ __('site.mail.fields.timeframe') }} | {{ $lead->timeframe?->getLabel() ?? '—' }} |
 | {{ __('site.mail.fields.budget') }} | {{ $lead->budget_band?->getLabel() ?? '—' }} |
 | {{ __('site.mail.fields.estimate') }} | {{ $lead->estimate_low !== null ? __('site.estimate.range', ['low' => '£'.number_format((float) $lead->estimate_low), 'high' => '£'.number_format((float) $lead->estimate_high)]).' ('.collect($lead->estimate_inputs ?? [])->only(['quantity', 'finish', 'extras'])->filter()->map(fn ($v, $k) => $k.': '.(is_array($v) ? implode(', ', $v) : $v))->implode('; ').')' : '—' }} |

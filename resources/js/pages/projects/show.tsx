@@ -1,6 +1,8 @@
 import { Link } from "@inertiajs/react";
 import { Info } from "lucide-react";
+import { CtaBandSection } from "@/components/home/cta-band-section";
 import { BeforeAfter } from "@/components/portfolio/before-after";
+import { BuildTimeline } from "@/components/portfolio/build-timeline";
 import { Gallery } from "@/components/portfolio/gallery";
 import { XrayReveal } from "@/components/portfolio/xray-reveal";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
@@ -100,6 +102,40 @@ export default function ProjectShow({
                 </div>
             </Section>
 
+            {(project.brief || project.featuredReview) && (
+                <Section tone="paper" spacing="compact" className="pt-0">
+                    <div className="grid gap-6 md:grid-cols-2 md:items-start">
+                        {project.brief && (
+                            <section
+                                aria-labelledby="brief-heading"
+                                className="rounded-sm border-l-4 border-rule bg-white p-6"
+                            >
+                                <Heading as="h2" size="h4" id="brief-heading">
+                                    {t("site.portfolio.brief")}
+                                </Heading>
+                                <p className="mt-3 text-lead">
+                                    {project.brief}
+                                </p>
+                            </section>
+                        )}
+                        {project.featuredReview && (
+                            <section
+                                aria-labelledby="verdict-heading"
+                                className="flex flex-col gap-3"
+                            >
+                                <Heading as="h2" size="h4" id="verdict-heading">
+                                    {t("site.portfolio.client_verdict")}
+                                </Heading>
+                                <ReviewCard
+                                    review={project.featuredReview}
+                                    className="border-l-4 border-l-gold-500"
+                                />
+                            </section>
+                        )}
+                    </div>
+                </Section>
+            )}
+
             {project.story.length > 0 && (
                 <Section tone="paper" spacing="compact" className="pt-0">
                     <div className="grid max-w-5xl gap-8 md:grid-cols-2">
@@ -120,6 +156,7 @@ export default function ProjectShow({
                 </Section>
             )}
 
+            {project.timeline && <BuildTimeline timeline={project.timeline} />}
             {project.reveal && (
                 <Section id="x-ray" tone="white" aria-labelledby="xray-heading">
                     {revealPreview && (
@@ -174,7 +211,11 @@ export default function ProjectShow({
             {project.testimonials.length > 0 && (
                 <Section tone="white" aria-labelledby="reviews-heading">
                     <Heading as="h2" id="reviews-heading">
-                        {t("site.portfolio.reviews")}
+                        {t(
+                            project.featuredReview
+                                ? "site.portfolio.more_reviews"
+                                : "site.portfolio.reviews",
+                        )}
                     </Heading>
                     <ul className="mt-8 grid gap-6 md:grid-cols-2">
                         {project.testimonials.map((review) => (
@@ -184,6 +225,12 @@ export default function ProjectShow({
                         ))}
                     </ul>
                 </Section>
+            )}
+
+            {project.similar && (
+                <CtaBandSection
+                    section={{ type: "cta_band", ...project.similar }}
+                />
             )}
         </>
     );
