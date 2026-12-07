@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -106,6 +107,16 @@ class Service extends Model implements HasMedia
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
+    }
+
+    /**
+     * Team members who lead this kind of work.
+     *
+     * @return BelongsToMany<TeamMember, $this>
+     */
+    public function teamMembers(): BelongsToMany
+    {
+        return $this->belongsToMany(TeamMember::class);
     }
 
     /**

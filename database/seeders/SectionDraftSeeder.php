@@ -77,6 +77,10 @@ abstract class SectionDraftSeeder extends Seeder
             }
         }
 
+        // A section added to an existing page goes in its place in the draft
+        // order: later sections move down one.
+        PageSection::query()->where('page', $page)->where('sort_order', '>=', $order)->increment('sort_order');
+
         $section->draft_snapshot = $snapshot;
         $section->save();
 

@@ -1,5 +1,6 @@
 import { Breadcrumbs } from '@/components/site/breadcrumbs';
 import { Heading } from '@/components/site/heading';
+import { TeamSection } from '@/components/sections/team-section';
 import { PageMeta } from '@/components/site/page-meta';
 import { Prose } from '@/components/site/prose';
 import { ResponsiveImage } from '@/components/site/responsive-image';
@@ -105,6 +106,7 @@ export default function ContentPage({
                     </div>
                 </div>
             </Section>
+            {page.team && <TeamSection section={page.team} />}
         </>
     );
 }

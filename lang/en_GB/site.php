@@ -192,6 +192,45 @@ return [
         'rating' => 'Rated :rating out of :max',
     ],
 
+    'protection' => [
+        'years' => '{1} :count year|[2,*] :count years',
+        'months' => '{1} :count month|[2,*] :count months',
+        'guarantees' => 'Guarantees',
+        'insurance' => 'Insurance',
+        'accreditations' => 'Memberships',
+        'duration' => 'Length',
+        'provider' => 'Provided by',
+        'reference' => 'Registration number',
+        'terms' => 'What is covered',
+        'terms_document' => 'Full terms (PDF)',
+        'insurer' => 'Insurer',
+        'cover' => 'Cover',
+        'valid_until' => 'Valid until',
+        'policy_number' => 'Policy number',
+        'certificate' => 'View certificate',
+        'certificate_note' => '(opens in a new tab)',
+        'membership' => 'Membership number',
+        'verify' => 'Check membership',
+        'more' => 'How you are protected',
+        'quote_heading' => 'Your protection',
+        'insurance_summaries' => [
+            'public_liability' => 'Covers injury to other people and damage to their property, including your home, caused by our work.',
+            'employers_liability' => 'Covers our employees if they are injured at work, as the law requires.',
+            'contractors_all_risk' => 'Covers the works in progress, materials and plant against damage until handover.',
+            'professional_indemnity' => 'Covers claims arising from professional advice or design work we provide.',
+        ],
+    ],
+
+    'team' => [
+        'experience' => '{1} :count year in the trade|[2,*] :count years in the trade',
+        'qualifications' => 'Qualifications',
+        'photo_alt' => ':name, :role',
+    ],
+
+    'commitments' => [
+        'item' => 'Commitment :number',
+    ],
+
     'breadcrumbs' => [
         'label' => 'Breadcrumb',
         'home' => 'Home',
@@ -201,6 +240,7 @@ return [
         'services' => 'Services',
         'contact' => 'Contact us',
         'areas' => 'Areas we cover',
+        'protection' => 'Your protection',
     ],
 
     'meta' => [
@@ -242,12 +282,19 @@ return [
         'after' => 'After',
         'reviews' => 'What the customer said',
         'weeks' => '{1} :count week|[2,*] :count weeks',
+        'square_metres' => ':count m²',
+        'brief' => 'The brief',
+        'client_verdict' => 'What the client said',
+        'more_reviews' => 'More reviews of this project',
         'facts' => [
             'service' => 'Service',
             'location' => 'Location',
             'completed' => 'Completed',
             'duration' => 'Duration',
             'budget' => 'Budget',
+            'property' => 'Property',
+            'floor_area' => 'Floor area added',
+            'planning' => 'Planning',
         ],
         'story' => [
             'brief' => 'The brief',
@@ -372,6 +419,9 @@ return [
     ],
 
     'quote' => [
+        'similar' => 'Asking about something like:',
+        'similar_remove' => 'Remove',
+        'similar_remove_label' => 'Remove “:title” from your request',
         'title' => 'Get a free quote',
         'meta_description' => 'Tell :company about your building project and get a free, no-obligation quote.',
         'intro' => 'Four short steps. We only use your details to respond to your request.',
@@ -466,6 +516,7 @@ return [
             'note' => 'Publish it, or hold it back only for one of the listed objective reasons. Negative reviews must be published like any other.',
         ],
         'fields' => [
+            'similar_project' => 'Asked about a project like',
             'reference' => 'Reference',
             'received' => 'Received',
             'name' => 'Name',

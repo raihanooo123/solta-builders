@@ -14,6 +14,7 @@ use App\Data\Home\IncludedSectionData;
 use App\Data\Home\InspirationImageData;
 use App\Data\Home\InspirationSectionData;
 use App\Data\Home\ProjectsSectionData;
+use App\Data\Home\ProtectionSectionData;
 use App\Data\Home\RelatedServicesSectionData;
 use App\Data\Home\SectionData;
 use App\Data\Home\ServiceHeroData;
@@ -31,6 +32,7 @@ use App\Support\Estimator\BuildEstimator;
 use App\Support\Markdown;
 use App\Support\OwnershipWording;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -133,6 +135,10 @@ class BuildServicePage
                 ? new EstimatorSectionData($section->type, $eyebrow, $heading, $intro, $estimator)
                 : null,
             PageSectionType::Inspiration => $this->inspiration($section, $service, $eyebrow, $heading, $intro),
+            PageSectionType::Team => app(BuildTeamSection::class)($section, $service, $heading, $eyebrow, $intro),
+            PageSectionType::Protection => Protection::isEmpty($protection = Protection::summary())
+                ? null
+                : new ProtectionSectionData($section->type, $eyebrow, $heading, $intro, $protection, compact: true),
             PageSectionType::CtaBand => new CtaBandSectionData(
                 $section->type, $eyebrow, $heading, $intro,
                 new ContactLinkData($section->cta_label ?: $company->quote->label, $company->quote->href),

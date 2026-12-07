@@ -9,8 +9,10 @@ use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\InsuranceCertificateController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProjectController;
+use App\Http\Controllers\Site\ProtectionController;
 use App\Http\Controllers\Site\QuoteController;
 use App\Http\Controllers\Site\ReviewController;
 use App\Http\Controllers\Site\SeoFilesController;
@@ -52,6 +54,10 @@ Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index')
 Route::get('review/thanks', [ReviewController::class, 'thanks'])->name('reviews.thanks');
 Route::get('review/{token}', [ReviewController::class, 'create'])->middleware('throttle:review-link')->name('reviews.create');
 Route::post('review/{token}', [ReviewController::class, 'store'])->middleware('throttle:review')->name('reviews.store');
+
+Route::get('your-protection', ProtectionController::class)->name('protection.index');
+// A current policy's certificate, only when the owner has made it public (served from the private disk).
+Route::get('insurance/{policy}/certificate', InsuranceCertificateController::class)->whereNumber('policy')->name('insurance.certificate');
 
 Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

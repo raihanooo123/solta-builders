@@ -20,6 +20,7 @@ class InsurancePoliciesTable
                 TextColumn::make('expires_at')->label('Expires')->date('j M Y')
                     ->color(fn ($state) => $state !== null && $state->isPast() ? 'danger' : null),
                 IconColumn::make('show_on_site')->label('On site')->boolean(),
+                IconColumn::make('certificate_public')->label('Certificate public')->boolean(),
             ])
             ->recordActions([EditAction::make()]);
     }

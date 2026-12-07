@@ -21,15 +21,26 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property InsuranceType $type
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable $expires_at
+ * @property string|null $public_summary
+ * @property bool $show_on_site
+ * @property bool $certificate_public
  *
- * Hidden from the public site once `expires_at` has passed. Certificates are stored on the private disk.
+ * Hidden from the public site once `expires_at` has passed. Certificates are
+ * stored on the private disk; when `certificate_public` is on, a current
+ * policy's certificate (and its policy number) can be viewed through
+ * the insurance.certificate route.
  */
-#[Fillable(['type', 'insurer', 'policy_number', 'cover_amount', 'starts_at', 'expires_at', 'show_on_site', 'notes', 'is_demo'])]
+#[Fillable([
+    'type', 'insurer', 'policy_number', 'cover_amount', 'public_summary', 'starts_at', 'expires_at',
+    'show_on_site', 'certificate_public', 'notes', 'is_demo',
+])]
 #[Hidden(['policy_number', 'notes'])]
 class InsurancePolicy extends Model implements HasMedia
 {
     /** @use HasFactory<InsurancePolicyFactory> */
     use FlushesPublicCache, HasFactory, InteractsWithMedia, IsDemoContent, RecordsAdminActivity;
+
+    public const string CERTIFICATE = 'certificate';
 
     /**
      * @return array<string, string>
@@ -42,15 +53,23 @@ class InsurancePolicy extends Model implements HasMedia
             'starts_at' => 'date',
             'expires_at' => 'date',
             'show_on_site' => 'boolean',
+            'certificate_public' => 'boolean',
         ];
     }
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('certificate')
+        $this->addMediaCollection(self::CERTIFICATE)
             ->singleFile()
             ->useDisk('local')
             ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png']);
+    }
+
+    /** Shown, current, public and with a certificate uploaded. */
+    public function hasPublicCertificate(): bool
+    {
+        return $this->show_on_site && $this->certificate_public && $this->isCurrent()
+            && $this->getFirstMedia(self::CERTIFICATE) !== null;
     }
 
     public function isCurrent(): bool

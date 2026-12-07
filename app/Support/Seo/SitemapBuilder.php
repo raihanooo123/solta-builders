@@ -11,6 +11,7 @@ use App\Models\SeoMeta;
 use App\Models\Service;
 use App\Support\Estimator\BuildEstimator;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,6 +70,10 @@ final class SitemapBuilder
 
         if (ReviewsPage::available() && ! $this->sectionPageIsNoindex('reviews')) {
             $entries[] = $this->entry(route('reviews.index', absolute: false), null);
+        }
+
+        if (Protection::available() && ! $this->sectionPageIsNoindex(Protection::PAGE)) {
+            $entries[] = $this->entry(route('protection.index', absolute: false), null);
         }
 
         if ($this->estimator->enabled()) {

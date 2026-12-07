@@ -7,9 +7,11 @@ use App\Data\Home\ProjectCardData;
 use App\Data\Home\ServiceCardData;
 use App\Data\Home\TestimonialCardData;
 use App\Data\Portfolio\GalleryImageData;
+use App\Data\Team\TeamMemberCardData;
 use App\Enums\TestimonialSource;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -103,5 +105,21 @@ final class Cards
     public static function projectImage(Media $media, string $alt): ?ImageData
     {
         return ImageData::fromWidths($media, Project::PORTFOLIO_WIDTHS, $alt) ?? ImageData::card($media, $alt);
+    }
+
+    /** Square portrait card; the alt text names the person. */
+    public static function teamMember(TeamMember $member): TeamMemberCardData
+    {
+        $photo = $member->getFirstMedia(TeamMember::PHOTO);
+
+        return new TeamMemberCardData(
+            name: $member->name,
+            role: $member->role,
+            bio: $member->bio ?: null,
+            experience: $member->years_experience ? trans_choice('site.team.experience', $member->years_experience, ['count' => $member->years_experience]) : null,
+            qualifications: array_values(array_filter(array_map('strval', $member->qualifications ?? []), 'filled')),
+            initials: $member->initials(),
+            photo: $photo === null ? null : ImageData::fromWidths($photo, TeamMember::PHOTO_WIDTHS, __('site.team.photo_alt', ['name' => $member->name, 'role' => $member->role])),
+        );
     }
 }

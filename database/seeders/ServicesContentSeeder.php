@@ -79,6 +79,16 @@ class ServicesContentSeeder extends SectionDraftSeeder
                     'heading' => 'What customers say',
                     'intro' => null,
                 ],
+                'team' => [
+                    'eyebrow' => 'Your project team',
+                    'heading' => 'Who will build your :service',
+                    'intro' => null,
+                ],
+                'protection' => [
+                    'eyebrow' => 'Your protection',
+                    'heading' => 'How you are protected',
+                    'intro' => null,
+                ],
                 'faqs' => [
                     'eyebrow' => 'FAQs',
                     'heading' => 'Questions about :service',

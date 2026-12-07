@@ -60,6 +60,11 @@ class HomeContentSeeder extends SectionDraftSeeder
             'heading' => 'What our customers say',
             'intro' => null,
         ],
+        'team' => [
+            'eyebrow' => 'Our team',
+            'heading' => 'Meet the team',
+            'intro' => 'The people who will plan and build your project.',
+        ],
         'faqs' => [
             'eyebrow' => 'FAQs',
             'heading' => 'Common questions',

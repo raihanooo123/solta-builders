@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BudgetBand;
+use App\Enums\PlanningRoute;
 use App\Enums\ProjectType;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\HasPortfolioImages;
@@ -26,12 +27,16 @@ use Spatie\MediaLibrary\HasMedia;
  * @property ProjectType $type
  * @property BudgetBand|null $budget_band
  * @property CarbonImmutable|null $completed_on
+ * @property PlanningRoute|null $planning_route
+ * @property list<array{label?: string|null, value?: string|null}>|null $extra_facts
+ * @property int|null $featured_testimonial_id
  *
  * Portfolio entry. Non-`completed` types must carry their public disclosure (see ProjectType).
  */
 #[Fillable([
-    'service_id', 'area_id', 'type', 'title', 'slug', 'location_label', 'summary', 'brief',
-    'challenge', 'solution', 'outcome', 'budget_band', 'show_budget', 'duration_weeks', 'completed_on',
+    'service_id', 'area_id', 'type', 'title', 'slug', 'location_label', 'property_type', 'summary', 'brief',
+    'challenge', 'solution', 'outcome', 'featured_testimonial_id', 'budget_band', 'show_budget', 'duration_weeks',
+    'floor_area_m2', 'planning_route', 'extra_facts', 'completed_on',
     'is_featured', 'is_published', 'sort_order', 'is_demo',
 ])]
 class Project extends Model implements HasMedia
@@ -47,6 +52,8 @@ class Project extends Model implements HasMedia
         return [
             'type' => ProjectType::class,
             'budget_band' => BudgetBand::class,
+            'planning_route' => PlanningRoute::class,
+            'extra_facts' => 'array',
             'completed_on' => 'date',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
@@ -99,6 +106,26 @@ class Project extends Model implements HasMedia
     public function reveal(): HasOne
     {
         return $this->hasOne(ProjectReveal::class);
+    }
+
+    /**
+     * Build stages in order.
+     *
+     * @return HasMany<ProjectTimelineStep, $this>
+     */
+    public function timelineSteps(): HasMany
+    {
+        return $this->hasMany(ProjectTimelineStep::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * The review chosen to feature on the case study (must be linked to it).
+     *
+     * @return BelongsTo<Testimonial, $this>
+     */
+    public function featuredTestimonial(): BelongsTo
+    {
+        return $this->belongsTo(Testimonial::class, 'featured_testimonial_id');
     }
 
     /**

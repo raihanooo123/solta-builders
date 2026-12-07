@@ -51,6 +51,7 @@ class PageSeeder extends Seeder
                 'summary' => 'Who we are and how we work.',
                 'body' => null,
                 'is_published' => false,
+                'show_team' => true,
                 'sort_order' => 0,
                 'is_demo' => false,
             ],
