@@ -8,6 +8,7 @@ import { ServicesSection } from "@/components/home/services-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { TrustStripSection } from "@/components/home/trust-strip-section";
 import type { HomeSection } from "@/types/home";
+import { CallbackSection } from "./callback-section";
 import { CommitmentsSection } from "./commitments-section";
 import { ContactDetailsSection } from "./contact-details-section";
 import { EstimatorSection } from "./estimator-section";
@@ -63,5 +64,7 @@ function SectionView({ section }: { section: HomeSection }) {
             return <CommitmentsSection section={section} />;
         case "team":
             return <TeamSection section={section} />;
+        case "callback":
+            return <CallbackSection section={section} />;
     }
 }

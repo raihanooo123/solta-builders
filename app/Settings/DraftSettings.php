@@ -32,6 +32,30 @@ final class DraftSettings
     ];
 
     /**
+     * Pre-filled WhatsApp messages and callback time slots. The WhatsApp
+     * sentences are joined: the service and postcode ones are only added when
+     * the visitor has chosen a service or typed a postcode on that page.
+     *
+     * @var array<string, mixed>
+     */
+    public const array ENQUIRIES = [
+        'whatsapp_message' => 'Hello, I would like to ask about a building project.',
+        'whatsapp_message_service' => 'Hello, I would like to ask about :service.',
+        'whatsapp_message_postcode' => 'My postcode is :postcode.',
+        'callback_slots' => ['Morning (9am to 12pm)', 'Afternoon (12pm to 5pm)'],
+    ];
+
+    /**
+     * "Email me this estimate", checked only while the estimator is switched on.
+     *
+     * @var array<string, string>
+     */
+    public const array ESTIMATE_EMAIL = [
+        'estimate_email_subject' => 'Your cost estimate',
+        'estimate_email_body' => "Here is the estimate you asked us to send. It is a rough guide, not a quote.\n\nWhen you are ready, use the button below to ask for a free quote: your choices are already filled in.",
+    ];
+
+    /**
      * Estimator wording, checked only while the estimator is switched on.
      *
      * @var array<string, mixed>

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\EstimatorRules\Schemas;
 
 use App\Enums\EstimatorUnit;
 use App\Settings\SiteSettings;
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -58,6 +59,29 @@ class EstimatorRuleForm
                 ])
                 ->columns(4)
                 ->reorderable(),
+            Repeater::make('cost_breakdown')->label('Typical cost breakdown')->columnSpanFull()
+                ->helperText('Optional. Where the money typically goes, e.g. "Structure 40%". The percentages must add up to 100. Shown under the estimate as a bar.')
+                ->schema([
+                    TextInput::make('label')->required()->maxLength(40),
+                    TextInput::make('percent')->label('Percent')->numeric()->integer()->required()->minValue(1)->maxValue(100)->suffix('%'),
+                ])
+                ->columns(2)
+                ->defaultItems(0)
+                ->maxItems(8)
+                ->reorderable()
+                ->rules([
+                    fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        if (! is_array($value) || $value === []) {
+                            return;
+                        }
+
+                        $total = array_sum(array_map(fn (mixed $row): int => is_array($row) ? (int) ($row['percent'] ?? 0) : 0, $value));
+
+                        if ($total !== 100) {
+                            $fail("The percentages add up to {$total}; they must add up to 100.");
+                        }
+                    },
+                ]),
             Textarea::make('notes')->label('What the estimate assumes')->rows(3)->columnSpanFull()
                 ->helperText('Markdown list, e.g. "- Excludes planning fees".'),
         ]);

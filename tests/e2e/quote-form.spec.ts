@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 /** Choice tiles hide the native radio visually; people click the tile. */
 async function choose(page: Page, label: string) {
     await page.locator('label').filter({ hasText: label }).click();
-    await expect(page.getByLabel(label)).toBeChecked();
+    await expect(page.getByLabel(label, { exact: true })).toBeChecked();
 }
 
 /** Latest lead in the e2e database (tests/e2e/serve.sh). */

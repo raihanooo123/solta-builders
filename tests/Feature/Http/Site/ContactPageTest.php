@@ -39,7 +39,8 @@ test('the contact page shows the ways to get in touch, the location, the quote f
             ->where('sections.1.email.href', 'mailto:hello@soltabuilders.co.uk')
             ->where('sections.1.quote.href', '/quote')
             ->where('sections.1.checkerAction', '/quote')
-            ->where('sections.2.type', 'areas')
+            ->where('sections.2.type', 'callback')
+            ->where('sections.3.type', 'areas')
             ->where('seo.canonical', 'https://soltabuilders.co.uk/contact')
             ->where('seo.title', 'Contact us | Solta Builders'));
 });

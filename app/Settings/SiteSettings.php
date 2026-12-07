@@ -96,6 +96,27 @@ class SiteSettings extends Settings
     /** Won: anonymised this many years after closing. */
     public int $retention_won_years;
 
+    /** WhatsApp message with no service chosen. */
+    public string $whatsapp_message;
+
+    /** WhatsApp message when a service is known; use :service. */
+    public string $whatsapp_message_service;
+
+    /** Added when the visitor typed a postcode on the page; use :postcode. */
+    public string $whatsapp_message_postcode;
+
+    /**
+     * Times a visitor can ask to be called, e.g. "Morning (9am to 12pm)".
+     *
+     * @phpstan-var list<string>
+     */
+    public array $callback_slots;
+
+    public string $estimate_email_subject;
+
+    /** Markdown, above the estimate details. */
+    public string $estimate_email_body;
+
     public function coverageMessage(CoverageOutcome $outcome): string
     {
         return match ($outcome) {

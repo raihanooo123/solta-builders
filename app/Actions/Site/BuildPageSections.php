@@ -8,6 +8,7 @@ use App\Data\ContactLinkData;
 use App\Data\Home\AreaGroupData;
 use App\Data\Home\AreaLinkData;
 use App\Data\Home\AreasSectionData;
+use App\Data\Home\CallbackSectionData;
 use App\Data\Home\CommitmentsSectionData;
 use App\Data\Home\ContactDetailsSectionData;
 use App\Data\Home\CtaBandSectionData;
@@ -27,6 +28,7 @@ use App\Data\Home\ServicesSectionData;
 use App\Data\Home\TestimonialCardData;
 use App\Data\Home\TestimonialsSectionData;
 use App\Data\Home\TrustStripSectionData;
+use App\Data\Portfolio\FilterOptionData;
 use App\Enums\AreaType;
 use App\Enums\PageSectionType;
 use App\Models\Area;
@@ -83,6 +85,7 @@ class BuildPageSections
                 PageSectionType::Protection => $this->protection($section),
                 PageSectionType::Commitments => $this->commitments($section),
                 PageSectionType::Team => ($this->buildTeam)($section),
+                PageSectionType::Callback => $this->callback($section),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
                 PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall,
@@ -187,6 +190,31 @@ class BuildPageSections
             categories: $categories,
             allHref: $section->page === 'services' ? null : route('services.index', absolute: false),
             categoryNav: $section->page === 'services' && count($categories) > 1,
+        );
+    }
+
+    /**
+     * The callback request form; left out while no callback times are set.
+     * The form token and Turnstile key are added by the contact page (not cached).
+     */
+    private function callback(PageSection $section): ?CallbackSectionData
+    {
+        $slots = array_values(array_filter($this->site->callback_slots, 'filled'));
+
+        if ($slots === []) {
+            return null;
+        }
+
+        return new CallbackSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: $section->heading ?: __('site.callback.heading'),
+            intro: $section->intro ?: null,
+            slots: $slots,
+            services: Service::query()->published()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Service $service): FilterOptionData => new FilterOptionData((string) $service->id, $service->name))
+                ->values()
+                ->all(),
         );
     }
 

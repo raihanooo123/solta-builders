@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { ChevronDown, Menu, MessageCircle, Phone } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
+import { OpenStatus } from '@/components/site/open-status';
 import { ToneProvider } from '@/components/site/tone';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,7 @@ import type {
     NavigationLinkData,
 } from '@/generated/types';
 import { useCurrentUrl } from '@/lib/current-url';
+import { useWhatsAppHref } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { SmartLink } from './smart-link';
@@ -31,6 +33,7 @@ const subLink =
 export function MobileMenu() {
     const { navigation, company } = usePage().props;
     const t = useTranslations();
+    const whatsAppHref = useWhatsAppHref();
     const [open, setOpen] = useState(false);
 
     useEffect(() => router.on('start', () => setOpen(false)), []);
@@ -75,6 +78,7 @@ export function MobileMenu() {
                         <p className="text-sm font-semibold tracking-[0.08em] text-accent-text uppercase">
                             {t('site.mobile_menu.contact')}
                         </p>
+                        <OpenStatus withCallback className="text-sm" />
                         <Button asChild size="lg">
                             <Link href={company.quote.href}>
                                 {company.quote.label}
@@ -90,9 +94,9 @@ export function MobileMenu() {
                                 </a>
                             </Button>
                         )}
-                        {company.whatsapp && (
+                        {whatsAppHref && (
                             <Button asChild variant="outline" size="lg">
-                                <a href={company.whatsapp.href}>
+                                <a href={whatsAppHref}>
                                     <MessageCircle aria-hidden />
                                     {t('site.action_bar.whatsapp_label')}
                                 </a>

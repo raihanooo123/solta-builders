@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Phone } from 'lucide-react';
 import { Container } from '@/components/site/container';
 import { Logo } from '@/components/site/logo';
+import { OpenStatus } from '@/components/site/open-status';
 import { ToneProvider } from '@/components/site/tone';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/lib/i18n';
@@ -40,6 +41,7 @@ export function SiteHeader() {
                     <DesktopNavigation />
 
                     <div className="flex items-center gap-2">
+                        <OpenStatus className="hidden text-sm whitespace-nowrap 2xl:flex" />
                         {company.phone && (
                             <Button
                                 asChild
@@ -62,7 +64,7 @@ export function SiteHeader() {
                         <Button
                             asChild
                             variant="primary"
-                            className="hidden lg:inline-flex"
+                            className="hidden md:inline-flex"
                         >
                             <Link href={company.quote.href}>
                                 {company.quote.label}

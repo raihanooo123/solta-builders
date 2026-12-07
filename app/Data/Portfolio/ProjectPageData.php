@@ -51,5 +51,6 @@ class ProjectPageData extends Data
         /** The featured review; it is not repeated in `testimonials`. */
         public ?TestimonialCardData $featuredReview = null,
         public ?SimilarProjectCtaData $similar = null,
+        public ?string $serviceName = null,
     ) {}
 }

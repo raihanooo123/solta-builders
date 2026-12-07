@@ -2,6 +2,7 @@ import { useForm, usePage } from "@inertiajs/react";
 import { FileText, ImageIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { NextSteps } from "@/components/enquiries/next-steps";
 import { ProtectionPanel } from "@/components/protection/protection-panel";
 import { PostcodeChecker } from "@/components/quote/postcode-checker";
 import { Turnstile } from "@/components/quote/turnstile";
@@ -16,8 +17,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, fieldClasses } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { ProtectionSummaryData, SeoData } from "@/generated/types";
+import type {
+    ProcessSectionData,
+    ProtectionSummaryData,
+    SeoData,
+} from "@/generated/types";
 import { GOALS, useTrackGoal } from "@/lib/analytics";
+import { useEnquiryContext } from "@/lib/enquiry-context";
 import { useTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +60,15 @@ type Props = {
     /** Guarantees, insurance and memberships; null while there are none. */
     protection: ProtectionSummaryData | null;
     /** From the estimator: the range shown, carried in an encrypted token. */
-    estimate: { token: string; display: string; vatNote: string } | null;
+    estimate: {
+        token: string;
+        display: string;
+        vatNote: string;
+        /** "28 m², standard finish, roof lights" */
+        summary: string | null;
+    } | null;
+    /** "What happens next?"; null while it is switched off. */
+    nextSteps: ProcessSectionData | null;
 };
 
 type QuoteForm = {
@@ -138,6 +152,7 @@ export default function QuoteCreate({
     estimate,
     protection,
     similarProject,
+    nextSteps,
 }: Props) {
     const t = useTranslations();
     const trackGoal = useTrackGoal();
@@ -153,7 +168,12 @@ export default function QuoteCreate({
         postcode: initial.postcode,
         service_id: initial.service_id ? String(initial.service_id) : "",
         similar_project: initial.similar_project ?? "",
-        description: "",
+        // A starting point from the estimator; the visitor edits it.
+        description: estimate?.summary
+            ? t("site.quote.estimate_description", {
+                  summary: estimate.summary,
+              })
+            : "",
         timeframe: "",
         budget_band: "",
         attachments: [],
@@ -178,6 +198,15 @@ export default function QuoteCreate({
     });
 
     const index = STEPS.indexOf(step);
+
+    // The WhatsApp buttons mention the chosen service, and the postcode once
+    // the first step has accepted it.
+    useEnquiryContext({
+        service:
+            services.find((option) => option.value === form.data.service_id)
+                ?.label ?? null,
+        postcode: index > 0 ? form.data.postcode.trim().toUpperCase() : null,
+    });
     const errors = form.errors as Record<string, string | undefined>;
     const stepErrors = Object.entries(errors).filter(
         ([field, message]) => message && stepForField(field) === step,
@@ -319,6 +348,11 @@ export default function QuoteCreate({
                                     {estimate.display}
                                 </span>
                                 . {estimate.vatNote}
+                                {estimate.summary && (
+                                    <span className="mt-1 block text-muted-foreground">
+                                        {estimate.summary}
+                                    </span>
+                                )}
                             </p>
                         )}
                         {similarProject &&
@@ -1014,6 +1048,10 @@ export default function QuoteCreate({
                             </div>
                         </form>
                     </div>
+
+                    {nextSteps && (
+                        <NextSteps steps={nextSteps} className="mt-12" />
+                    )}
 
                     {protection && (
                         <aside

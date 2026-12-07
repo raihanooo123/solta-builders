@@ -22,6 +22,7 @@ use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
 use App\Support\Launch\LaunchCheck;
 use App\Support\PublicCache;
+use Database\Seeders\ContactContentSeeder;
 use Database\Seeders\HomeContentSeeder;
 use Database\Seeders\ProtectionContentSeeder;
 use Illuminate\Http\UploadedFile;
@@ -63,7 +64,7 @@ function launchReady(bool $ssrHealthy = true): void
     $site->save();
 
     foreach (Page::REQUIRED_LEGAL_SLUGS as $slug) {
-        $body = $slug === 'privacy-notice' ? 'Final wording, naming postcodes.io and Cloudflare Turnstile.' : 'Final wording.';
+        $body = $slug === 'privacy-notice' ? 'Final wording, naming postcodes.io, Cloudflare Turnstile and callback requests.' : 'Final wording.';
         Page::factory()->create(['type' => PageType::Legal, 'slug' => $slug, 'title' => Str::headline($slug), 'is_published' => true, 'body' => $body]);
     }
 
@@ -97,8 +98,8 @@ function leadsReady(): void
 {
     $site = app(SiteSettings::class);
     $site->lead_notification_emails = ['leads@soltabuilders.co.uk'];
-    foreach (array_keys([...DraftSettings::SITE, ...DraftSettings::REVIEWS]) as $property) {
-        $site->{$property} = 'Final wording for '.$property;
+    foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS, ...DraftSettings::ENQUIRIES] as $property => $draft) {
+        $site->{$property} = is_array($draft) ? ['Final wording for '.$property] : 'Final wording for '.$property;
     }
     $site->save();
 
@@ -299,6 +300,8 @@ test('lead handling must be ready: recipients, final wording, Turnstile keys and
     'bad recipient' => [fn () => app(SiteSettings::class)->fill(['lead_notification_emails' => ['nope']])->save(), '"nope" is not a valid email'],
     'draft message' => [fn () => app(SiteSettings::class)->fill(['coverage_message_covered' => DraftSettings::SITE['coverage_message_covered']])->save(), '"coverage_message_covered" is still the draft text'],
     'draft email body' => [fn () => app(SiteSettings::class)->fill(['confirmation_email_body' => DraftSettings::SITE['confirmation_email_body']])->save(), '"confirmation_email_body" is still the draft text'],
+    'draft WhatsApp message' => [fn () => app(SiteSettings::class)->fill(['whatsapp_message_service' => DraftSettings::ENQUIRIES['whatsapp_message_service']])->save(), '"whatsapp_message_service" is still the draft text'],
+    'draft callback times' => [fn () => app(SiteSettings::class)->fill(['callback_slots' => DraftSettings::ENQUIRIES['callback_slots']])->save(), '"callback_slots" is still the draft text'],
     'Turnstile off' => [fn () => config(['services.turnstile.enabled' => false]), 'Turnstile is switched off'],
     'Turnstile test keys' => [fn () => config(['services.turnstile.site_key' => '1x00000000000000000000AA']), 'test keys'],
     'Turnstile keys missing' => [fn () => config(['services.turnstile.secret_key' => '']), 'Turnstile keys are missing'],
@@ -335,7 +338,10 @@ test('when on, the estimator needs real, recently reviewed rates and final wordi
         ->toContain('Demo pricing "Demo lofts" is active')
         ->toContain('has no real (non-demo) active pricing rules')
         ->toContain('"estimator_finishes" is still the draft text')
-        ->toContain('"estimator_disclaimer" is still the draft text');
+        ->toContain('"estimator_disclaimer" is still the draft text')
+        ->toContain('"estimate_email_subject" is still the draft text')
+        ->toContain('"estimate_email_body" is still the draft text');
+    expect(implode("\n", warnings()))->toContain('"Privacy Notice" does not mention: emailed estimates');
 
     EstimatorRule::factory()->create(['name' => 'Extensions', 'last_reviewed_on' => null]);
     EstimatorRule::factory()->create(['name' => 'Kitchens', 'last_reviewed_on' => now()->subMonths(7)]);
@@ -407,13 +413,13 @@ test('a redirect chain or self-redirect written outside the app blocks launch', 
 test('legal pages that do not name the services in use get a warning', function () {
     launchReady();
     app(SiteSettings::class)->fill(['analytics_provider' => 'plausible', 'analytics_site_id' => 'soltabuilders.co.uk', 'attribution_consent_enabled' => true])->save();
-    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'We use postcodes.io.']);
+    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'We use postcodes.io and call back when asked (callback requests).']);
 
     expect(implode("\n", warnings()))
         ->toContain('"Privacy Notice" does not mention: Cloudflare Turnstile (spam check on the quote form); Plausible (website analytics).')
         ->toContain('"Cookie Policy" does not mention: Plausible (cookieless analytics); solta_consent (stores the cookie choice); solta_attribution (campaign tracking, with consent).');
 
-    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'postcodes.io, Cloudflare Turnstile and Plausible.']);
+    Page::query()->where('slug', 'privacy-notice')->update(['body' => 'postcodes.io, Cloudflare Turnstile, callback requests and Plausible.']);
     Page::query()->where('slug', 'cookie-policy')->update(['body' => 'Plausible sets no cookies. solta_consent records your choice; solta_attribution remembers the campaign.']);
 
     expect(implode("\n", warnings()))->not->toContain('does not mention');
@@ -498,4 +504,23 @@ test('a completed project without the client’s brief or a timeline is a warnin
         ->toContain('Project "Bare project" is missing the client’s brief and a build timeline.')
         ->not->toContain('Full case study')
         ->not->toContain('"Example"');
+});
+
+test('with no callback times the callback form is hidden, which is a warning', function () {
+    launchReady();
+    expect(implode("\n", warnings()))->not->toContain('No callback times');
+
+    app(SiteSettings::class)->fill(['callback_slots' => []])->save();
+
+    expect(implode("\n", warnings()))->toContain('No callback times are set')
+        ->and(implode("\n", blockers()))->not->toContain('callback');
+});
+
+test('draft callback and "What happens next?" text blocks launch', function () {
+    $this->seed(ContactContentSeeder::class);
+    launchReady();
+
+    expect(implode("\n", blockers()))
+        ->toContain('Contact page, "Callback request form" section still has draft text in: heading, intro')
+        ->toContain('Quote page, "How we work" section still has draft text in: heading, items');
 });

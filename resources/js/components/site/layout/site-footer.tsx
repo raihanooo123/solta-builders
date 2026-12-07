@@ -4,6 +4,7 @@ import { Logo } from '@/components/site/logo';
 import { ToneProvider } from '@/components/site/tone';
 import { openCookieSettings } from '@/lib/consent';
 import { useCurrentUrl } from '@/lib/current-url';
+import { useWhatsAppHref } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
@@ -22,6 +23,7 @@ const columnHeading =
 export function SiteFooter() {
     const { company, navigation, consent } = usePage().props;
     const t = useTranslations();
+    const whatsAppHref = useWhatsAppHref();
     const { isCurrent } = useCurrentUrl();
     const actionBar = useMobileActionBar();
     const year = new Date().getFullYear();
@@ -41,7 +43,7 @@ export function SiteFooter() {
                 className={cn(
                     'tone-emerald print:hidden',
                     actionBar.visible &&
-                        'pb-[calc(4.0625rem+env(safe-area-inset-bottom))] lg:pb-0',
+                        'pb-[calc(4.0625rem+env(safe-area-inset-bottom))] md:pb-0',
                 )}
             >
                 <Container className="py-12 lg:py-16">
@@ -97,6 +99,7 @@ export function SiteFooter() {
                                                 <dd>
                                                     <a
                                                         href={
+                                                            whatsAppHref ??
                                                             company.whatsapp
                                                                 .href
                                                         }

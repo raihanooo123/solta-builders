@@ -417,6 +417,13 @@ class DemoContentSeeder extends Seeder
                 'minimum_charge' => $minimum,
                 'finish_multipliers' => $finishes,
                 'extras' => $extras,
+                // Demo split for the extension rule only (a placeholder, like the rates).
+                'cost_breakdown' => $service === 'house-extensions' ? [
+                    ['label' => 'Groundwork and foundations', 'percent' => 20],
+                    ['label' => 'Structure and roof', 'percent' => 35],
+                    ['label' => 'Windows and doors', 'percent' => 15],
+                    ['label' => 'Services and finishing', 'percent' => 30],
+                ] : null,
                 'prices_include_vat' => true,
                 'notes' => 'DEMO PRICING – placeholder figures, not Solta Builders rates. Replace before enabling the estimator.',
                 'is_active' => true,

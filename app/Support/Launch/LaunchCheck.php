@@ -203,7 +203,7 @@ class LaunchCheck
             }
         }
 
-        foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS] as $property => $draft) {
+        foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS, ...DraftSettings::ENQUIRIES] as $property => $draft) {
             if ($this->site->{$property} === $draft) {
                 $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
             }
@@ -228,6 +228,10 @@ class LaunchCheck
 
         if (str_ends_with((string) config('mail.from.address'), '@example.com') || blank(config('mail.from.address'))) {
             $issues[] = new LaunchIssue('Leads', 'MAIL_FROM_ADDRESS is not set to a real address on the company domain.');
+        }
+
+        if (array_filter($this->site->callback_slots, 'filled') === []) {
+            $issues[] = new LaunchIssue('Leads', 'No callback times are set (Site settings → Leads): the callback form is hidden.', blocking: false);
         }
 
         return $issues;
@@ -270,7 +274,7 @@ class LaunchCheck
             }
         }
 
-        foreach (DraftSettings::ESTIMATOR as $property => $draft) {
+        foreach ([...DraftSettings::ESTIMATOR, ...DraftSettings::ESTIMATE_EMAIL] as $property => $draft) {
             if ($this->site->{$property} == $draft) {
                 $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
             }
@@ -401,6 +405,7 @@ class LaunchCheck
             'privacy-notice' => [
                 'postcodes.io' => 'postcodes.io (postcode lookups in the quote form)',
                 'turnstile' => 'Cloudflare Turnstile (spam check on the quote form)',
+                'callback' => 'callback requests (name and phone number, to call the visitor back)',
             ],
             'cookie-policy' => [],
         ];
@@ -412,6 +417,10 @@ class LaunchCheck
 
         if ($this->consentBannerShown()) {
             $expected['cookie-policy'][Consent::COOKIE] = Consent::COOKIE.' (stores the cookie choice)';
+        }
+
+        if ($this->site->estimator_enabled) {
+            $expected['privacy-notice']['estimate'] = 'emailed estimates (the address is used once to send the estimate and not kept)';
         }
 
         if ($this->site->attribution_consent_enabled) {

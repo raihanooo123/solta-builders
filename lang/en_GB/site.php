@@ -65,6 +65,15 @@ return [
         'day_pair' => ':first and :second',
         'period' => ':opens to :closes',
         'closed' => 'Closed',
+        'status_label' => 'Opening status',
+        'open_now' => 'Open now',
+        'open_until' => 'until :time',
+        'closed_now' => 'Closed now',
+        'closed_today' => 'Closed today',
+        'opens_today' => 'opens at :time',
+        'opens_tomorrow' => 'opens tomorrow at :time',
+        'opens_on' => 'opens :day at :time',
+        'request_callback' => 'Request a callback',
     ],
 
     'socials' => [
@@ -420,6 +429,7 @@ return [
 
     'quote' => [
         'similar' => 'Asking about something like:',
+        'estimate_description' => 'From the cost estimator: :summary.',
         'similar_remove' => 'Remove',
         'similar_remove_label' => 'Remove “:title” from your request',
         'title' => 'Get a free quote',
@@ -491,6 +501,34 @@ return [
         ],
     ],
 
+    'callback' => [
+        'heading' => 'Request a callback',
+        'fields' => [
+            'name' => 'Your name',
+            'phone' => 'Phone number',
+            'slot' => 'When should we call?',
+            'service' => 'Type of work',
+            'service_any' => 'Not sure yet',
+            'postcode' => 'Postcode of the property',
+            'note' => 'Anything we should know?',
+            'contact_consent' => 'I agree to :company calling me about this request.',
+        ],
+        'attributes' => [
+            'name' => 'name',
+            'phone' => 'phone number',
+            'slot' => 'call-back time',
+            'service_id' => 'type of work',
+            'postcode' => 'postcode',
+            'note' => 'note',
+        ],
+        'slot_required' => 'Choose when we should call you.',
+        'submit' => 'Request my callback',
+        'sending' => 'Sending…',
+        'done_heading' => 'We will call you back',
+        'done_body' => 'We will ring you :slot. Please quote your reference if you contact us.',
+        'reference' => 'Your reference',
+    ],
+
     'coverage' => [
         'label' => 'Postcode',
         'result' => 'Result for :postcode',
@@ -502,6 +540,9 @@ return [
         'lead_received' => [
             'subject' => 'New quote request :reference (:postcode)',
             'heading' => 'New quote request :reference',
+            'callback_subject' => 'Callback request :reference (:slot)',
+            'callback_heading' => 'Callback request :reference',
+            'callback_intro' => 'Please call back: :slot.',
             'files' => 'Files (:count)',
             'files_note' => 'File links need an admin sign-in and expire on :date.',
         ],
@@ -517,6 +558,7 @@ return [
         ],
         'fields' => [
             'similar_project' => 'Asked about a project like',
+            'callback_slot' => 'Call back',
             'reference' => 'Reference',
             'received' => 'Received',
             'name' => 'Name',
@@ -562,6 +604,40 @@ return [
         'get_quote' => 'Get an exact quote',
         'no_rule' => 'We cannot estimate this type of work online. Ask us for a quote instead.',
         'from_estimator' => 'Your estimate',
+        'summary_finish' => ':finish finish',
+        'helper' => [
+            'toggle' => 'Work it out from measurements',
+            'sqm_intro' => 'Enter the length and width of up to three areas in metres. We add them up for you.',
+            'linear_m_intro' => 'Enter up to three lengths in metres. We add them up for you.',
+            'area' => 'Area :number',
+            'length' => 'Length (m)',
+            'width' => 'Width (m)',
+            'run' => 'Length :number (m)',
+            'total' => 'Total: :total',
+            'use' => 'Use this size',
+        ],
+        'breakdown' => [
+            'heading' => 'Where the money typically goes',
+            'note' => 'A typical split for this type of work. Yours may differ.',
+            'row' => ':label: :percent% (:low to :high)',
+        ],
+        'email' => [
+            'toggle' => 'Email me this estimate',
+            'intro' => 'We will send this estimate to you once. We do not keep your email address.',
+            'field' => 'Your email address',
+            'consent' => 'Send this estimate to my email address.',
+            'submit' => 'Send the estimate',
+            'sending' => 'Sending…',
+            'sent' => 'Sent. Check your inbox (and spam folder) in a few minutes.',
+            'quote' => 'Get an exact quote',
+            'attributes' => [
+                'email' => 'email address',
+                'consent' => 'consent',
+            ],
+            'consent_required' => 'Tick the box so we can send the estimate.',
+            'expired' => 'This estimate has expired. Please calculate it again.',
+            'failed' => 'We could not send the email just now. Please try again later.',
+        ],
         'units' => [
             'sqm' => 'm²',
             'linear_m' => 'metres',

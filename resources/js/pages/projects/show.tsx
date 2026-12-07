@@ -14,6 +14,7 @@ import { Section } from "@/components/site/section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ProjectPageData, SeoData } from "@/generated/types";
+import { useEnquiryContext } from "@/lib/enquiry-context";
 import { useTranslations } from "@/lib/i18n";
 
 /**
@@ -31,6 +32,7 @@ export default function ProjectShow({
     revealPreview?: boolean;
 }) {
     const t = useTranslations();
+    useEnquiryContext({ service: project.serviceName ?? null });
 
     return (
         <>

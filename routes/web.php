@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\RevealPreviewController;
 use App\Http\Controllers\Admin\ReviewPhotoController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
+use App\Http\Controllers\Site\CallbackController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
@@ -35,12 +36,14 @@ Route::get('areas/{area:slug}', [AreaController::class, 'show'])->name('areas.sh
 Route::post('coverage-check', CoverageCheckController::class)->middleware('throttle:coverage')->name('coverage.check');
 Route::get('estimate', [EstimateController::class, 'show'])->name('estimate.show');
 Route::post('estimate', [EstimateController::class, 'calculate'])->middleware('throttle:estimate')->name('estimate.calculate');
+Route::post('estimate/email', [EstimateController::class, 'email'])->middleware('throttle:estimate-email')->name('estimate.email');
 Route::get('quote', [QuoteController::class, 'create'])->name('quote.create');
 Route::post('quote', [QuoteController::class, 'store'])
     ->middleware([HandlePrecognitiveRequests::class, 'throttle:quote'])
     ->name('quote.store');
 Route::get('quote/thanks', [QuoteController::class, 'thanks'])->name('quote.thanks');
 Route::get('contact', ContactController::class)->name('contact');
+Route::post('callback', CallbackController::class)->middleware('throttle:callback')->name('callback.store');
 
 // Lead files from the new-lead email: signed link plus a signed-in admin.
 Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');

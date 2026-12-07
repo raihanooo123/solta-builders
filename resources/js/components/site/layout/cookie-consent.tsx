@@ -103,7 +103,7 @@ export function CookieConsent() {
                         className={cn(
                             'tone-white fixed inset-x-0 z-50 border-t border-border shadow-[0_-4px_16px_rgb(0_0_0/0.08)] print:hidden',
                             actionBar.visible
-                                ? 'bottom-[calc(4.0625rem+env(safe-area-inset-bottom))] lg:bottom-0'
+                                ? 'bottom-[calc(4.0625rem+env(safe-area-inset-bottom))] md:bottom-0'
                                 : 'bottom-0 pb-[env(safe-area-inset-bottom)]',
                         )}
                     >

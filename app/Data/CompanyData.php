@@ -2,6 +2,8 @@
 
 namespace App\Data;
 
+use App\Enums\PageSectionType;
+use App\Models\PageSection;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\OpeningHours;
@@ -38,6 +40,9 @@ class CompanyData extends Data
         public array $socials,
         public string $serviceAreaLabel,
         public ContactLinkData $quote,
+        public ?OpeningScheduleData $schedule = null,
+        public ?WhatsAppMessagesData $whatsappMessages = null,
+        public ?string $callbackHref = null,
     ) {}
 
     public static function fromSettings(CompanySettings $company, SiteSettings $site): self
@@ -48,7 +53,8 @@ class CompanyData extends Data
             ? new ContactLinkData($company->email, 'mailto:'.$company->email)
             : null;
 
-        $openingHours = OpeningHours::fromSettings($company->opening_hours)->displayRows();
+        $hours = OpeningHours::fromSettings($company->opening_hours);
+        $openingHours = $hours->displayRows();
 
         $socials = [];
         foreach ($company->socials as $network => $url) {
@@ -71,6 +77,13 @@ class CompanyData extends Data
             socials: $socials,
             serviceAreaLabel: $company->service_area_label,
             quote: new ContactLinkData($site->cta_label, route('quote.create', absolute: false)),
+            schedule: $hours->isEmpty() ? null : new OpeningScheduleData($hours->periodsByDay(), OpeningHours::upcomingClosures($company->closures)),
+            whatsappMessages: $whatsapp === null ? null : new WhatsAppMessagesData($site->whatsapp_message, $site->whatsapp_message_service, $site->whatsapp_message_postcode),
+            // "Request a callback" (shown with "Closed now"), while the contact page offers it.
+            callbackHref: array_filter($site->callback_slots, 'filled') !== []
+                && PageSection::query()->forPage('contact')->where('type', PageSectionType::Callback)->exists()
+                ? route('contact', absolute: false).'#callback'
+                : null,
         );
     }
 

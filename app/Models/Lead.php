@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BudgetBand;
 use App\Enums\CoverageOutcome;
 use App\Enums\CustomerType;
+use App\Enums\LeadKind;
 use App\Enums\LeadStatus;
 use App\Enums\LeadTimeframe;
 use App\Models\Concerns\RecordsAdminActivity;
@@ -24,12 +25,14 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property int $id
  * @property string $reference
  * @property LeadStatus $status
- * @property CustomerType $customer_type
+ * @property LeadKind $kind
+ * @property CustomerType|null $customer_type null on callback requests
  * @property string $name
  * @property string $email
  * @property string|null $phone
  * @property string|null $preferred_contact_method
- * @property string $postcode
+ * @property string|null $postcode optional on callback requests
+ * @property string|null $callback_slot
  * @property CoverageOutcome|null $coverage_outcome
  * @property BudgetBand|null $budget_band
  * @property LeadTimeframe|null $timeframe
@@ -40,11 +43,11 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property CarbonImmutable|null $anonymised_at
  * @property CarbonImmutable|null $created_at
  *
- * A quote request. Contains personal data: attachments are stored on the private disk.
+ * A quote or callback request. Contains personal data: attachments are stored on the private disk.
  */
 #[Fillable([
-    'status', 'customer_type', 'service_id', 'similar_project_id', 'assigned_to',
-    'name', 'email', 'phone', 'preferred_contact_method', 'postcode', 'address',
+    'status', 'kind', 'customer_type', 'service_id', 'similar_project_id', 'assigned_to',
+    'name', 'email', 'phone', 'preferred_contact_method', 'callback_slot', 'postcode', 'address',
     'coverage_outcome', 'coverage_rule_id',
     'description', 'budget_band', 'timeframe', 'estimate_low', 'estimate_high', 'estimate_inputs',
     'landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
@@ -65,6 +68,7 @@ class Lead extends Model implements HasMedia
      */
     protected $attributes = [
         'status' => 'new',
+        'kind' => 'quote',
     ];
 
     /**
@@ -74,6 +78,7 @@ class Lead extends Model implements HasMedia
     {
         return [
             'status' => LeadStatus::class,
+            'kind' => LeadKind::class,
             'customer_type' => CustomerType::class,
             'coverage_outcome' => CoverageOutcome::class,
             'budget_band' => BudgetBand::class,
@@ -93,7 +98,7 @@ class Lead extends Model implements HasMedia
     {
         static::creating(function (Lead $lead): void {
             $lead->reference ??= static::generateReference();
-            $lead->postcode = static::formatPostcode($lead->postcode);
+            $lead->postcode = filled($lead->postcode) ? static::formatPostcode($lead->postcode) : null;
         });
 
         // Pipeline dates follow the status: first contact, and closing

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\Weekday;
 use App\Settings\CompanySettings;
 use BackedEnum;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -74,6 +75,18 @@ class ManageCompanySettings extends OwnerSettingsPage
                     ->reorderable(false)
                     ->maxItems(7),
             ]),
+            Section::make('Holiday closures')
+                ->description('Days the office is closed (e.g. bank holidays, Christmas). The live open/closed status shows "Closed" on these dates.')
+                ->components([
+                    Repeater::make('closures')->hiddenLabel()
+                        ->schema([
+                            DatePicker::make('date')->required()->native(false)->displayFormat('j M Y'),
+                            TextInput::make('label')->maxLength(60)->placeholder('E.g. Christmas Day'),
+                        ])
+                        ->columns(2)
+                        ->defaultItems(0)
+                        ->addActionLabel('Add a closed day'),
+                ]),
             Section::make('Social profiles')->components([
                 KeyValue::make('socials')->hiddenLabel()->keyLabel('Network (e.g. facebook)')->valueLabel('Profile address (https://)'),
             ]),

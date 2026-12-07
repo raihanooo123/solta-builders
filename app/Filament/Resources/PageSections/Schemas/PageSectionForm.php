@@ -26,6 +26,7 @@ class PageSectionForm
         'services' => 'Services index',
         'areas' => 'Areas index',
         'contact' => 'Contact',
+        'quote' => 'Quote form (“What happens next?”, also shown after a callback request)',
         'projects' => 'Projects',
         'reviews' => 'Reviews',
         'protection' => 'Your protection',

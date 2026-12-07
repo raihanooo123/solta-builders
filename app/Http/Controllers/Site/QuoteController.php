@@ -15,7 +15,9 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\Consent\Consent;
+use App\Support\Enquiries\NextSteps;
 use App\Support\Estimator\Estimate;
+use App\Support\Estimator\EstimateDetails;
 use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
 use App\Support\Protection\Protection;
@@ -50,8 +52,6 @@ class QuoteController extends Controller
         // "Planning a similar project?": a published project, by slug; anything else is ignored.
         $similar = Project::query()->published()->where('slug', $request->string('project')->limit(160, '')->toString())->first(['id', 'slug', 'title']);
 
-        $privacy = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->where('is_published', true)->first();
-
         return Inertia::render('quote/create', [
             'seo' => $seo->toArray(),
             'initial' => [
@@ -85,11 +85,15 @@ class QuoteController extends Controller
                 'enabled' => (bool) config('services.turnstile.enabled'),
                 'siteKey' => (string) config('services.turnstile.site_key'),
             ],
-            'privacyHref' => $privacy ? route('pages.show', $privacy->slug, absolute: false) : null,
+            'privacyHref' => self::privacyHref(),
+            'nextSteps' => NextSteps::toArray(),
             'estimate' => $estimate === null ? null : [
                 'token' => $estimateToken,
                 'display' => __('site.estimate.range', ['low' => Estimate::money($estimate['low']), 'high' => Estimate::money($estimate['high'])]),
                 'vatNote' => $estimate['vat_registered'] ? __('site.estimate.vat_registered') : __('site.estimate.vat_not_registered'),
+                // "28 m², standard finish, roof lights": shown with the estimate, and the
+                // starting point for an empty description.
+                'summary' => EstimateDetails::summary($estimate['inputs']),
             ],
         ])->withViewData(['seo' => $seo]);
     }
@@ -116,7 +120,17 @@ class QuoteController extends Controller
             noindex: true,
         );
 
-        return Inertia::render('quote/thanks', ['reference' => $reference, 'seo' => $seo->toArray()])->withViewData(['seo' => $seo]);
+        return Inertia::render('quote/thanks', ['reference' => $reference, 'nextSteps' => NextSteps::toArray(), 'seo' => $seo->toArray()])->withViewData(['seo' => $seo]);
+    }
+
+    /**
+     * The published privacy notice, linked from the consent boxes.
+     */
+    public static function privacyHref(): ?string
+    {
+        $privacy = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->where('is_published', true)->first();
+
+        return $privacy ? route('pages.show', $privacy->slug, absolute: false) : null;
     }
 
     /**

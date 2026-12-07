@@ -10,19 +10,22 @@ use App\Enums\PageSectionType;
 use App\Http\Controllers\Controller;
 use App\Models\PageSection;
 use App\Settings\CompanySettings;
+use App\Support\Enquiries\NextSteps;
 use App\Support\PublicCache;
 use App\Support\Seo\StructuredData;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * /contact: sections from page_sections (page "contact"). The quote form is
- * the only form; there is no separate enquiry form.
+ * /contact: sections from page_sections (page "contact"). Besides the quote
+ * form, visitors can ask for a callback (the "callback" section).
  */
 class ContactController extends Controller
 {
-    public function __invoke(BuildPageSections $buildSections, StructuredData $structuredData, CompanySettings $company): Response
+    public function __invoke(Request $request, BuildPageSections $buildSections, StructuredData $structuredData, CompanySettings $company): Response
     {
         $url = rtrim((string) config('app.url'), '/').'/contact';
 
@@ -53,7 +56,24 @@ class ContactController extends Controller
 
         $seo = new SeoData($page['seo']['title'], $page['seo']['description'], $url, $page['seo']['noindex']);
 
-        return Inertia::render('contact', ['sections' => $page['sections'], 'seo' => $seo->toArray()])
+        $hasCallback = collect($page['sections'])->contains(fn (array $section): bool => $section['type'] === PageSectionType::Callback->value);
+        $reference = $request->session()->get('callback_reference');
+
+        return Inertia::render('contact', [
+            'sections' => $page['sections'],
+            'seo' => $seo->toArray(),
+            // The callback form's per-visit parts (never cached).
+            'callback' => $hasCallback ? [
+                'formToken' => Crypt::encryptString((string) now()->timestamp),
+                'turnstile' => [
+                    'enabled' => (bool) config('services.turnstile.enabled'),
+                    'siteKey' => (string) config('services.turnstile.site_key'),
+                ],
+                'privacyHref' => QuoteController::privacyHref(),
+                'reference' => is_string($reference) ? $reference : null,
+                'nextSteps' => is_string($reference) ? NextSteps::toArray() : null,
+            ] : null,
+        ])
             ->withViewData(['seo' => $seo, 'jsonLd' => $page['jsonLd']]);
     }
 }

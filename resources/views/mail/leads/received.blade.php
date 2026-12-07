@@ -1,5 +1,9 @@
 <x-mail::message>
-# {{ __('site.mail.lead_received.heading', ['reference' => $lead->reference]) }}
+# {{ __($lead->kind === \App\Enums\LeadKind::Callback ? 'site.mail.lead_received.callback_heading' : 'site.mail.lead_received.heading', ['reference' => $lead->reference]) }}
+
+@if ($lead->kind === \App\Enums\LeadKind::Callback)
+{{ __('site.mail.lead_received.callback_intro', ['slot' => $lead->callback_slot]) }}
+@endif
 
 <x-mail::table>
 | | |
@@ -7,11 +11,16 @@
 | {{ __('site.mail.fields.reference') }} | {{ $lead->reference }} |
 | {{ __('site.mail.fields.received') }} | {{ $lead->created_at?->timezone('Europe/London')->format('j F Y, H:i') }} |
 | {{ __('site.mail.fields.name') }} | {{ $lead->name }} |
-| {{ __('site.mail.fields.email') }} | {{ $lead->email }} |
+| {{ __('site.mail.fields.email') }} | {{ $lead->email ?? '—' }} |
 | {{ __('site.mail.fields.phone') }} | {{ $lead->phone ?? '—' }} |
+@if ($lead->callback_slot)
+| {{ __('site.mail.fields.callback_slot') }} | {{ $lead->callback_slot }} |
+@endif
+@if ($lead->preferred_contact_method)
 | {{ __('site.mail.fields.preferred_contact') }} | {{ __('site.quote.contact_methods.'.$lead->preferred_contact_method) }} |
-| {{ __('site.mail.fields.customer_type') }} | {{ $lead->customer_type->getLabel() }} |
-| {{ __('site.mail.fields.postcode') }} | {{ $lead->postcode }} |
+@endif
+| {{ __('site.mail.fields.customer_type') }} | {{ $lead->customer_type?->getLabel() ?? '—' }} |
+| {{ __('site.mail.fields.postcode') }} | {{ $lead->postcode ?? '—' }} |
 | {{ __('site.mail.fields.coverage') }} | {{ $lead->coverage_outcome?->getLabel() ?? '—' }}{{ $lead->coverageRule?->label ? ' ('.$lead->coverageRule->label.')' : '' }} |
 | {{ __('site.mail.fields.service') }} | {{ $lead->service?->name ?? '—' }} |
 @if ($lead->similarProject)

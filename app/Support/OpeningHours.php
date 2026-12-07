@@ -69,6 +69,41 @@ final class OpeningHours
     }
 
     /**
+     * Open periods per weekday, for the live status (closed days have none).
+     *
+     * @return array<string, array<int, array{opens: string, closes: string}>>
+     */
+    public function periodsByDay(): array
+    {
+        return array_map(fn (array $schedule): array => $schedule['periods'], $this->days);
+    }
+
+    /**
+     * Valid closure dates from today on (up to a year ahead), sorted.
+     *
+     * @param  array<int, mixed>  $closures
+     * @return array<int, string>
+     */
+    public static function upcomingClosures(array $closures): array
+    {
+        $today = now('Europe/London')->toDateString();
+        $limit = now('Europe/London')->addYear()->toDateString();
+        $dates = [];
+
+        foreach ($closures as $closure) {
+            $date = is_array($closure) ? ($closure['date'] ?? null) : null;
+
+            if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && $date >= $today && $date <= $limit) {
+                $dates[] = $date;
+            }
+        }
+
+        sort($dates);
+
+        return array_values(array_unique($dates));
+    }
+
+    /**
      * Rows for display, merging consecutive days with the same hours,
      * e.g. "Monday to Friday" / "8am to 6pm", "Sunday" / "Closed".
      *

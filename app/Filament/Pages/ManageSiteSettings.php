@@ -49,6 +49,16 @@ class ManageSiteSettings extends OwnerSettingsPage
                     Textarea::make('coverage_message_on_request')->label('Postcode by request')->required()->rows(2),
                     Textarea::make('coverage_message_not_covered')->label('Postcode not covered')->required()->rows(2),
                     TextInput::make('coverage_radius_miles')->label('Default radius (miles)')->numeric()->required(),
+                    TagsInput::make('callback_slots')->label('Callback times offered')->columnSpanFull()
+                        ->splitKeys(['Enter'])->reorderable()
+                        ->nestedRecursiveRules(['max:80'])
+                        ->helperText('E.g. "Morning (9am to 12pm)". The callback form on the contact page is hidden when this is empty.'),
+                    TextInput::make('whatsapp_message')->label('WhatsApp message (general)')->required()->maxLength(300)->columnSpanFull()
+                        ->helperText('Typed in for the visitor when they tap a WhatsApp button. They can change it before sending.'),
+                    TextInput::make('whatsapp_message_service')->label('WhatsApp message (on a service)')->required()->maxLength(300)->columnSpanFull()
+                        ->helperText('Use :service for the service name.'),
+                    TextInput::make('whatsapp_message_postcode')->label('Added when a postcode was typed on the page')->required()->maxLength(150)->columnSpanFull()
+                        ->helperText('Use :postcode.'),
                 ]),
                 Tab::make('Reviews')->columns(2)->components([
                     TextInput::make('review_invite_email_subject')->label('Invite email subject')->required()->maxLength(150)->columnSpanFull(),
@@ -75,6 +85,9 @@ class ManageSiteSettings extends OwnerSettingsPage
                             TextInput::make('description')->required()->maxLength(160),
                         ])->columns(3),
                     Textarea::make('estimator_disclaimer')->label('Shown with every estimate')->required()->rows(3)->columnSpanFull(),
+                    TextInput::make('estimate_email_subject')->label('"Email me this estimate" subject')->required()->maxLength(150)->columnSpanFull(),
+                    MarkdownEditor::make('estimate_email_body')->fileAttachments(false)->label('"Email me this estimate" message')->required()->columnSpanFull()
+                        ->helperText('Shown above the estimate. Use :service. The figures, the disclaimer and a button to request a quote are added below.'),
                 ]),
                 Tab::make('Analytics and cookies')->columns(2)->components([
                     Select::make('analytics_provider')->label('Cookieless analytics')->options(AnalyticsProvider::class)->placeholder('None'),

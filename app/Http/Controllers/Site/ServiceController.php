@@ -84,7 +84,7 @@ class ServiceController extends Controller
 
         $seo = SeoData::from($cached['seo']);
 
-        return Inertia::render('services/show', [...$cached['page'], 'seo' => $seo->toArray()])
+        return Inertia::render('services/show', [...$cached['page'], 'serviceName' => $service->name, 'seo' => $seo->toArray()])
             ->withViewData(['seo' => $seo, 'jsonLd' => $cached['jsonLd'], 'preloadImages' => $cached['preload']]);
     }
 

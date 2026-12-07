@@ -1,5 +1,6 @@
 import type {
     AreasSectionData,
+    CallbackSectionData,
     CommitmentsSectionData,
     ContactDetailsSectionData,
     InspirationSectionData,
@@ -38,4 +39,5 @@ export type HomeSection =
     | (InspirationSectionData & { type: "inspiration" })
     | (ProtectionSectionData & { type: "protection" })
     | (CommitmentsSectionData & { type: "commitments" })
-    | (TeamSectionData & { type: "team" });
+    | (TeamSectionData & { type: "team" })
+    | (CallbackSectionData & { type: "callback" });

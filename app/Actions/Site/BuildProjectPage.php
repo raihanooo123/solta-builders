@@ -96,6 +96,7 @@ class BuildProjectPage
             timeline: $this->timeline($project),
             featuredReview: $featured ? Cards::testimonial($featured, withPhotos: true) : null,
             similar: $this->similar($quoteHref, $company),
+            serviceName: $project->service?->name,
         );
     }
 
