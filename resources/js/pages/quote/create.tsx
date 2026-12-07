@@ -1,31 +1,31 @@
-import { useForm, usePage } from "@inertiajs/react";
-import { FileText, ImageIcon, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
-import { NextSteps } from "@/components/enquiries/next-steps";
-import { ProtectionPanel } from "@/components/protection/protection-panel";
-import { PostcodeChecker } from "@/components/quote/postcode-checker";
-import { Turnstile } from "@/components/quote/turnstile";
-import { ChoiceTile, ChoiceTileGroup } from "@/components/site/choice-tile";
-import { Container } from "@/components/site/container";
-import { Eyebrow } from "@/components/site/eyebrow";
-import { FieldError, FormField } from "@/components/site/form-field";
-import { Heading } from "@/components/site/heading";
-import { PageMeta } from "@/components/site/page-meta";
-import { Section } from "@/components/site/section";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input, fieldClasses } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useForm, usePage } from '@inertiajs/react';
+import { FileText, ImageIcon, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { NextSteps } from '@/components/enquiries/next-steps';
+import { ProtectionPanel } from '@/components/protection/protection-panel';
+import { PostcodeChecker } from '@/components/quote/postcode-checker';
+import { Turnstile } from '@/components/quote/turnstile';
+import { ChoiceTile, ChoiceTileGroup } from '@/components/site/choice-tile';
+import { Container } from '@/components/site/container';
+import { Eyebrow } from '@/components/site/eyebrow';
+import { FieldError, FormField } from '@/components/site/form-field';
+import { Heading } from '@/components/site/heading';
+import { PageMeta } from '@/components/site/page-meta';
+import { Section } from '@/components/site/section';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input, fieldClasses } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import type {
     ProcessSectionData,
     ProtectionSummaryData,
     SeoData,
-} from "@/generated/types";
-import { GOALS, useTrackGoal } from "@/lib/analytics";
-import { useEnquiryContext } from "@/lib/enquiry-context";
-import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+} from '@/generated/types';
+import { GOALS, useTrackGoal } from '@/lib/analytics';
+import { useEnquiryContext } from '@/lib/enquiry-context';
+import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string };
 
@@ -99,38 +99,38 @@ type QuoteForm = {
     estimate_token: string;
 };
 
-const STEPS = ["postcode", "project", "contact", "review"] as const;
+const STEPS = ['postcode', 'project', 'contact', 'review'] as const;
 type Step = (typeof STEPS)[number];
 
 /** Fields validated before leaving each step (Precognition, against the real server rules). */
 const STEP_FIELDS: Record<Step, (keyof QuoteForm)[]> = {
-    postcode: ["postcode"],
-    project: ["service_id", "description", "timeframe", "budget_band"],
+    postcode: ['postcode'],
+    project: ['service_id', 'description', 'timeframe', 'budget_band'],
     contact: [
-        "name",
-        "email",
-        "phone",
-        "preferred_contact_method",
-        "customer_type",
+        'name',
+        'email',
+        'phone',
+        'preferred_contact_method',
+        'customer_type',
     ],
     review: [
-        "contact_consent",
-        "marketing_consent",
-        "turnstile_token",
-        "website",
-        "form_token",
-        "estimate_token",
+        'contact_consent',
+        'marketing_consent',
+        'turnstile_token',
+        'website',
+        'form_token',
+        'estimate_token',
     ],
 };
 
 function stepForField(field: string): Step {
-    const key = field.split(".")[0] as keyof QuoteForm;
+    const key = field.split('.')[0] as keyof QuoteForm;
 
-    if (key === "attachments") {
-        return "project";
+    if (key === 'attachments') {
+        return 'project';
     }
 
-    return STEPS.find((step) => STEP_FIELDS[step].includes(key)) ?? "review";
+    return STEPS.find((step) => STEP_FIELDS[step].includes(key)) ?? 'review';
 }
 
 const megabytes = (bytes: number) => bytes / (1024 * 1024);
@@ -157,44 +157,44 @@ export default function QuoteCreate({
     const t = useTranslations();
     const trackGoal = useTrackGoal();
     const { company } = usePage().props;
-    const [step, setStep] = useState<Step>("postcode");
+    const [step, setStep] = useState<Step>('postcode');
     const [fileError, setFileError] = useState<string | null>(null);
     const [turnstileReset, setTurnstileReset] = useState(0);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const summaryRef = useRef<HTMLDivElement>(null);
     const firstRender = useRef(true);
 
-    const form = useForm<QuoteForm>("post", "/quote", {
+    const form = useForm<QuoteForm>('post', '/quote', {
         postcode: initial.postcode,
-        service_id: initial.service_id ? String(initial.service_id) : "",
-        similar_project: initial.similar_project ?? "",
+        service_id: initial.service_id ? String(initial.service_id) : '',
+        similar_project: initial.similar_project ?? '',
         // A starting point from the estimator; the visitor edits it.
         description: estimate?.summary
-            ? t("site.quote.estimate_description", {
+            ? t('site.quote.estimate_description', {
                   summary: estimate.summary,
               })
-            : "",
-        timeframe: "",
-        budget_band: "",
+            : '',
+        timeframe: '',
+        budget_band: '',
         attachments: [],
-        name: "",
-        email: "",
-        phone: "",
-        preferred_contact_method: "",
-        customer_type: "",
+        name: '',
+        email: '',
+        phone: '',
+        preferred_contact_method: '',
+        customer_type: '',
         contact_consent: false,
         marketing_consent: false,
-        turnstile_token: "",
-        website: "",
+        turnstile_token: '',
+        website: '',
         form_token: formToken,
-        landing_page: initial.landing_page ?? "",
-        referrer: initial.referrer ?? "",
-        utm_source: initial.utm.utm_source ?? "",
-        utm_medium: initial.utm.utm_medium ?? "",
-        utm_campaign: initial.utm.utm_campaign ?? "",
-        utm_term: initial.utm.utm_term ?? "",
-        utm_content: initial.utm.utm_content ?? "",
-        estimate_token: estimate?.token ?? "",
+        landing_page: initial.landing_page ?? '',
+        referrer: initial.referrer ?? '',
+        utm_source: initial.utm.utm_source ?? '',
+        utm_medium: initial.utm.utm_medium ?? '',
+        utm_campaign: initial.utm.utm_campaign ?? '',
+        utm_term: initial.utm.utm_term ?? '',
+        utm_content: initial.utm.utm_content ?? '',
+        estimate_token: estimate?.token ?? '',
     });
 
     const index = STEPS.indexOf(step);
@@ -213,7 +213,7 @@ export default function QuoteCreate({
     );
     const attachmentErrors = Object.entries(errors)
         .filter(
-            ([field, message]) => message && field.startsWith("attachments"),
+            ([field, message]) => message && field.startsWith('attachments'),
         )
         .map(([, message]) => message as string);
 
@@ -257,7 +257,7 @@ export default function QuoteCreate({
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (step !== "review") {
+        if (step !== 'review') {
             next();
 
             return;
@@ -268,10 +268,10 @@ export default function QuoteCreate({
             onSuccess: () => trackGoal(GOALS.quoteSubmitted),
             onError: (submitErrors) => {
                 // Turnstile tokens are single-use: get a new one.
-                form.setData("turnstile_token", "");
+                form.setData('turnstile_token', '');
                 setTurnstileReset((value) => value + 1);
                 const first = Object.keys(submitErrors)[0];
-                setStep(first ? stepForField(first) : "review");
+                setStep(first ? stepForField(first) : 'review');
                 showErrors();
             },
         });
@@ -279,7 +279,7 @@ export default function QuoteCreate({
 
     const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
         const chosen = Array.from(event.target.files ?? []);
-        event.target.value = "";
+        event.target.value = '';
         const files = [...form.data.attachments, ...chosen];
         const tooBig = chosen.find(
             (file) => megabytes(file.size) > uploads.maxFileMb,
@@ -288,25 +288,25 @@ export default function QuoteCreate({
 
         if (files.length > uploads.maxFiles) {
             setFileError(
-                t("site.validation.file_count", { max: uploads.maxFiles }),
+                t('site.validation.file_count', { max: uploads.maxFiles }),
             );
         } else if (tooBig) {
             setFileError(
-                t("site.validation.file_size", { max: uploads.maxFileMb }),
+                t('site.validation.file_size', { max: uploads.maxFileMb }),
             );
         } else if (megabytes(total) > uploads.maxTotalMb) {
             setFileError(
-                t("site.validation.files_total", { max: uploads.maxTotalMb }),
+                t('site.validation.files_total', { max: uploads.maxTotalMb }),
             );
         } else {
             setFileError(null);
-            form.setData("attachments", files);
+            form.setData('attachments', files);
         }
     };
 
     const removeFile = (position: number) => {
         form.setData(
-            "attachments",
+            'attachments',
             form.data.attachments.filter((_, i) => i !== position),
         );
         setFileError(null);
@@ -315,7 +315,7 @@ export default function QuoteCreate({
     const fieldError = (field: keyof QuoteForm) => errors[field];
     const label = (key: string) => t(`site.quote.fields.${key}`);
     const optionLabel = (list: Option[], value: string) =>
-        list.find((option) => option.value === value)?.label ?? "—";
+        list.find((option) => option.value === value)?.label ?? '—';
 
     return (
         <>
@@ -328,22 +328,22 @@ export default function QuoteCreate({
                 <Container width="narrow" className="px-0 sm:px-0 lg:px-0">
                     <div className="flex flex-col gap-3">
                         <Eyebrow>
-                            {t("site.quote.step", {
+                            {t('site.quote.step', {
                                 current: index + 1,
                                 total: STEPS.length,
                             })}
                         </Eyebrow>
                         <Heading as="h1" id="quote-heading" size="h1">
-                            {t("site.quote.title")}
+                            {t('site.quote.title')}
                         </Heading>
                         <p className="text-lead text-muted-foreground">
-                            {t("site.quote.intro")}
+                            {t('site.quote.intro')}
                         </p>
                         {estimate && (
                             <p className="rounded-sm border-l-4 border-gold-500 bg-white p-4">
                                 <span className="font-semibold text-heading">
-                                    {t("site.estimate.from_estimator")}:
-                                </span>{" "}
+                                    {t('site.estimate.from_estimator')}:
+                                </span>{' '}
                                 <span className="tabular-nums">
                                     {estimate.display}
                                 </span>
@@ -361,8 +361,8 @@ export default function QuoteCreate({
                                 <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border-l-4 border-gold-500 bg-white p-4">
                                     <span>
                                         <span className="font-semibold text-heading">
-                                            {t("site.quote.similar")}
-                                        </span>{" "}
+                                            {t('site.quote.similar')}
+                                        </span>{' '}
                                         {similarProject.title}
                                     </span>
                                     <Button
@@ -370,14 +370,14 @@ export default function QuoteCreate({
                                         variant="outline"
                                         size="sm"
                                         aria-label={t(
-                                            "site.quote.similar_remove_label",
+                                            'site.quote.similar_remove_label',
                                             { title: similarProject.title },
                                         )}
                                         onClick={() =>
-                                            form.setData("similar_project", "")
+                                            form.setData('similar_project', '')
                                         }
                                     >
-                                        {t("site.quote.similar_remove")}
+                                        {t('site.quote.similar_remove')}
                                     </Button>
                                 </p>
                             )}
@@ -385,30 +385,30 @@ export default function QuoteCreate({
 
                     <ol
                         className="mt-8 grid grid-cols-4 gap-2"
-                        aria-label={t("site.quote.title")}
+                        aria-label={t('site.quote.title')}
                     >
                         {STEPS.map((name, position) => (
                             <li
                                 key={name}
                                 aria-current={
-                                    name === step ? "step" : undefined
+                                    name === step ? 'step' : undefined
                                 }
                                 className={cn(
-                                    "border-t-4 pt-2 text-xs font-semibold sm:text-sm",
+                                    'border-t-4 pt-2 text-xs font-semibold sm:text-sm',
                                     position < index &&
-                                        "border-emerald-700 text-emerald-800",
+                                        'border-emerald-700 text-emerald-800',
                                     position === index &&
-                                        "border-gold-500 text-heading",
+                                        'border-gold-500 text-heading',
                                     position > index &&
-                                        "border-charcoal-200 text-muted-foreground",
+                                        'border-charcoal-200 text-muted-foreground',
                                 )}
                             >
                                 <span className="sr-only">
-                                    {t("site.quote.step", {
+                                    {t('site.quote.step', {
                                         current: position + 1,
                                         total: STEPS.length,
                                     })}
-                                    :{" "}
+                                    :{' '}
                                 </span>
                                 {t(`site.quote.steps.${name}`)}
                             </li>
@@ -417,7 +417,7 @@ export default function QuoteCreate({
 
                     <noscript>
                         <p className="mt-6 rounded-sm border-l-4 border-warning bg-warning-tint p-4">
-                            {t("site.quote.no_js")} {company.phone?.label}{" "}
+                            {t('site.quote.no_js')} {company.phone?.label}{' '}
                             {company.email?.label}
                         </p>
                     </noscript>
@@ -443,7 +443,7 @@ export default function QuoteCreate({
                                     id="error-summary-title"
                                     className="font-semibold text-charcoal-900"
                                 >
-                                    {t("site.quote.error_summary")}
+                                    {t('site.quote.error_summary')}
                                 </p>
                                 <ul className="mt-2 list-disc pl-5 text-charcoal-900">
                                     {stepErrors.map(([field, message]) => (
@@ -453,23 +453,23 @@ export default function QuoteCreate({
                             </div>
                         )}
 
-                        {step === "postcode" && (
+                        {step === 'postcode' && (
                             <div className="mt-6">
                                 <PostcodeChecker
                                     action="/quote"
-                                    label={label("postcode")}
-                                    hint={t("site.home.postcode_hint")}
+                                    label={label('postcode')}
+                                    hint={t('site.home.postcode_hint')}
                                     initial={form.data.postcode}
                                     showContinue={false}
                                     onValueChange={(postcode) =>
-                                        form.setData("postcode", postcode)
+                                        form.setData('postcode', postcode)
                                     }
                                     onResult={(result) => {
                                         form.setData(
-                                            "postcode",
+                                            'postcode',
                                             result.postcode,
                                         );
-                                        form.clearErrors("postcode");
+                                        form.clearErrors('postcode');
                                     }}
                                 />
                             </div>
@@ -480,11 +480,11 @@ export default function QuoteCreate({
                             noValidate
                             className="mt-6 flex flex-col gap-6"
                         >
-                            {step === "project" && (
+                            {step === 'project' && (
                                 <>
                                     <FormField
-                                        label={label("service")}
-                                        error={fieldError("service_id")}
+                                        label={label('service')}
+                                        error={fieldError('service_id')}
                                         showOptional
                                     >
                                         {(control) => (
@@ -493,17 +493,17 @@ export default function QuoteCreate({
                                                 value={form.data.service_id}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "service_id",
+                                                        'service_id',
                                                         event.target.value,
                                                     )
                                                 }
                                                 className={cn(
                                                     fieldClasses,
-                                                    "h-12",
+                                                    'h-12',
                                                 )}
                                             >
                                                 <option value="">
-                                                    {label("service_any")}
+                                                    {label('service_any')}
                                                 </option>
                                                 {services.map((service) => (
                                                     <option
@@ -518,9 +518,9 @@ export default function QuoteCreate({
                                     </FormField>
 
                                     <FormField
-                                        label={label("description")}
-                                        hint={label("description_hint")}
-                                        error={fieldError("description")}
+                                        label={label('description')}
+                                        hint={label('description_hint')}
+                                        error={fieldError('description')}
                                         required
                                     >
                                         {(control) => (
@@ -530,7 +530,7 @@ export default function QuoteCreate({
                                                 value={form.data.description}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "description",
+                                                        'description',
                                                         event.target.value,
                                                     )
                                                 }
@@ -539,8 +539,8 @@ export default function QuoteCreate({
                                     </FormField>
 
                                     <ChoiceTileGroup
-                                        legend={label("timeframe")}
-                                        error={fieldError("timeframe")}
+                                        legend={label('timeframe')}
+                                        error={fieldError('timeframe')}
                                         columns={2}
                                     >
                                         {options.timeframes.map((option) => (
@@ -555,7 +555,7 @@ export default function QuoteCreate({
                                                 }
                                                 onChange={() =>
                                                     form.setData(
-                                                        "timeframe",
+                                                        'timeframe',
                                                         option.value,
                                                     )
                                                 }
@@ -564,8 +564,8 @@ export default function QuoteCreate({
                                     </ChoiceTileGroup>
 
                                     <FormField
-                                        label={label("budget")}
-                                        error={fieldError("budget_band")}
+                                        label={label('budget')}
+                                        error={fieldError('budget_band')}
                                         showOptional
                                     >
                                         {(control) => (
@@ -574,17 +574,17 @@ export default function QuoteCreate({
                                                 value={form.data.budget_band}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "budget_band",
+                                                        'budget_band',
                                                         event.target.value,
                                                     )
                                                 }
                                                 className={cn(
                                                     fieldClasses,
-                                                    "h-12",
+                                                    'h-12',
                                                 )}
                                             >
                                                 <option value="">
-                                                    {label("budget_any")}
+                                                    {label('budget_any')}
                                                 </option>
                                                 {options.budgetBands.map(
                                                     (option) => (
@@ -601,9 +601,9 @@ export default function QuoteCreate({
                                     </FormField>
 
                                     <FormField
-                                        label={label("attachments")}
+                                        label={label('attachments')}
                                         hint={t(
-                                            "site.quote.fields.attachments_hint",
+                                            'site.quote.fields.attachments_hint',
                                             {
                                                 count: uploads.maxFiles,
                                                 size: uploads.maxFileMb,
@@ -638,7 +638,7 @@ export default function QuoteCreate({
                                                         className="flex items-center gap-3 rounded-sm border bg-paper px-3 py-2"
                                                     >
                                                         {file.type ===
-                                                        "application/pdf" ? (
+                                                        'application/pdf' ? (
                                                             <FileText
                                                                 aria-hidden
                                                                 className="size-5 shrink-0 text-emerald-800"
@@ -655,7 +655,7 @@ export default function QuoteCreate({
                                                         <span className="text-sm text-muted-foreground tabular-nums">
                                                             {megabytes(
                                                                 file.size,
-                                                            ).toFixed(1)}{" "}
+                                                            ).toFixed(1)}{' '}
                                                             MB
                                                         </span>
                                                         <Button
@@ -668,7 +668,7 @@ export default function QuoteCreate({
                                                                 )
                                                             }
                                                             aria-label={t(
-                                                                "site.quote.fields.remove_file",
+                                                                'site.quote.fields.remove_file',
                                                                 {
                                                                     name: file.name,
                                                                 },
@@ -684,11 +684,11 @@ export default function QuoteCreate({
                                 </>
                             )}
 
-                            {step === "contact" && (
+                            {step === 'contact' && (
                                 <>
                                     <FormField
-                                        label={label("name")}
-                                        error={fieldError("name")}
+                                        label={label('name')}
+                                        error={fieldError('name')}
                                         required
                                     >
                                         {(control) => (
@@ -698,7 +698,7 @@ export default function QuoteCreate({
                                                 value={form.data.name}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "name",
+                                                        'name',
                                                         event.target.value,
                                                     )
                                                 }
@@ -706,8 +706,8 @@ export default function QuoteCreate({
                                         )}
                                     </FormField>
                                     <FormField
-                                        label={label("email")}
-                                        error={fieldError("email")}
+                                        label={label('email')}
+                                        error={fieldError('email')}
                                         required
                                     >
                                         {(control) => (
@@ -719,7 +719,7 @@ export default function QuoteCreate({
                                                 value={form.data.email}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "email",
+                                                        'email',
                                                         event.target.value,
                                                     )
                                                 }
@@ -727,9 +727,9 @@ export default function QuoteCreate({
                                         )}
                                     </FormField>
                                     <ChoiceTileGroup
-                                        legend={label("contact_method")}
+                                        legend={label('contact_method')}
                                         error={fieldError(
-                                            "preferred_contact_method",
+                                            'preferred_contact_method',
                                         )}
                                         columns={3}
                                     >
@@ -747,7 +747,7 @@ export default function QuoteCreate({
                                                     }
                                                     onChange={() =>
                                                         form.setData(
-                                                            "preferred_contact_method",
+                                                            'preferred_contact_method',
                                                             option.value,
                                                         )
                                                     }
@@ -756,11 +756,11 @@ export default function QuoteCreate({
                                         )}
                                     </ChoiceTileGroup>
                                     <FormField
-                                        label={label("phone")}
-                                        error={fieldError("phone")}
+                                        label={label('phone')}
+                                        error={fieldError('phone')}
                                         required={[
-                                            "phone",
-                                            "whatsapp",
+                                            'phone',
+                                            'whatsapp',
                                         ].includes(
                                             form.data.preferred_contact_method,
                                         )}
@@ -774,7 +774,7 @@ export default function QuoteCreate({
                                                 value={form.data.phone}
                                                 onChange={(event) =>
                                                     form.setData(
-                                                        "phone",
+                                                        'phone',
                                                         event.target.value,
                                                     )
                                                 }
@@ -782,8 +782,8 @@ export default function QuoteCreate({
                                         )}
                                     </FormField>
                                     <ChoiceTileGroup
-                                        legend={label("customer_type")}
-                                        error={fieldError("customer_type")}
+                                        legend={label('customer_type')}
+                                        error={fieldError('customer_type')}
                                         columns={2}
                                     >
                                         {options.customerTypes.map((option) => (
@@ -798,7 +798,7 @@ export default function QuoteCreate({
                                                 }
                                                 onChange={() =>
                                                     form.setData(
-                                                        "customer_type",
+                                                        'customer_type',
                                                         option.value,
                                                     )
                                                 }
@@ -808,61 +808,61 @@ export default function QuoteCreate({
                                 </>
                             )}
 
-                            {step === "review" && (
+                            {step === 'review' && (
                                 <>
                                     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
                                         {(
                                             [
                                                 [
-                                                    "postcode",
+                                                    'postcode',
                                                     form.data.postcode,
-                                                    "postcode",
+                                                    'postcode',
                                                 ],
                                                 [
-                                                    "service",
+                                                    'service',
                                                     optionLabel(
                                                         services,
                                                         form.data.service_id,
                                                     ),
-                                                    "project",
+                                                    'project',
                                                 ],
                                                 [
-                                                    "description",
+                                                    'description',
                                                     form.data.description,
-                                                    "project",
+                                                    'project',
                                                 ],
                                                 [
-                                                    "attachments",
+                                                    'attachments',
                                                     form.data.attachments
                                                         .map(
                                                             (file) => file.name,
                                                         )
-                                                        .join(", ") || "—",
-                                                    "project",
+                                                        .join(', ') || '—',
+                                                    'project',
                                                 ],
                                                 [
-                                                    "name",
+                                                    'name',
                                                     form.data.name,
-                                                    "contact",
+                                                    'contact',
                                                 ],
                                                 [
-                                                    "email",
+                                                    'email',
                                                     form.data.email,
-                                                    "contact",
+                                                    'contact',
                                                 ],
                                                 [
-                                                    "phone",
-                                                    form.data.phone || "—",
-                                                    "contact",
+                                                    'phone',
+                                                    form.data.phone || '—',
+                                                    'contact',
                                                 ],
                                                 [
-                                                    "contact_method",
+                                                    'contact_method',
                                                     optionLabel(
                                                         options.contactMethods,
                                                         form.data
                                                             .preferred_contact_method,
                                                     ),
-                                                    "contact",
+                                                    'contact',
                                                 ],
                                             ] as const
                                         ).map(([key, value, target]) => (
@@ -881,9 +881,9 @@ export default function QuoteCreate({
                                                         }
                                                         className="inline-flex min-h-6 shrink-0 items-center text-link underline underline-offset-4"
                                                     >
-                                                        {t("site.quote.edit")}
+                                                        {t('site.quote.edit')}
                                                         <span className="sr-only">
-                                                            {" "}
+                                                            {' '}
                                                             {label(key)}
                                                         </span>
                                                     </button>
@@ -904,54 +904,54 @@ export default function QuoteCreate({
                                                         checked,
                                                     ) =>
                                                         form.setData(
-                                                            "contact_consent",
+                                                            'contact_consent',
                                                             checked === true,
                                                         )
                                                     }
                                                     aria-invalid={
                                                         fieldError(
-                                                            "contact_consent",
+                                                            'contact_consent',
                                                         )
                                                             ? true
                                                             : undefined
                                                     }
                                                     aria-describedby={
                                                         fieldError(
-                                                            "contact_consent",
+                                                            'contact_consent',
                                                         )
-                                                            ? "contact-consent-error"
+                                                            ? 'contact-consent-error'
                                                             : undefined
                                                     }
                                                     className="mt-0.5"
                                                 />
                                                 <span>
                                                     {t(
-                                                        "site.quote.fields.contact_consent",
+                                                        'site.quote.fields.contact_consent',
                                                         {
                                                             company:
                                                                 company.tradingName,
                                                         },
-                                                    )}{" "}
+                                                    )}{' '}
                                                     {privacyHref ? (
                                                         <a
                                                             href={privacyHref}
                                                             className="text-link underline underline-offset-4"
                                                         >
                                                             {t(
-                                                                "site.quote.fields.contact_consent_privacy",
+                                                                'site.quote.fields.contact_consent_privacy',
                                                             )}
                                                         </a>
                                                     ) : (
                                                         t(
-                                                            "site.quote.fields.contact_consent_privacy",
+                                                            'site.quote.fields.contact_consent_privacy',
                                                         )
                                                     )}
                                                 </span>
                                             </label>
-                                            {fieldError("contact_consent") && (
+                                            {fieldError('contact_consent') && (
                                                 <FieldError id="contact-consent-error">
                                                     {fieldError(
-                                                        "contact_consent",
+                                                        'contact_consent',
                                                     )}
                                                 </FieldError>
                                             )}
@@ -963,7 +963,7 @@ export default function QuoteCreate({
                                                 }
                                                 onCheckedChange={(checked) =>
                                                     form.setData(
-                                                        "marketing_consent",
+                                                        'marketing_consent',
                                                         checked === true,
                                                     )
                                                 }
@@ -971,10 +971,10 @@ export default function QuoteCreate({
                                             />
                                             <span>
                                                 {t(
-                                                    "site.quote.fields.marketing_consent",
-                                                )}{" "}
+                                                    'site.quote.fields.marketing_consent',
+                                                )}{' '}
                                                 <span className="text-muted-foreground">
-                                                    ({t("site.quote.optional")})
+                                                    ({t('site.quote.optional')})
                                                 </span>
                                             </span>
                                         </label>
@@ -986,7 +986,7 @@ export default function QuoteCreate({
                                             resetKey={turnstileReset}
                                             onToken={(token) =>
                                                 form.setData(
-                                                    "turnstile_token",
+                                                    'turnstile_token',
                                                     token,
                                                 )
                                             }
@@ -1010,7 +1010,7 @@ export default function QuoteCreate({
                                         value={form.data.website}
                                         onChange={(event) =>
                                             form.setData(
-                                                "website",
+                                                'website',
                                                 event.target.value,
                                             )
                                         }
@@ -1027,7 +1027,7 @@ export default function QuoteCreate({
                                             setStep(STEPS[index - 1])
                                         }
                                     >
-                                        {t("site.quote.back")}
+                                        {t('site.quote.back')}
                                     </Button>
                                 ) : (
                                     <span />
@@ -1039,11 +1039,11 @@ export default function QuoteCreate({
                                         form.processing || form.validating
                                     }
                                 >
-                                    {step === "review"
+                                    {step === 'review'
                                         ? form.processing
-                                            ? t("site.quote.sending")
-                                            : t("site.quote.submit")
-                                        : t("site.quote.next")}
+                                            ? t('site.quote.sending')
+                                            : t('site.quote.submit')
+                                        : t('site.quote.next')}
                                 </Button>
                             </div>
                         </form>
@@ -1063,7 +1063,7 @@ export default function QuoteCreate({
                                 size="h4"
                                 id="quote-protection-heading"
                             >
-                                {t("site.protection.quote_heading")}
+                                {t('site.protection.quote_heading')}
                             </Heading>
                             <ProtectionPanel
                                 protection={protection}

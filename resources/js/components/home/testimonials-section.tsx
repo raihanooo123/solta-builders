@@ -1,10 +1,10 @@
-import { ArrowRight } from "lucide-react";
-import { ReviewCard } from "@/components/reviews/review-card";
-import { SmartLink } from "@/components/site/layout/smart-link";
-import { Section } from "@/components/site/section";
-import { SectionHeader } from "@/components/site/section-header";
-import type { TestimonialsSectionData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
+import { ArrowRight } from 'lucide-react';
+import { ReviewCard } from '@/components/reviews/review-card';
+import { SmartLink } from '@/components/site/layout/smart-link';
+import { Section } from '@/components/site/section';
+import { SectionHeader } from '@/components/site/section-header';
+import type { TestimonialsSectionData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
 
 /** Published reviews only, each with its source and date; links to /reviews once it exists. */
 export function TestimonialsSection({
@@ -35,7 +35,7 @@ export function TestimonialsSection({
                         href={section.allReviewsHref}
                         className="inline-flex min-h-11 items-center gap-2 font-semibold text-link underline underline-offset-4"
                     >
-                        {t("site.home.all_reviews")}
+                        {t('site.home.all_reviews')}
                         <ArrowRight aria-hidden className="size-4" />
                     </SmartLink>
                 </p>

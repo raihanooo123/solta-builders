@@ -1,16 +1,16 @@
-import { Link } from "@inertiajs/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ReviewCard } from "@/components/reviews/review-card";
-import { ReviewFilters } from "@/components/reviews/review-filters";
-import { ReviewSummary } from "@/components/reviews/review-summary";
-import { PageSections } from "@/components/sections/page-sections";
-import { PageMeta } from "@/components/site/page-meta";
-import { Prose } from "@/components/site/prose";
-import { Section } from "@/components/site/section";
-import { SectionHeader } from "@/components/site/section-header";
-import type { ReviewWallData, SeoData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
-import type { HomeSection } from "@/types/home";
+import { Link } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ReviewCard } from '@/components/reviews/review-card';
+import { ReviewFilters } from '@/components/reviews/review-filters';
+import { ReviewSummary } from '@/components/reviews/review-summary';
+import { PageSections } from '@/components/sections/page-sections';
+import { PageMeta } from '@/components/site/page-meta';
+import { Prose } from '@/components/site/prose';
+import { Section } from '@/components/site/section';
+import { SectionHeader } from '@/components/site/section-header';
+import type { ReviewWallData, SeoData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
+import type { HomeSection } from '@/types/home';
 
 /**
  * /reviews: hero, then the rating summary, filters and the review wall
@@ -61,7 +61,7 @@ export default function ReviewsIndex({
 
                 {wall.lastPage > 1 && (
                     <nav
-                        aria-label={t("site.reviews.pagination")}
+                        aria-label={t('site.reviews.pagination')}
                         className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
                     >
                         {wall.previousHref ? (
@@ -72,13 +72,13 @@ export default function ReviewsIndex({
                                 className="inline-flex min-h-11 items-center gap-1 font-semibold text-link underline underline-offset-4"
                             >
                                 <ChevronLeft aria-hidden className="size-4" />
-                                {t("site.reviews.previous")}
+                                {t('site.reviews.previous')}
                             </Link>
                         ) : (
                             <span />
                         )}
                         <p className="text-sm text-muted-foreground">
-                            {t("site.reviews.page", {
+                            {t('site.reviews.page', {
                                 page: wall.page,
                                 total: wall.lastPage,
                             })}
@@ -89,7 +89,7 @@ export default function ReviewsIndex({
                                 rel="next"
                                 className="inline-flex min-h-11 items-center gap-1 font-semibold text-link underline underline-offset-4"
                             >
-                                {t("site.reviews.next")}
+                                {t('site.reviews.next')}
                                 <ChevronRight aria-hidden className="size-4" />
                             </Link>
                         ) : (
@@ -109,7 +109,7 @@ export default function ReviewsIndex({
                         id="review-policy-heading"
                         className="font-heading text-h3 font-bold text-heading"
                     >
-                        {t("site.reviews.policy")}
+                        {t('site.reviews.policy')}
                     </h2>
                     <Prose html={wall.policyHtml} className="mt-4" />
                 </Section>

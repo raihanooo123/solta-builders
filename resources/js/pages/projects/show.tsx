@@ -1,21 +1,21 @@
-import { Link } from "@inertiajs/react";
-import { Info } from "lucide-react";
-import { CtaBandSection } from "@/components/home/cta-band-section";
-import { BeforeAfter } from "@/components/portfolio/before-after";
-import { BuildTimeline } from "@/components/portfolio/build-timeline";
-import { Gallery } from "@/components/portfolio/gallery";
-import { XrayReveal } from "@/components/portfolio/xray-reveal";
-import { Breadcrumbs } from "@/components/site/breadcrumbs";
-import { Heading } from "@/components/site/heading";
-import { ReviewCard } from "@/components/reviews/review-card";
-import { PageMeta } from "@/components/site/page-meta";
-import { ResponsiveImage } from "@/components/site/responsive-image";
-import { Section } from "@/components/site/section";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { ProjectPageData, SeoData } from "@/generated/types";
-import { useEnquiryContext } from "@/lib/enquiry-context";
-import { useTranslations } from "@/lib/i18n";
+import { Link } from '@inertiajs/react';
+import { Info } from 'lucide-react';
+import { CtaBandSection } from '@/components/home/cta-band-section';
+import { BeforeAfter } from '@/components/portfolio/before-after';
+import { BuildTimeline } from '@/components/portfolio/build-timeline';
+import { Gallery } from '@/components/portfolio/gallery';
+import { XrayReveal } from '@/components/portfolio/xray-reveal';
+import { Breadcrumbs } from '@/components/site/breadcrumbs';
+import { Heading } from '@/components/site/heading';
+import { ReviewCard } from '@/components/reviews/review-card';
+import { PageMeta } from '@/components/site/page-meta';
+import { ResponsiveImage } from '@/components/site/responsive-image';
+import { Section } from '@/components/site/section';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import type { ProjectPageData, SeoData } from '@/generated/types';
+import { useEnquiryContext } from '@/lib/enquiry-context';
+import { useTranslations } from '@/lib/i18n';
 
 /**
  * A project. Anything that isn't Solta's own completed work shows its badge
@@ -113,7 +113,7 @@ export default function ProjectShow({
                                 className="rounded-sm border-l-4 border-rule bg-white p-6"
                             >
                                 <Heading as="h2" size="h4" id="brief-heading">
-                                    {t("site.portfolio.brief")}
+                                    {t('site.portfolio.brief')}
                                 </Heading>
                                 <p className="mt-3 text-lead">
                                     {project.brief}
@@ -126,7 +126,7 @@ export default function ProjectShow({
                                 className="flex flex-col gap-3"
                             >
                                 <Heading as="h2" size="h4" id="verdict-heading">
-                                    {t("site.portfolio.client_verdict")}
+                                    {t('site.portfolio.client_verdict')}
                                 </Heading>
                                 <ReviewCard
                                     review={project.featuredReview}
@@ -167,16 +167,16 @@ export default function ProjectShow({
                                 aria-hidden
                                 className="mt-0.5 size-4 shrink-0"
                             />
-                            {t("site.portfolio.reveal.preview")}
+                            {t('site.portfolio.reveal.preview')}
                         </p>
                     )}
                     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                         <div className="flex flex-col gap-3 lg:col-span-4">
                             <Heading as="h2" id="xray-heading">
-                                {t("site.portfolio.reveal.heading")}
+                                {t('site.portfolio.reveal.heading')}
                             </Heading>
                             <p className="text-muted-foreground">
-                                {t("site.portfolio.reveal.intro")}
+                                {t('site.portfolio.reveal.intro')}
                             </p>
                         </div>
                         <div className="lg:col-span-8">
@@ -189,7 +189,7 @@ export default function ProjectShow({
             {project.comparisons.length > 0 && (
                 <Section tone="sunken" aria-labelledby="compare-heading">
                     <Heading as="h2" id="compare-heading">
-                        {t("site.portfolio.compare")}
+                        {t('site.portfolio.compare')}
                     </Heading>
                     <div className="mt-8 grid gap-8 lg:grid-cols-2">
                         {project.comparisons.map((pair, index) => (
@@ -202,7 +202,7 @@ export default function ProjectShow({
             {project.gallery.length > 1 && (
                 <Section tone="paper" aria-labelledby="gallery-heading">
                     <Heading as="h2" id="gallery-heading">
-                        {t("site.portfolio.gallery")}
+                        {t('site.portfolio.gallery')}
                     </Heading>
                     <div className="mt-8">
                         <Gallery images={project.gallery} />
@@ -215,8 +215,8 @@ export default function ProjectShow({
                     <Heading as="h2" id="reviews-heading">
                         {t(
                             project.featuredReview
-                                ? "site.portfolio.more_reviews"
-                                : "site.portfolio.reviews",
+                                ? 'site.portfolio.more_reviews'
+                                : 'site.portfolio.reviews',
                         )}
                     </Heading>
                     <ul className="mt-8 grid gap-6 md:grid-cols-2">
@@ -231,7 +231,7 @@ export default function ProjectShow({
 
             {project.similar && (
                 <CtaBandSection
-                    section={{ type: "cta_band", ...project.similar }}
+                    section={{ type: 'cta_band', ...project.similar }}
                 />
             )}
         </>

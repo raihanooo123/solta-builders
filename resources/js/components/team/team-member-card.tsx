@@ -1,8 +1,8 @@
-import { Card, CardBody } from "@/components/site/card";
-import { Heading } from "@/components/site/heading";
-import { ResponsiveImage } from "@/components/site/responsive-image";
-import type { TeamMemberCardData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
+import { Card, CardBody } from '@/components/site/card';
+import { Heading } from '@/components/site/heading';
+import { ResponsiveImage } from '@/components/site/responsive-image';
+import type { TeamMemberCardData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
 
 /**
  * A real team member. Without a photo their initials are shown on a plain
@@ -47,11 +47,11 @@ export function TeamMemberCard({ member }: { member: TeamMemberCardData }) {
                 {member.qualifications.length > 0 && (
                     <div>
                         <p className="sr-only">
-                            {t("site.team.qualifications")}
+                            {t('site.team.qualifications')}
                         </p>
                         <ul
                             className="flex flex-wrap gap-2"
-                            aria-label={t("site.team.qualifications")}
+                            aria-label={t('site.team.qualifications')}
                         >
                             {member.qualifications.map((qualification) => (
                                 <li
