@@ -11,6 +11,7 @@ use App\Data\Home\AreasSectionData;
 use App\Data\Home\CallbackSectionData;
 use App\Data\Home\CommitmentsSectionData;
 use App\Data\Home\ContactDetailsSectionData;
+use App\Data\Home\CoverageMapSectionData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
@@ -40,6 +41,7 @@ use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Coverage\CoverageMap;
 use App\Support\Portfolio\Portfolio;
 use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
@@ -57,6 +59,7 @@ class BuildPageSections
         private SiteSettings $site,
         private BuildTrustSummary $trustSummary,
         private BuildTeamSection $buildTeam,
+        private CoverageMap $coverageMap,
     ) {}
 
     /**
@@ -86,10 +89,11 @@ class BuildPageSections
                 PageSectionType::Commitments => $this->commitments($section),
                 PageSectionType::Team => ($this->buildTeam)($section),
                 PageSectionType::Callback => $this->callback($section),
+                PageSectionType::CoverageMap => $this->coverageMap($section),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
                 PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall,
-                PageSectionType::Timeline => null,
+                PageSectionType::Timeline, PageSectionType::Guides, PageSectionType::Video => null,
             })
             ->filter()
             ->all());
@@ -240,6 +244,27 @@ class BuildPageSections
      * In full on /your-protection; a compact panel linking there elsewhere.
      * Left out while there is nothing to show.
      */
+    /**
+     * Hidden until the map has at least two places to show.
+     */
+    private function coverageMap(PageSection $section): ?CoverageMapSectionData
+    {
+        $map = $this->coverageMap->build();
+
+        if (blank($section->heading) || $map === null) {
+            return null;
+        }
+
+        return new CoverageMapSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: (string) $section->heading,
+            intro: $section->intro ?: null,
+            map: $map,
+            quoteHref: route('quote.create', absolute: false),
+        );
+    }
+
     private function protection(PageSection $section): ?ProtectionSectionData
     {
         $summary = Protection::summary();

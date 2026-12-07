@@ -3,10 +3,12 @@ import type {
     CallbackSectionData,
     CommitmentsSectionData,
     ContactDetailsSectionData,
+    CoverageMapSectionData,
     InspirationSectionData,
     CtaBandSectionData,
     EstimatorSectionData,
     FaqsSectionData,
+    GuidesSectionData,
     HeroSectionData,
     IncludedSectionData,
     NearbyAreasSectionData,
@@ -18,6 +20,7 @@ import type {
     TeamSectionData,
     TestimonialsSectionData,
     TrustStripSectionData,
+    VideoSectionData,
 } from '@/generated/types';
 
 /** Page sections, discriminated by `type` (built by BuildPageSections / BuildServicePage). */
@@ -40,4 +43,7 @@ export type HomeSection =
     | (ProtectionSectionData & { type: 'protection' })
     | (CommitmentsSectionData & { type: 'commitments' })
     | (TeamSectionData & { type: 'team' })
-    | (CallbackSectionData & { type: 'callback' });
+    | (CallbackSectionData & { type: 'callback' })
+    | (GuidesSectionData & { type: 'guides' })
+    | (CoverageMapSectionData & { type: 'coverage_map' })
+    | (VideoSectionData & { type: 'video' });

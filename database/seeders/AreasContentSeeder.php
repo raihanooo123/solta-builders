@@ -27,6 +27,11 @@ class AreasContentSeeder extends SectionDraftSeeder
                     'intro' => 'Based in Luton, we work across the areas below. Not sure if we cover your address? Check your postcode.',
                     'teaser_heading' => 'Check we cover your area',
                 ],
+                'coverage_map' => [
+                    'eyebrow' => 'Coverage map',
+                    'heading' => 'Where we work',
+                    'intro' => 'Check your postcode to see where you are on the map.',
+                ],
                 'areas' => [
                     'eyebrow' => null,
                     'heading' => 'Counties and towns',
@@ -57,6 +62,11 @@ class AreasContentSeeder extends SectionDraftSeeder
                 'faqs' => [
                     'eyebrow' => 'FAQs',
                     'heading' => 'Questions about building work in :area',
+                    'intro' => null,
+                ],
+                'guides' => [
+                    'eyebrow' => 'Guides',
+                    'heading' => 'Guides for building work in :area',
                     'intro' => null,
                 ],
                 'related_services' => [

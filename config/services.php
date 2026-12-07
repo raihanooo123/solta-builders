@@ -65,7 +65,8 @@ return [
     */
     'postcodes_io' => [
         'enabled' => (bool) env('POSTCODES_IO_ENABLED', true),
-        'url' => 'https://api.postcodes.io',
+        // Overridden only by the Playwright server (tests/e2e/postcodes-stub.php).
+        'url' => env('POSTCODES_IO_URL', 'https://api.postcodes.io'),
         'timeout' => 3,
         'cache_days' => 30,
     ],

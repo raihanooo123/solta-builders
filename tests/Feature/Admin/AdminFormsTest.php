@@ -1,16 +1,20 @@
 <?php
 
 use App\Enums\GuaranteeType;
+use App\Enums\GuideType;
 use App\Enums\UserRole;
 use App\Filament\Pages\ManageSiteSettings;
 use App\Filament\RelationManagers\ImagesRelationManager;
 use App\Filament\Resources\Guarantees\Pages\CreateGuarantee;
+use App\Filament\Resources\Guides\Pages\CreateGuide;
 use App\Filament\Resources\Redirects\Pages\CreateRedirect;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\TeamMembers\Pages\CreateTeamMember;
 use App\Filament\Resources\Testimonials\Pages\CreateTestimonial;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\Area;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\TeamMember;
@@ -171,4 +175,45 @@ test('a team member saved without consent stays unpublished', function () {
     $member = TeamMember::query()->sole();
     expect($member->is_published)->toBeFalse()
         ->and($member->services->pluck('id')->all())->toBe([$service->id]);
+});
+
+test('a guide is created with its services, areas and author', function () {
+    $service = Service::factory()->create();
+    $area = Area::factory()->create();
+    $author = TeamMember::factory()->create();
+
+    Livewire::test(CreateGuide::class)
+        ->fillForm([
+            'title' => 'What an extension costs', 'type' => GuideType::Cost->value, 'body' => "# Costs\n\nText.",
+            'services' => [$service->id], 'areas' => [$area->id], 'author_id' => $author->id, 'is_published' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $guide = Guide::query()->sole();
+    expect($guide->slug)->toBe('what-an-extension-costs')
+        ->and($guide->services->pluck('id')->all())->toBe([$service->id])
+        ->and($guide->areas->pluck('id')->all())->toBe([$area->id])
+        ->and($guide->author_id)->toBe($author->id);
+});
+
+test('a video needs a YouTube or Vimeo link, a title and a poster; someone else’s video needs a neutral, credited description', function () {
+    $service = Service::factory()->create();
+    $edit = fn () => Livewire::test(EditService::class, ['record' => $service->getRouteKey()]);
+
+    $edit()->fillForm(['video_url' => 'https://example.com/video'])->call('save')
+        ->assertHasFormErrors(['video_url', 'video_title' => 'required', 'video_poster' => 'required']);
+
+    $edit()->fillForm([
+        'video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'video_title' => 'Our new extension', 'video_is_own_work' => false,
+        'video_poster' => [UploadedFile::fake()->image('poster.jpg', 1280, 720)],
+    ])->call('save')->assertHasFormErrors(['video_title', 'video_credit' => 'required']);
+
+    $edit()->fillForm([
+        'video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'video_title' => 'A glazed extension', 'video_is_own_work' => false, 'video_credit' => 'Example Films',
+        'video_poster' => [UploadedFile::fake()->image('poster.jpg', 1280, 720)],
+    ])->call('save')->assertHasNoFormErrors();
+
+    expect($service->refresh()->video_credit)->toBe('Example Films')
+        ->and($service->getFirstMedia(Service::VIDEO_POSTER))->not->toBeNull();
 });

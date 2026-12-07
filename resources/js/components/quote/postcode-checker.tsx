@@ -15,6 +15,9 @@ export type CoverageResponse = {
     outcome: 'covered' | 'on_request' | 'not_covered';
     message: string;
     quoteHref: string;
+    /** Where postcodes.io placed it (for the coverage map); null if unknown. */
+    latitude: number | null;
+    longitude: number | null;
 };
 
 /**

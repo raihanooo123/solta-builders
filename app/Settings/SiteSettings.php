@@ -117,6 +117,9 @@ class SiteSettings extends Settings
     /** Markdown, above the estimate details. */
     public string $estimate_email_body;
 
+    /** Shown on every planning guide (draft until replaced). */
+    public string $guides_planning_disclaimer;
+
     public function coverageMessage(CoverageOutcome $outcome): string
     {
         return match ($outcome) {

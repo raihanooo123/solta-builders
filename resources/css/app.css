@@ -88,6 +88,19 @@
     --animate-hero-veil: hero-veil 400ms ease-out both;
     /* Portfolio tiles fade in after filtering (motion-safe only). */
     --animate-tile-in: tile-in 320ms var(--ease-site) both;
+    /* The coverage map's postcode pin drops in (motion-safe only). */
+    --animate-pin-drop: pin-drop 450ms var(--ease-site) both;
+
+    @keyframes pin-drop {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
 
     @keyframes tile-in {
         from {

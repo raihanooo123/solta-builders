@@ -9,6 +9,7 @@ use App\Http\Controllers\Site\CallbackController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
+use App\Http\Controllers\Site\GuideController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InsuranceCertificateController;
 use App\Http\Controllers\Site\PageController;
@@ -61,6 +62,9 @@ Route::post('review/{token}', [ReviewController::class, 'store'])->middleware('t
 Route::get('your-protection', ProtectionController::class)->name('protection.index');
 // A current policy's certificate, only when the owner has made it public (served from the private disk).
 Route::get('insurance/{policy}/certificate', InsuranceCertificateController::class)->whereNumber('policy')->name('insurance.certificate');
+
+Route::get('guides', [GuideController::class, 'index'])->name('guides.index');
+Route::get('guides/{guide:slug}', [GuideController::class, 'show'])->name('guides.show');
 
 Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

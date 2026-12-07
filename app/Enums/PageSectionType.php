@@ -34,6 +34,9 @@ enum PageSectionType: string implements HasLabel
     case Team = 'team';
     case Timeline = 'timeline';
     case Callback = 'callback';
+    case Guides = 'guides';
+    case CoverageMap = 'coverage_map';
+    case Video = 'video';
 
     public function getLabel(): string
     {
@@ -61,6 +64,9 @@ enum PageSectionType: string implements HasLabel
             self::Team => 'Meet the team',
             self::Timeline => 'Build timeline',
             self::Callback => 'Callback request form',
+            self::Guides => 'Guides (linked to this page)',
+            self::CoverageMap => 'Coverage map (with postcode check)',
+            self::Video => 'Video (the service’s own)',
         };
     }
 
@@ -79,6 +85,7 @@ enum PageSectionType: string implements HasLabel
             self::Projects => ['limit' => 3],
             self::Testimonials => ['limit' => 3],
             self::RelatedServices => ['limit' => 6],
+            self::Guides => ['limit' => 3],
             self::NearbyAreas => [],
             default => [],
         };

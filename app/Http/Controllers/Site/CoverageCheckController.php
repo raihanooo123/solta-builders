@@ -11,7 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The postcode checker (hero teaser and quote form step 1). Rate limited.
+ * The postcode checker (hero teaser, quote form step 1 and the coverage
+ * map). Rate limited.
  */
 class CoverageCheckController extends Controller
 {
@@ -28,6 +29,9 @@ class CoverageCheckController extends Controller
             'outcome' => $result->outcome->value,
             'message' => $site->coverageMessage($result->outcome),
             'quoteHref' => route('quote.create', ['postcode' => $postcode->formatted], absolute: false),
+            // For the coverage map's pin; null when postcodes.io could not place it.
+            'latitude' => $result->lookup->latitude,
+            'longitude' => $result->lookup->longitude,
         ]);
     }
 }

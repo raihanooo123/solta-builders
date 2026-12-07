@@ -24,6 +24,7 @@ use App\Models\ProjectTimelineStep;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Video\Videos;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -97,6 +98,7 @@ class BuildProjectPage
             featuredReview: $featured ? Cards::testimonial($featured, withPhotos: true) : null,
             similar: $this->similar($quoteHref, $company),
             serviceName: $project->service?->name,
+            video: Videos::for($project),
         );
     }
 

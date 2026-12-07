@@ -3,18 +3,22 @@
 namespace App\Support\Seo;
 
 use App\Data\BreadcrumbData;
+use App\Data\Guides\GuidePageData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
 use App\Data\Home\SectionData;
+use App\Data\Video\VideoData;
 use App\Enums\AreaType;
 use App\Models\Area;
 use App\Models\Brand;
+use App\Models\Guide;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\OpeningHours;
 use App\Support\PhoneNumber;
+use App\Support\Video\Videos;
 use Illuminate\Support\Str;
 
 /**
@@ -69,7 +73,7 @@ class StructuredData
      * @param  list<FaqData>  $faqs
      * @return array<string, mixed>
      */
-    public function forService(Service $service, string $url, string $description, array $breadcrumbs, array $faqs): array
+    public function forService(Service $service, string $url, string $description, array $breadcrumbs, array $faqs, ?VideoData $video = null): array
     {
         $graph = [
             $this->generalContractor(),
@@ -88,6 +92,10 @@ class StructuredData
 
         if ($faqs !== []) {
             $graph[] = $this->faqPage($faqs);
+        }
+
+        if ($video !== null) {
+            $graph[] = Videos::structuredData($service, $video);
         }
 
         return ['@context' => 'https://schema.org', '@graph' => $graph];
@@ -128,16 +136,17 @@ class StructuredData
     }
 
     /**
-     * A project page: the business, the page (about the project) and breadcrumbs.
+     * A project page: the business, the page (about the project), breadcrumbs
+     * and the project's video when it has one.
      *
      * @param  list<BreadcrumbData>  $breadcrumbs
      * @return array<string, mixed>
      */
-    public function forProject(Project $project, string $url, string $description, array $breadcrumbs): array
+    public function forProject(Project $project, string $url, string $description, array $breadcrumbs, ?VideoData $video = null): array
     {
         $cover = $project->getFirstMedia('cover');
 
-        return ['@context' => 'https://schema.org', '@graph' => [
+        return ['@context' => 'https://schema.org', '@graph' => array_values(array_filter([
             $this->generalContractor(),
             self::clean([
                 '@type' => 'WebPage',
@@ -150,7 +159,49 @@ class StructuredData
                 'primaryImageOfPage' => $cover && $cover->hasGeneratedConversion('w1280') ? $cover->getFullUrl('w1280') : null,
             ]),
             $this->breadcrumbList($breadcrumbs),
-        ]];
+            $video !== null ? Videos::structuredData($project, $video) : null,
+        ]))];
+    }
+
+    /**
+     * A guide: the business, the article, its FAQs and breadcrumbs. The
+     * author is named only when shown on the page (a consented, published
+     * team member); otherwise the company is the author.
+     *
+     * @return array<string, mixed>
+     */
+    public function forGuide(Guide $guide, GuidePageData $data, string $url, ?string $description): array
+    {
+        $organisation = ['@id' => $this->siteUrl().'#organisation'];
+        $hero = $guide->heroImage();
+
+        $graph = [
+            $this->generalContractor(),
+            self::clean([
+                '@type' => 'Article',
+                '@id' => $url.'#article',
+                'mainEntityOfPage' => $url,
+                'url' => $url,
+                'headline' => $guide->title,
+                'description' => $description,
+                'inLanguage' => 'en-GB',
+                'datePublished' => $guide->created_at?->toIso8601String(),
+                'dateModified' => $guide->updated_at?->toIso8601String(),
+                'lastReviewed' => $guide->last_reviewed_on?->toDateString(),
+                'author' => $data->author !== null && $guide->author !== null
+                    ? ['@type' => 'Person', 'name' => $guide->author->name, 'jobTitle' => $guide->author->role, 'worksFor' => $organisation]
+                    : $organisation,
+                'publisher' => $organisation,
+                'image' => $hero && $hero->hasGeneratedConversion('w1280') ? $hero->getFullUrl('w1280') : null,
+            ]),
+            $this->breadcrumbList(array_values($data->breadcrumbs)),
+        ];
+
+        if ($data->faqs !== []) {
+            $graph[] = $this->faqPage($data->faqs);
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
     }
 
     /**

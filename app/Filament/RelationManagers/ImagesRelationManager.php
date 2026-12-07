@@ -3,6 +3,7 @@
 namespace App\Filament\RelationManagers;
 
 use App\Models\Area;
+use App\Models\Guide;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
@@ -61,6 +62,7 @@ class ImagesRelationManager extends RelationManager
                 'inspiration' => ['label' => 'Ideas & inspiration', 'alt' => true, 'single' => false, 'caption' => true, 'credit' => true],
             ],
             $owner instanceof Area, $owner instanceof Page => ['hero' => $hero],
+            $owner instanceof Guide => ['hero' => [...$hero, 'credit' => true]],
             $owner instanceof Project => [
                 'cover' => ['label' => 'Cover', 'alt' => true, 'single' => true, 'caption' => false, 'credit' => false],
                 'gallery' => ['label' => 'Gallery', 'alt' => true, 'single' => false, 'caption' => true, 'credit' => false],

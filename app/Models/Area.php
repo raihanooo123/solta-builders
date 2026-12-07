@@ -11,6 +11,8 @@ use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\IsDemoContent;
 use App\Models\Concerns\RecordsAdminActivity;
 use App\Models\Concerns\RedirectsOldSlug;
+use App\Support\Postcodes\Postcode;
+use App\Support\Postcodes\PostcodeLookup;
 use Database\Factories\AreaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -33,6 +36,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $intro
  * @property string|null $body Markdown
  * @property bool $show_page
+ * @property string|null $map_postcode a postcode or district near the centre, for the coverage map
+ * @property numeric-string|null $latitude set from map_postcode on save
+ * @property numeric-string|null $longitude
  * @property-read Area|null $parent
  *
  * Region → county → town hierarchy. A public page exists only when `show_page`
@@ -40,7 +46,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * that isn't a near-copy of another area's (no doorway pages). The hero image
  * follows the rules in HasHeroImage.
  */
-#[Fillable(['parent_id', 'type', 'name', 'headline', 'slug', 'intro', 'body', 'latitude', 'longitude', 'show_page', 'sort_order', 'is_demo'])]
+#[Fillable(['parent_id', 'type', 'name', 'headline', 'slug', 'intro', 'body', 'map_postcode', 'latitude', 'longitude', 'show_page', 'sort_order', 'is_demo'])]
 class Area extends Model implements HasMedia
 {
     /** @use HasFactory<AreaFactory> */
@@ -49,6 +55,27 @@ class Area extends Model implements HasMedia
     public static function publicPathFor(string $slug): string
     {
         return route('areas.show', $slug, absolute: false);
+    }
+
+    protected static function booted(): void
+    {
+        // The map position is looked up (postcodes.io) once, when the map postcode changes.
+        static::saving(function (Area $area): void {
+            if (! $area->isDirty('map_postcode')) {
+                return;
+            }
+
+            if (blank($area->map_postcode)) {
+                $area->map_postcode = null;
+
+                return;
+            }
+
+            $area->map_postcode = Postcode::parse($area->map_postcode)->formatted ?? strtoupper(str_replace(' ', '', $area->map_postcode));
+            $found = app(PostcodeLookup::class)->locate($area->map_postcode);
+            $area->setAttribute('latitude', $found->latitude);
+            $area->setAttribute('longitude', $found->longitude);
+        });
     }
 
     /**
@@ -143,6 +170,16 @@ class Area extends Model implements HasMedia
         }
 
         return $ancestors;
+    }
+
+    /**
+     * Guides that mention this area.
+     *
+     * @return BelongsToMany<Guide, $this>
+     */
+    public function guides(): BelongsToMany
+    {
+        return $this->belongsToMany(Guide::class);
     }
 
     /**
