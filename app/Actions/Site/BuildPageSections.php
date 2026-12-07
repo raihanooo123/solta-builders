@@ -37,6 +37,7 @@ use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Reviews\ReviewsPage;
 use Illuminate\Support\Collection;
 
 /**
@@ -77,7 +78,7 @@ class BuildPageSections
                 PageSectionType::ContactDetails => $this->contactDetails($section, $companyData),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
-                PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples => null,
+                PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall => null,
             })
             ->filter()
             ->all());
@@ -278,6 +279,7 @@ class BuildPageSections
     {
         $testimonials = Testimonial::query()
             ->published()
+            ->with('service')
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderByDesc('reviewed_on')
@@ -290,7 +292,7 @@ class BuildPageSections
             return null;
         }
 
-        return new TestimonialsSectionData($section->type, $section->eyebrow ?: null, (string) $section->heading, $section->intro ?: null, $testimonials);
+        return new TestimonialsSectionData($section->type, $section->eyebrow ?: null, (string) $section->heading, $section->intro ?: null, $testimonials, ReviewsPage::href());
     }
 
     private function faqs(PageSection $section): ?FaqsSectionData

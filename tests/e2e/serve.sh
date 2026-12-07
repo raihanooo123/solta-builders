@@ -41,5 +41,7 @@ $pair->addMedia($png([200, 200, 200]))->withCustomProperties(["alt" => "After te
 $service = App\Models\Service::query()->where("slug", "kitchen-renovations")->firstOrFail();
 foreach ([1, 2] as $n) { $service->addMedia($png([180, 170, 150]))->withCustomProperties(["alt" => "Test kitchen $n", "caption" => "Test kitchen $n", "credit" => "Test Photographer", "source" => "Generated test image"])->toMediaCollection("inspiration"); }
 ' > /dev/null
+# Review journey: a won lead with one open review link per Playwright project.
+php artisan tinker --execute '$lead = App\Models\Lead::factory()->won()->create(["reference" => "SB-E2E-0002", "name" => "Sam Example"]); foreach (["mobile", "desktop"] as $project) { App\Models\ReviewInvite::factory()->for($lead)->withToken(str_pad("e2e-review-".$project, 48, "0"))->create(); }' > /dev/null
 php artisan cache:clear > /dev/null
 exec php artisan serve --host=127.0.0.1 --port=8400 --no-reload

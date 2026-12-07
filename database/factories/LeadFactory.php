@@ -31,4 +31,10 @@ class LeadFactory extends Factory
             'privacy_notice_version' => '1.0',
         ];
     }
+
+    /** A completed job: the customer can be invited to review it. */
+    public function won(): static
+    {
+        return $this->state(['status' => LeadStatus::Won, 'closed_at' => now()]);
+    }
 }

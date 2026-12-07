@@ -1,18 +1,18 @@
-import { Link } from '@inertiajs/react';
-import { Info } from 'lucide-react';
-import { BeforeAfter } from '@/components/portfolio/before-after';
-import { Gallery } from '@/components/portfolio/gallery';
-import { XrayReveal } from '@/components/portfolio/xray-reveal';
-import { Breadcrumbs } from '@/components/site/breadcrumbs';
-import { Heading } from '@/components/site/heading';
-import { PageMeta } from '@/components/site/page-meta';
-import { ResponsiveImage } from '@/components/site/responsive-image';
-import { Section } from '@/components/site/section';
-import { StarRating } from '@/components/site/star-rating';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import type { ProjectPageData, SeoData } from '@/generated/types';
-import { useTranslations } from '@/lib/i18n';
+import { Link } from "@inertiajs/react";
+import { Info } from "lucide-react";
+import { BeforeAfter } from "@/components/portfolio/before-after";
+import { Gallery } from "@/components/portfolio/gallery";
+import { XrayReveal } from "@/components/portfolio/xray-reveal";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { Heading } from "@/components/site/heading";
+import { ReviewCard } from "@/components/reviews/review-card";
+import { PageMeta } from "@/components/site/page-meta";
+import { ResponsiveImage } from "@/components/site/responsive-image";
+import { Section } from "@/components/site/section";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { ProjectPageData, SeoData } from "@/generated/types";
+import { useTranslations } from "@/lib/i18n";
 
 /**
  * A project. Anything that isn't Solta's own completed work shows its badge
@@ -128,16 +128,16 @@ export default function ProjectShow({
                                 aria-hidden
                                 className="mt-0.5 size-4 shrink-0"
                             />
-                            {t('site.portfolio.reveal.preview')}
+                            {t("site.portfolio.reveal.preview")}
                         </p>
                     )}
                     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                         <div className="flex flex-col gap-3 lg:col-span-4">
                             <Heading as="h2" id="xray-heading">
-                                {t('site.portfolio.reveal.heading')}
+                                {t("site.portfolio.reveal.heading")}
                             </Heading>
                             <p className="text-muted-foreground">
-                                {t('site.portfolio.reveal.intro')}
+                                {t("site.portfolio.reveal.intro")}
                             </p>
                         </div>
                         <div className="lg:col-span-8">
@@ -150,7 +150,7 @@ export default function ProjectShow({
             {project.comparisons.length > 0 && (
                 <Section tone="sunken" aria-labelledby="compare-heading">
                     <Heading as="h2" id="compare-heading">
-                        {t('site.portfolio.compare')}
+                        {t("site.portfolio.compare")}
                     </Heading>
                     <div className="mt-8 grid gap-8 lg:grid-cols-2">
                         {project.comparisons.map((pair, index) => (
@@ -163,7 +163,7 @@ export default function ProjectShow({
             {project.gallery.length > 1 && (
                 <Section tone="paper" aria-labelledby="gallery-heading">
                     <Heading as="h2" id="gallery-heading">
-                        {t('site.portfolio.gallery')}
+                        {t("site.portfolio.gallery")}
                     </Heading>
                     <div className="mt-8">
                         <Gallery images={project.gallery} />
@@ -174,25 +174,12 @@ export default function ProjectShow({
             {project.testimonials.length > 0 && (
                 <Section tone="white" aria-labelledby="reviews-heading">
                     <Heading as="h2" id="reviews-heading">
-                        {t('site.portfolio.reviews')}
+                        {t("site.portfolio.reviews")}
                     </Heading>
                     <ul className="mt-8 grid gap-6 md:grid-cols-2">
                         {project.testimonials.map((review) => (
-                            <li
-                                key={review.body}
-                                className="flex flex-col gap-3 rounded-sm border bg-white p-6"
-                            >
-                                {review.rating !== null && (
-                                    <StarRating value={review.rating} />
-                                )}
-                                <blockquote className="text-foreground">
-                                    “{review.body}”
-                                </blockquote>
-                                <p className="text-sm text-muted-foreground">
-                                    {review.authorName}
-                                    {review.authorLocation &&
-                                        `, ${review.authorLocation}`}
-                                </p>
+                            <li key={review.body} className="flex">
+                                <ReviewCard review={review} />
                             </li>
                         ))}
                     </ul>

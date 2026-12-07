@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
@@ -145,6 +146,26 @@ class Lead extends Model implements HasMedia
         $this->addMediaCollection('attachments')
             ->useDisk('local')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']);
+    }
+
+    /**
+     * Review links sent to this customer, newest first.
+     *
+     * @return HasMany<ReviewInvite, $this>
+     */
+    public function reviewInvites(): HasMany
+    {
+        return $this->hasMany(ReviewInvite::class)->latest('id');
+    }
+
+    /**
+     * Reviews this customer sent through an invite link.
+     *
+     * @return HasMany<Testimonial, $this>
+     */
+    public function testimonials(): HasMany
+    {
+        return $this->hasMany(Testimonial::class);
     }
 
     /**

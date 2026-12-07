@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\Leads\Schemas;
 
+use App\Filament\Resources\Testimonials\TestimonialResource;
 use App\Models\Lead;
+use App\Models\ReviewInvite;
+use App\Models\Testimonial;
 use App\Support\Estimator\Estimate;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -74,6 +77,30 @@ class LeadInfolist
                 TextEntry::make('anonymised_at')->label('Anonymised')->dateTime('j M Y')->placeholder('—'),
                 TextEntry::make('internal_notes')->columnSpanFull()->placeholder('—'),
             ]),
+
+            Section::make('Review invites')
+                ->visible(fn (Lead $record): bool => $record->reviewInvites()->exists() || $record->testimonials()->exists())
+                ->components([
+                    TextEntry::make('review_invite_history')
+                        ->hiddenLabel()
+                        ->state(fn (Lead $record): string => $record->reviewInvites()->with('sender')->get()->map(fn (ReviewInvite $invite): string => sprintf(
+                            '%s: <strong>%s</strong>%s',
+                            e($invite->created_at?->timezone('Europe/London')->format('j M Y, H:i') ?? ''),
+                            e($invite->stateLabel()),
+                            $invite->isOpen() ? e(' (works until '.$invite->expires_at->timezone('Europe/London')->format('j M Y').')') : '',
+                        ).($invite->sender ? e(' · sent by '.$invite->sender->name) : ''))->implode('<br>'))
+                        ->html(),
+                    TextEntry::make('review_received')
+                        ->label('Review')
+                        ->visible(fn (Lead $record): bool => $record->testimonials()->exists())
+                        ->state(fn (Lead $record): string => $record->testimonials->map(fn (Testimonial $testimonial): string => sprintf(
+                            '<a href="%s" class="underline">%s, %s</a>',
+                            e(TestimonialResource::getUrl('edit', ['record' => $testimonial])),
+                            e(str_repeat('★', (int) $testimonial->rating)),
+                            e($testimonial->status->getLabel()),
+                        ))->implode('<br>'))
+                        ->html(),
+                ]),
 
             Section::make('Consent and source')->columns(2)->collapsed()->components([
                 TextEntry::make('contact_consent_at')->label('Contact consent')->dateTime('j M Y, H:i'),

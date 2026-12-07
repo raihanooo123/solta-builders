@@ -26,6 +26,7 @@ class NavigationItemForm
         'services.index' => 'Services',
         'areas.index' => 'Areas we cover',
         'projects.index' => 'Projects',
+        'reviews.index' => 'Reviews',
         'contact' => 'Contact',
         'quote.create' => 'Get a quote',
         'estimate.show' => 'Cost estimator',

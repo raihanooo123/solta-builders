@@ -31,6 +31,7 @@ use App\Support\Estimator\BuildEstimator;
 use App\Support\Markdown;
 use App\Support\OwnershipWording;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Reviews\ReviewsPage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -116,7 +117,7 @@ class BuildServicePage
                 ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('reviewed_on')->limit($limit)->get()
                 ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->all()) === []
                 ? null
-                : new TestimonialsSectionData($section->type, $eyebrow, $heading, $intro, $testimonials),
+                : new TestimonialsSectionData($section->type, $eyebrow, $heading, $intro, $testimonials, ReviewsPage::href()),
             PageSectionType::Faqs => ($faqs = $service->faqs()->published()->get()
                 ->map(fn (Faq $faq): FaqData => new FaqData($faq->question, $faq->answer))->all()) === []
                 ? null

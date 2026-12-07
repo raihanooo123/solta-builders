@@ -23,7 +23,7 @@ test('the rating averages published reviews that have a rating', function () {
     Testimonial::factory()->create(['rating' => 5]);
     Testimonial::factory()->create(['rating' => 4]);
     Testimonial::factory()->create(['rating' => null]);
-    Testimonial::factory()->create(['rating' => 1, 'is_published' => false]);
+    Testimonial::factory()->pending()->create(['rating' => 1]);
 
     $summary = app(BuildTrustSummary::class)->handle();
 

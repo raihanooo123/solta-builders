@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\LeadAttachmentController;
 use App\Http\Controllers\Admin\RevealPreviewController;
+use App\Http\Controllers\Admin\ReviewPhotoController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
 use App\Http\Controllers\Site\ContactController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\QuoteController;
+use App\Http\Controllers\Site\ReviewController;
 use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\ServiceController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
@@ -43,6 +45,13 @@ Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->n
 
 // X-ray Reveal preview from the admin editor: signed link plus a signed-in admin.
 Route::get('admin/x-ray-preview/{project}', RevealPreviewController::class)->name('admin.reveal-preview');
+
+Route::get('admin/review-photos/{media}', ReviewPhotoController::class)->name('admin.review-photos.show');
+
+Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
+Route::get('review/thanks', [ReviewController::class, 'thanks'])->name('reviews.thanks');
+Route::get('review/{token}', [ReviewController::class, 'create'])->middleware('throttle:review-link')->name('reviews.create');
+Route::post('review/{token}', [ReviewController::class, 'store'])->middleware('throttle:review')->name('reviews.store');
 
 Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

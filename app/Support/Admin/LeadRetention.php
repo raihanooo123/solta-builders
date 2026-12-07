@@ -4,6 +4,7 @@ namespace App\Support\Admin;
 
 use App\Enums\LeadStatus;
 use App\Models\Lead;
+use App\Models\ReviewInvite;
 use App\Settings\SiteSettings;
 use App\Support\Postcodes\Postcode;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,9 @@ use Illuminate\Support\Facades\DB;
  * Anonymising removes name, email, phone, address, the description,
  * attachments, IP address, browser details and internal notes, and cuts the
  * postcode to its district (e.g. "LU1"). Service, status, dates, budget,
- * estimate and campaign fields stay for reporting. Activity log entries
+ * estimate and campaign fields stay for reporting. Open review links are
+ * cancelled; published reviews stay (the customer consented to publication)
+ * and keep their verified mark. Activity log entries
  * about the lead are deleted in both cases.
  */
 final class LeadRetention
@@ -89,6 +92,9 @@ final class LeadRetention
     {
         DB::transaction(function () use ($lead): void {
             $lead->clearMediaCollection('attachments');
+
+            // Any review link still open stops working (it was addressed to the customer).
+            ReviewInvite::query()->where('lead_id', $lead->getKey())->open()->update(['cancelled_at' => now()]);
 
             // Query update: no model events, so nothing personal is logged on the way out.
             Lead::query()->withTrashed()->whereKey($lead->getKey())->update([

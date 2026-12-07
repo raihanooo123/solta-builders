@@ -6,6 +6,7 @@ use App\Data\Home\ImageData;
 use App\Data\Home\ProjectCardData;
 use App\Data\Home\ServiceCardData;
 use App\Data\Home\TestimonialCardData;
+use App\Data\Portfolio\GalleryImageData;
 use App\Enums\TestimonialSource;
 use App\Models\Project;
 use App\Models\Service;
@@ -52,7 +53,7 @@ final class Cards
         );
     }
 
-    public static function testimonial(Testimonial $testimonial): TestimonialCardData
+    public static function testimonial(Testimonial $testimonial, bool $withPhotos = false): TestimonialCardData
     {
         return new TestimonialCardData(
             body: $testimonial->body,
@@ -62,7 +63,37 @@ final class Cards
             sourceLabel: $testimonial->source === TestimonialSource::Direct ? null : $testimonial->source->getLabel(),
             sourceUrl: $testimonial->source_url ?: null,
             reviewedOn: $testimonial->reviewed_on?->translatedFormat('F Y'),
+            verified: $testimonial->isCustomerSubmitted(),
+            serviceName: $testimonial->service?->name,
+            ownerResponse: filled($testimonial->owner_response) ? $testimonial->owner_response : null,
+            photos: $withPhotos ? self::reviewPhotos($testimonial) : [],
         );
+    }
+
+    /**
+     * Approved customer photos (once their renditions exist), for the lightbox.
+     *
+     * @return array<int, GalleryImageData>
+     */
+    public static function reviewPhotos(Testimonial $testimonial): array
+    {
+        return $testimonial->getMedia(Testimonial::PHOTOS)
+            ->map(function (Media $media) use ($testimonial): ?GalleryImageData {
+                $alt = (string) ($media->getCustomProperty('alt') ?: __('site.reviews.photo_alt', ['name' => $testimonial->author_name]));
+                $image = ImageData::fromWidths($media, Testimonial::PHOTO_WIDTHS, $alt) ?? ImageData::card($media, $alt);
+
+                return $image === null ? null : new GalleryImageData(
+                    thumb: $image,
+                    full: $image->src,
+                    width: $image->width,
+                    height: $image->height,
+                    alt: $alt,
+                    caption: filled($media->getCustomProperty('caption')) ? (string) $media->getCustomProperty('caption') : null,
+                );
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 
     /**

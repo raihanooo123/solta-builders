@@ -27,6 +27,7 @@ class PageSectionForm
         'areas' => 'Areas index',
         'contact' => 'Contact',
         'projects' => 'Projects',
+        'reviews' => 'Reviews',
         'service-template' => 'Service page template (:service, :category)',
         'area-template' => 'Area page template (:area, :parent)',
     ];
