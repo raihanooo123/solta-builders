@@ -28,6 +28,7 @@ enum PageSectionType: string implements HasLabel
     case Inspiration = 'inspiration';
     case Portfolio = 'portfolio';
     case Examples = 'examples';
+    case ReviewWall = 'review_wall';
 
     public function getLabel(): string
     {
@@ -49,6 +50,7 @@ enum PageSectionType: string implements HasLabel
             self::Inspiration => 'Ideas & inspiration',
             self::Portfolio => 'Project grid',
             self::Examples => 'Project types we deliver',
+            self::ReviewWall => 'Review wall',
         };
     }
 

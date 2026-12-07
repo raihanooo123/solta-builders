@@ -69,7 +69,7 @@ class BuildProjectPage
             comparisons: $project->comparisons->sortBy('sort_order')
                 ->map(fn (ProjectComparison $pair): ?ComparisonData => $this->comparison($pair))
                 ->filter()->values()->all(),
-            testimonials: $example ? [] : Testimonial::query()->published()->where('project_id', $project->id)->get()
+            testimonials: $example ? [] : Testimonial::query()->published()->with('service')->where('project_id', $project->id)->get()
                 ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->all(),
             cta: CompanyData::fromSettings($this->company, $this->site)->quote,
             reveal: $reveal !== null && ($draftReveal || $reveal->isLive()) ? RevealData::fromReveal($reveal) : null,

@@ -50,6 +50,16 @@ class ManageSiteSettings extends OwnerSettingsPage
                     Textarea::make('coverage_message_not_covered')->label('Postcode not covered')->required()->rows(2),
                     TextInput::make('coverage_radius_miles')->label('Default radius (miles)')->numeric()->required(),
                 ]),
+                Tab::make('Reviews')->columns(2)->components([
+                    TextInput::make('review_invite_email_subject')->label('Invite email subject')->required()->maxLength(150)->columnSpanFull(),
+                    MarkdownEditor::make('review_invite_email_body')->fileAttachments(false)->label('Invite email')->required()->columnSpanFull()
+                        ->helperText('Use :name (first name) and :expires (the date the link stops working). The personal link is added as a button below.'),
+                    TextInput::make('review_invite_days')->label('Invite links work for (days)')->numeric()->minValue(1)->maxValue(365)->required(),
+                    Textarea::make('review_form_intro')->label('Shown above the review form')->required()->rows(2)->maxLength(500)->columnSpanFull(),
+                    Textarea::make('review_thanks_message')->label('Shown after a review is sent')->required()->rows(2)->maxLength(500)->columnSpanFull(),
+                    MarkdownEditor::make('review_policy')->fileAttachments(false)->label('“How we collect reviews” (shown on the reviews page)')->required()->columnSpanFull()
+                        ->helperText('Explain honestly who you invite, which reviews you publish and why you would ever remove one.'),
+                ]),
                 Tab::make('Retention')->columns(3)->components([
                     TextInput::make('retention_spam_days')->label('Delete spam after (days)')->numeric()->minValue(1)->required(),
                     TextInput::make('retention_lost_months')->label('Anonymise lost leads after (months)')->numeric()->minValue(1)->required()

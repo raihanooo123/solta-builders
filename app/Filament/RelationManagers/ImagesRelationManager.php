@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Testimonial;
 use App\Support\Admin\ActivityLog;
 use App\Support\OwnershipWording;
 use App\Support\ReviewImages\ReviewImages;
@@ -63,6 +64,9 @@ class ImagesRelationManager extends RelationManager
             $owner instanceof Project => [
                 'cover' => ['label' => 'Cover', 'alt' => true, 'single' => true, 'caption' => false, 'credit' => false],
                 'gallery' => ['label' => 'Gallery', 'alt' => true, 'single' => false, 'caption' => true, 'credit' => false],
+            ],
+            $owner instanceof Testimonial => [
+                Testimonial::PHOTOS => ['label' => 'Customer photos (published)', 'alt' => true, 'single' => false, 'caption' => true, 'credit' => false],
             ],
             $owner instanceof PageSection => [
                 PageSection::BACKGROUND => ['label' => 'Background (decorative)', 'alt' => false, 'single' => true, 'caption' => false, 'credit' => false],

@@ -86,7 +86,7 @@ function leadsReady(): void
 {
     $site = app(SiteSettings::class);
     $site->lead_notification_emails = ['leads@soltabuilders.co.uk'];
-    foreach (array_keys(DraftSettings::SITE) as $property) {
+    foreach (array_keys([...DraftSettings::SITE, ...DraftSettings::REVIEWS]) as $property) {
         $site->{$property} = 'Final wording for '.$property;
     }
     $site->save();

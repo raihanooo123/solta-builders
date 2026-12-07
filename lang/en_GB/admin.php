@@ -26,6 +26,12 @@ return [
         'download' => 'Download',
     ],
 
+    'reviews' => [
+        'alert_title' => 'New :rating-star review to moderate',
+        'alert_body' => 'A customer has sent a review through their invite link.',
+        'alert_view' => 'Moderate',
+    ],
+
     'images' => [
         'title' => 'Images',
         'collection' => 'Use',

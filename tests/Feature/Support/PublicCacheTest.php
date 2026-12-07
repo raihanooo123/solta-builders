@@ -27,3 +27,21 @@ test('cached values are reused until something changes', function () {
 
     expect(PublicCache::remember('services', fn () => 'second'))->toBe('first');
 });
+
+test('a new front-end build starts with a fresh cache', function () {
+    $manifest = public_path('build/manifest.json');
+    $original = is_file($manifest) ? file_get_contents($manifest) : null;
+    $build = new ReflectionProperty(PublicCache::class, 'build');
+
+    try {
+        PublicCache::remember('services', fn () => 'built by the old release');
+
+        file_put_contents($manifest, '{"deploy":"'.uniqid().'"}');
+        $build->setValue(null, null);
+
+        expect(PublicCache::remember('services', fn () => 'fresh'))->toBe('fresh');
+    } finally {
+        $original === null ? @unlink($manifest) : file_put_contents($manifest, $original);
+        $build->setValue(null, null);
+    }
+});

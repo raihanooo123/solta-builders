@@ -6,6 +6,7 @@ use App\Enums\NavigationLinkType;
 use App\Enums\NavigationLocation;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\RecordsAdminActivity;
+use App\Support\Reviews\ReviewsPage;
 use Database\Factories\NavigationItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -49,6 +50,7 @@ class NavigationItem extends Model
         'services.index',
         'areas.index',
         'projects.index',
+        'reviews.index',
         'quote.create',
         'contact',
     ];
@@ -132,6 +134,8 @@ class NavigationItem extends Model
             NavigationLinkType::Route => $this->route_name !== null
                 && in_array($this->route_name, self::LINKABLE_ROUTES, true)
                 && Route::has($this->route_name)
+                // /reviews only exists once a review is published.
+                && ($this->route_name !== 'reviews.index' || ReviewsPage::available())
                 ? route($this->route_name, absolute: false) : null,
             NavigationLinkType::Url => $this->safeUrl(),
         };

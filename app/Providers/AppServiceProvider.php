@@ -93,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
         // fail validation) are limited per IP, 5 an hour by default.
         RateLimiter::for('coverage', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
         RateLimiter::for('estimate', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('review-link', fn (Request $request) => Limit::perMinute(30)->by('review-link:'.$request->ip()));
+        RateLimiter::for('review', fn (Request $request) => Limit::perHour(10)->by('review:'.$request->ip()));
         RateLimiter::for('quote', fn (Request $request) => $request->isPrecognitive()
             ? Limit::perMinute(60)->by('precog:'.$request->ip())
             : Limit::perHour((int) config('solta.quote_rate_limit'))->by('quote:'.$request->ip()));

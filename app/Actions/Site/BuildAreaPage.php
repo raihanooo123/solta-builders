@@ -28,6 +28,7 @@ use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Markdown;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Reviews\ReviewsPage;
 
 /**
  * An area page: hero and main text from the area, then the enabled sections of
@@ -113,11 +114,11 @@ class BuildAreaPage
 
         return match ($section->type) {
             PageSectionType::Projects => $this->projects($section, $areaIds, $eyebrow, $heading, $intro, $limit),
-            PageSectionType::Testimonials => ($testimonials = Testimonial::query()->published()->whereIn('area_id', $areaIds)
+            PageSectionType::Testimonials => ($testimonials = Testimonial::query()->published()->with('service')->whereIn('area_id', $areaIds)
                 ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('reviewed_on')->limit($limit)->get()
                 ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->all()) === []
                 ? null
-                : new TestimonialsSectionData($section->type, $eyebrow, $heading, $intro, $testimonials),
+                : new TestimonialsSectionData($section->type, $eyebrow, $heading, $intro, $testimonials, ReviewsPage::href()),
             PageSectionType::Faqs => ($faqs = $area->faqs()->published()->get()
                 ->map(fn (Faq $faq): FaqData => new FaqData($faq->question, $faq->answer))->all()) === []
                 ? null

@@ -41,9 +41,10 @@ class NavigationSeeder extends Seeder
         $company = $this->heading('Company', 1);
         $this->page(NavigationLocation::Footer, 'about-us', 0, parent: $company);
         $this->route(NavigationLocation::Footer, 'Projects', 'projects.index', 1, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Areas We Cover', 'areas.index', 2, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Contact', 'contact', 3, parent: $company);
-        $this->route(NavigationLocation::Footer, 'Get a Free Quote', 'quote.create', 4, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Reviews', 'reviews.index', 2, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Areas We Cover', 'areas.index', 3, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Contact', 'contact', 4, parent: $company);
+        $this->route(NavigationLocation::Footer, 'Get a Free Quote', 'quote.create', 5, parent: $company);
 
         $legal = $this->heading('Legal', 2);
         foreach (['privacy-notice', 'cookie-policy', 'terms-and-conditions', 'complaints-procedure', 'accessibility-statement'] as $order => $slug) {

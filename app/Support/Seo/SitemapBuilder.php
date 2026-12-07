@@ -11,6 +11,7 @@ use App\Models\SeoMeta;
 use App\Models\Service;
 use App\Support\Estimator\BuildEstimator;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Reviews\ReviewsPage;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -64,6 +65,10 @@ final class SitemapBuilder
             foreach ($this->real(Project::query()->realWork()->with('seoMeta')->orderBy('sort_order'))->get() as $project) {
                 $this->add($entries, $project, route('projects.show', $project->slug, absolute: false));
             }
+        }
+
+        if (ReviewsPage::available() && ! $this->sectionPageIsNoindex('reviews')) {
+            $entries[] = $this->entry(route('reviews.index', absolute: false), null);
         }
 
         if ($this->estimator->enabled()) {

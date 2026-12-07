@@ -19,5 +19,7 @@ class TestimonialsSectionData extends SectionData
         public ?string $intro,
         #[DataCollectionOf(TestimonialCardData::class)]
         public array $testimonials,
+        /** /reviews, when it is shown (at least one published review). */
+        public ?string $allReviewsHref = null,
     ) {}
 }

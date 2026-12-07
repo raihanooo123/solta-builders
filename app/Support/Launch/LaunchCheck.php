@@ -11,6 +11,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Redirect;
 use App\Models\Service;
+use App\Models\Testimonial;
 use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\DraftSettings;
@@ -37,6 +38,9 @@ class LaunchCheck
     public const int AREA_MIN_WORDS = 150;
 
     public const int RATE_REVIEW_MONTHS = 6;
+
+    /** Days a customer review may wait for moderation before the launch check warns. */
+    public const int REVIEW_MODERATION_DAYS = 14;
 
     /** Share of word 3-gram shingles two area pages may have in common. */
     public const float AREA_MAX_SIMILARITY = 0.60;
@@ -67,6 +71,7 @@ class LaunchCheck
             ...$this->analytics(),
             ...$this->redirects(),
             ...$this->reviewImages(),
+            ...$this->reviewModeration(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -186,7 +191,7 @@ class LaunchCheck
             }
         }
 
-        foreach (DraftSettings::SITE as $property => $draft) {
+        foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS] as $property => $draft) {
             if ($this->site->{$property} === $draft) {
                 $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
             }
@@ -518,6 +523,24 @@ class LaunchCheck
             '%d review-only stock %s still attached: run php artisan solta:review-images --remove.',
             $count, $count === 1 ? 'image is' : 'images are',
         ))];
+    }
+
+    /**
+     * Customer reviews left waiting: every genuine review must be published
+     * (or turned down for an objective reason) without undue delay.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function reviewModeration(): array
+    {
+        $waiting = Testimonial::query()->pending()->whereNotNull('verified_at')
+            ->where('created_at', '<=', now()->subDays(self::REVIEW_MODERATION_DAYS))
+            ->count();
+
+        return $waiting === 0 ? [] : [new LaunchIssue('Reviews', sprintf(
+            '%d customer %s been waiting more than %d days for moderation (Testimonials → Awaiting review).',
+            $waiting, $waiting === 1 ? 'review has' : 'reviews have', self::REVIEW_MODERATION_DAYS,
+        ), blocking: false)];
     }
 
     /**

@@ -249,7 +249,7 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall';
 export type PageType = 'legal' | 'content';
 export type PortfolioData = {
 minimumMet: boolean,
@@ -312,6 +312,10 @@ projects: ProjectCardData[],
 allHref: string,
 bento: boolean,
 };
+export type RatingCountData = {
+stars: number,
+count: number,
+};
 export type RelatedServicesSectionData = {
 type: PageSectionType,
 eyebrow: string | null,
@@ -336,6 +340,32 @@ export type RevealPinData = {
 text: string,
 x: number,
 y: number,
+};
+export type ReviewRejectionReason = 'abusive' | 'personal_data' | 'not_about_our_work' | 'not_genuine' | 'customer_request';
+export type ReviewStatus = 'pending' | 'published' | 'rejected';
+export type ReviewWallData = {
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+average: number | null,
+total: number,
+verifiedTotal: number,
+basedOnLabel: string,
+verifiedLabel: string | null,
+distribution: RatingCountData[],
+services: FilterOptionData[],
+ratings: FilterOptionData[],
+sources: FilterOptionData[],
+service: string | null,
+rating: string | null,
+source: string | null,
+reviews: TestimonialCardData[],
+page: number,
+lastPage: number,
+previousHref: string | null,
+nextHref: string | null,
+resultsLabel: string,
+policyHtml: string | null,
 };
 export type SeoData = {
 title: string,
@@ -412,6 +442,10 @@ rating: number | null,
 sourceLabel: string | null,
 sourceUrl: string | null,
 reviewedOn: string | null,
+verified: boolean,
+serviceName: string | null,
+ownerResponse: string | null,
+photos: GalleryImageData[],
 };
 export type TestimonialSource = 'google' | 'checkatrade' | 'trustpilot' | 'mybuilder' | 'houzz' | 'facebook' | 'direct';
 export type TestimonialsSectionData = {
@@ -420,6 +454,7 @@ eyebrow: string | null,
 heading: string,
 intro: string | null,
 testimonials: TestimonialCardData[],
+allReviewsHref: string | null,
 };
 export type TocItemData = {
 id: string,

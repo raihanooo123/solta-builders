@@ -70,6 +70,23 @@ class SiteSettings extends Settings
 
     public string $confirmation_email_body;
 
+    /** Review invites: days a link works before it expires. */
+    public int $review_invite_days;
+
+    /** Review invite email; the body is Markdown with :name and :expires (the button is added below it). */
+    public string $review_invite_email_subject;
+
+    public string $review_invite_email_body;
+
+    /** Shown above the review form. */
+    public string $review_form_intro;
+
+    /** Shown after a review is submitted. */
+    public string $review_thanks_message;
+
+    /** "How we collect reviews" statement on /reviews (Markdown). */
+    public string $review_policy;
+
     /** Lead retention (state these in the privacy notice). Spam: deleted after this many days. */
     public int $retention_spam_days;
 

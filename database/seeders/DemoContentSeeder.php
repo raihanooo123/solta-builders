@@ -6,6 +6,7 @@ use App\Enums\BudgetBand;
 use App\Enums\EstimatorUnit;
 use App\Enums\InsuranceType;
 use App\Enums\ProjectType;
+use App\Enums\ReviewStatus;
 use App\Enums\TestimonialSource;
 use App\Models\Accreditation;
 use App\Models\Area;
@@ -165,9 +166,13 @@ class DemoContentSeeder extends Seeder
                 'Sample review text. Great workmanship on our bathroom. A small delay on tiles, but they communicated it straight away.'],
             ['Demo Reviewer D', 'St Albans', 'house-renovations', 5, TestimonialSource::Direct,
                 'Sample review text. Professional from survey to handover. We would use them again.'],
+            ['Demo Reviewer E.', 'Dunstable', 'garage-conversions', 3, TestimonialSource::Direct,
+                'Sample review text. The finished room is good, but the job ran two weeks over and I had to chase for updates.'],
         ];
 
         foreach ($testimonials as $order => [$author, $location, $service, $rating, $source, $body]) {
+            $verified = $author === 'Demo Reviewer E.';
+
             Testimonial::query()->create([
                 'author_name' => $author,
                 'author_location' => $location,
@@ -177,7 +182,11 @@ class DemoContentSeeder extends Seeder
                 'body' => $body,
                 'reviewed_on' => now()->subWeeks(($order + 1) * 5),
                 'is_featured' => $order < 2,
-                'is_published' => true,
+                'status' => ReviewStatus::Published,
+                // A verified review with a public reply, to show how a mixed review looks.
+                'verified_at' => $verified ? now()->subWeeks(($order + 1) * 5) : null,
+                'review_consent_at' => $verified ? now()->subWeeks(($order + 1) * 5) : null,
+                'owner_response' => $verified ? 'Sample reply. Thank you for the honest feedback. You are right that we should have kept you better informed about the delay, and we have changed how we send progress updates.' : null,
                 'sort_order' => $order,
                 'is_demo' => true,
             ]);
