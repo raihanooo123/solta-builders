@@ -1,8 +1,8 @@
-import { CircleCheck } from "lucide-react";
-import { Heading } from "@/components/site/heading";
-import { Section } from "@/components/site/section";
-import { SectionHeader } from "@/components/site/section-header";
-import type { CommitmentsSectionData } from "@/generated/types";
+import { CircleCheck } from 'lucide-react';
+import { Heading } from '@/components/site/heading';
+import { Section } from '@/components/site/section';
+import { SectionHeader } from '@/components/site/section-header';
+import type { CommitmentsSectionData } from '@/generated/types';
 
 export function CommitmentsSection({
     section,

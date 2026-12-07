@@ -102,7 +102,7 @@ final class LeadRetention
                 'email' => null,
                 'phone' => null,
                 'address' => null,
-                'postcode' => Postcode::parse($lead->postcode)->district ?? '',
+                'postcode' => Postcode::parse($lead->postcode)->district ?? null,
                 'description' => null,
                 'ip_address' => null,
                 'user_agent' => null,

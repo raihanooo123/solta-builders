@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\LeadKind;
 use App\Models\Lead;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,8 +29,10 @@ class LeadReceived extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('site.mail.lead_received.subject', ['reference' => $this->lead->reference, 'postcode' => $this->lead->postcode]),
-            replyTo: [$this->lead->email],
+            subject: $this->lead->kind === LeadKind::Callback
+                ? __('site.mail.lead_received.callback_subject', ['reference' => $this->lead->reference, 'slot' => (string) $this->lead->callback_slot])
+                : __('site.mail.lead_received.subject', ['reference' => $this->lead->reference, 'postcode' => (string) $this->lead->postcode]),
+            replyTo: filled($this->lead->email) ? [(string) $this->lead->email] : [],
         );
     }
 

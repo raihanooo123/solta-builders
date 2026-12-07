@@ -4,6 +4,7 @@ namespace App\Support\Seo;
 
 use App\Enums\PageSectionType;
 use App\Models\Area;
+use App\Models\Guide;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Project;
@@ -76,6 +77,17 @@ final class SitemapBuilder
             $entries[] = $this->entry(route('protection.index', absolute: false), null);
         }
 
+        // The guides index and guides, once a real guide is published.
+        $guides = $this->real(Guide::query()->published()->with('seoMeta')->orderBy('sort_order')->orderBy('title'))->get();
+
+        if ($guides->isNotEmpty() && ! $this->sectionPageIsNoindex('guides')) {
+            $entries[] = $this->entry(route('guides.index', absolute: false), $guides->max('updated_at'));
+        }
+
+        foreach ($guides as $guide) {
+            $this->add($entries, $guide, route('guides.show', $guide->slug, absolute: false));
+        }
+
         if ($this->estimator->enabled()) {
             $entries[] = $this->entry(route('estimate.show', absolute: false), null);
         }
@@ -111,7 +123,7 @@ final class SitemapBuilder
     /**
      * @param  list<array{url: string, lastmod: CarbonInterface|null}>  $entries
      */
-    private function add(array &$entries, Service|Area|Page|Project $record, string $path): void
+    private function add(array &$entries, Service|Area|Page|Project|Guide $record, string $path): void
     {
         /** @var SeoMeta|null $meta */
         $meta = $record->seoMeta;

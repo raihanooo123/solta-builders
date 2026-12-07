@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property numeric-string|null $minimum_charge
  * @property array<string, float|int>|null $finish_multipliers
  * @property list<array{key: string, label: string, low: float|int, high: float|int}>|null $extras
+ * @property list<array{label: string, percent: float|int}>|null $cost_breakdown typical split, adding up to 100
  * @property bool $prices_include_vat
  * @property string|null $notes Markdown: assumptions, inclusions and exclusions
  * @property CarbonImmutable|null $last_reviewed_on
@@ -45,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'service_id', 'name', 'unit', 'quantity_label', 'min_quantity', 'max_quantity', 'rate_low', 'rate_high', 'minimum_charge',
-    'finish_multipliers', 'extras', 'prices_include_vat', 'notes', 'last_reviewed_on', 'is_active', 'sort_order', 'is_demo',
+    'finish_multipliers', 'extras', 'cost_breakdown', 'prices_include_vat', 'notes', 'last_reviewed_on', 'is_active', 'sort_order', 'is_demo',
 ])]
 class EstimatorRule extends Model
 {
@@ -67,6 +68,7 @@ class EstimatorRule extends Model
             'last_reviewed_on' => 'date',
             'finish_multipliers' => 'array',
             'extras' => 'array',
+            'cost_breakdown' => 'array',
             'prices_include_vat' => 'boolean',
             'is_active' => 'boolean',
         ];

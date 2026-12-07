@@ -5,8 +5,10 @@ use App\Mail\LeadConfirmation;
 use App\Mail\LeadReceived;
 use App\Models\CoverageRule;
 use App\Models\Lead;
+use App\Models\PageSection;
 use App\Models\Service;
 use App\Settings\SiteSettings;
+use Database\Seeders\ContactContentSeeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -175,3 +177,17 @@ test('the thank-you page shows the reference once and is not indexed', function 
 
 // Attribution across pages (with consent): tests/Feature/Seo/ConsentTest.php.
 // The privacy notice naming postcodes.io and Turnstile: a launch check warning (LaunchCheckCommandTest).
+
+test('"What happens next?" is shown beside the form and on the thank-you page, and can be switched off', function () {
+    $this->seed(ContactContentSeeder::class);
+
+    $this->get('/quote')->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('nextSteps.heading', 'What happens next?')
+        ->where('nextSteps.steps.0.title', 'We read your request'));
+    $this->withSession(['lead_reference' => 'SB-2611-ABCDE'])->get('/quote/thanks')
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('nextSteps.heading', 'What happens next?'));
+
+    PageSection::query()->where('page', 'quote')->sole()->update(['is_enabled' => false]);
+
+    $this->get('/quote')->assertInertia(fn (AssertableInertia $page) => $page->where('nextSteps', null));
+});

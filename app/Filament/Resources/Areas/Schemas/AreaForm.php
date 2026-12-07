@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Areas\Schemas;
 
 use App\Enums\AreaType;
 use App\Filament\Schemas\SeoFields;
+use App\Models\Area;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -28,8 +30,12 @@ class AreaForm
                 Textarea::make('intro')->rows(3)->maxLength(600)->columnSpanFull(),
                 MarkdownEditor::make('body')->fileAttachments(false)->label('Main text')->columnSpanFull()
                     ->helperText('Genuinely local content: at least 150 words, and no more than 60% similar to any other area page (the launch check measures this).'),
-                TextInput::make('latitude')->numeric(),
-                TextInput::make('longitude')->numeric(),
+                TextInput::make('map_postcode')->label('Map postcode')->maxLength(10)
+                    ->helperText('A postcode or district (e.g. LU1) near the middle of the area. Its position on the coverage map is looked up when you save.'),
+                Placeholder::make('map_position')->label('Map position')
+                    ->content(fn (?Area $record): string => $record?->latitude !== null && $record->longitude !== null
+                        ? "{$record->latitude}, {$record->longitude}"
+                        : 'Not found yet: check the map postcode, then save again.'),
             ]),
             Section::make('Page')->columns(2)->columnSpanFull()->components([
                 Toggle::make('show_page')->label('Has its own page')

@@ -17,6 +17,10 @@
  */
 
 @theme {
+    /* WhatsApp green, darkened from #25D366 so the white mark has 3.5:1 contrast. */
+    --color-whatsapp: #1a9e4f;
+    --color-whatsapp-hover: #15843f;
+
     /* Brand scales */
     --color-emerald-50: #eef5f2;
     --color-emerald-100: #d5e8e0;
@@ -84,6 +88,19 @@
     --animate-hero-veil: hero-veil 400ms ease-out both;
     /* Portfolio tiles fade in after filtering (motion-safe only). */
     --animate-tile-in: tile-in 320ms var(--ease-site) both;
+    /* The coverage map's postcode pin drops in (motion-safe only). */
+    --animate-pin-drop: pin-drop 450ms var(--ease-site) both;
+
+    @keyframes pin-drop {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
 
     @keyframes tile-in {
         from {

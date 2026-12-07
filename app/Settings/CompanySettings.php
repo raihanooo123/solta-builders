@@ -54,6 +54,14 @@ class CompanySettings extends Settings
     public array $opening_hours;
 
     /**
+     * Dates the office is closed (bank holidays, Christmas): `date` (Y-m-d)
+     * and an optional `label`. The open/closed status treats them as closed.
+     *
+     * @phpstan-var list<array{date: string, label?: string|null}>
+     */
+    public array $closures;
+
+    /**
      * Network key => profile URL, e.g. ['facebook' => 'https://…'].
      *
      * @phpstan-var array<string, string>

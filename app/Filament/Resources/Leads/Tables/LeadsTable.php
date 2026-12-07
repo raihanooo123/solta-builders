@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Leads\Tables;
 
 use App\Enums\CoverageOutcome;
 use App\Enums\CustomerType;
+use App\Enums\LeadKind;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
 use App\Models\Service;
@@ -29,15 +30,17 @@ class LeadsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('reference')->searchable()->weight('bold'),
+                TextColumn::make('kind')->label('Type')->badge(),
                 TextColumn::make('created_at')->label('Received')->dateTime('j M Y, H:i')->sortable(),
                 TextColumn::make('name')->searchable()->placeholder(__('admin.leads.anonymised')),
                 TextColumn::make('service.name')->label('Service')->placeholder('—'),
-                TextColumn::make('postcode')->searchable(),
+                TextColumn::make('postcode')->searchable()->placeholder('—'),
                 TextColumn::make('coverage_outcome')->label('Coverage')->badge(),
                 TextColumn::make('status')->badge()->sortable(),
                 TextColumn::make('assignee.name')->label('Assigned')->placeholder('—')->toggleable(),
             ])
             ->filters([
+                SelectFilter::make('kind')->label('Type')->options(LeadKind::class),
                 SelectFilter::make('service_id')->label('Service')
                     ->options(fn (): array => Service::query()->orderBy('name')->pluck('name', 'id')->all()),
                 SelectFilter::make('customer_type')->options(CustomerType::class),

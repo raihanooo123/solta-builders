@@ -69,6 +69,11 @@ class ServicesContentSeeder extends SectionDraftSeeder
                     'heading' => 'How much does :service cost?',
                     'intro' => 'Get a rough price range in a few clicks. It is a guide, not a quote.',
                 ],
+                'video' => [
+                    'eyebrow' => 'Video',
+                    'heading' => 'See :service in action',
+                    'intro' => null,
+                ],
                 'projects' => [
                     'eyebrow' => 'Projects',
                     'heading' => ':service projects',
@@ -93,6 +98,11 @@ class ServicesContentSeeder extends SectionDraftSeeder
                     'eyebrow' => 'FAQs',
                     'heading' => 'Questions about :service',
                     'intro' => null,
+                ],
+                'guides' => [
+                    'eyebrow' => 'Guides',
+                    'heading' => 'Planning your :service',
+                    'intro' => 'Costs, permissions and what to expect, in plain English.',
                 ],
                 'related_services' => [
                     'eyebrow' => null,

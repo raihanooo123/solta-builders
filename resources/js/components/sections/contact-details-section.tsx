@@ -6,6 +6,8 @@ import { Section } from '@/components/site/section';
 import { SectionHeader } from '@/components/site/section-header';
 import { Button } from '@/components/ui/button';
 import type { ContactDetailsSectionData } from '@/generated/types';
+import { OpenStatus } from '@/components/site/open-status';
+import { useWhatsAppHref } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
 
 function Method({
@@ -48,6 +50,7 @@ export function ContactDetailsSection({
     section: ContactDetailsSectionData;
 }) {
     const t = useTranslations();
+    const whatsAppHref = useWhatsAppHref();
 
     return (
         <Section tone="paper" aria-labelledby="contact-details-heading">
@@ -79,7 +82,7 @@ export function ContactDetailsSection({
                             label={t('site.footer.whatsapp')}
                         >
                             <a
-                                href={section.whatsapp.href}
+                                href={whatsAppHref ?? section.whatsapp.href}
                                 className={`${methodLink} tabular-nums`}
                             >
                                 {section.whatsapp.label}
@@ -111,6 +114,7 @@ export function ContactDetailsSection({
                             icon={<Clock />}
                             label={t('site.footer.opening_hours')}
                         >
+                            <OpenStatus withCallback className="mb-2" />
                             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                                 {section.openingHours.map((row) => (
                                     <div key={row.days} className="contents">

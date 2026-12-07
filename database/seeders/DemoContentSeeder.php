@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\BudgetBand;
 use App\Enums\EstimatorUnit;
 use App\Enums\GuaranteeType;
+use App\Enums\GuideType;
 use App\Enums\InsuranceType;
 use App\Enums\PlanningRoute;
 use App\Enums\ProjectType;
@@ -15,6 +16,7 @@ use App\Models\Area;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\InsurancePolicy;
 use App\Models\Project;
 use App\Models\ProjectComparison;
@@ -49,6 +51,7 @@ class DemoContentSeeder extends Seeder
         $this->seedTeam($services->all());
         $this->seedEstimatorRules($services->all());
         $this->seedFaqs();
+        $this->seedGuides($services->all(), $areas->all());
         $this->call(DemoRevealSeeder::class);
     }
 
@@ -57,7 +60,7 @@ class DemoContentSeeder extends Seeder
         /** @var list<class-string<Model>> $models */
         $models = [
             ProjectReveal::class, ProjectComparison::class, Testimonial::class, Project::class, Faq::class,
-            EstimatorRule::class, Accreditation::class, InsurancePolicy::class, Guarantee::class, TeamMember::class,
+            EstimatorRule::class, Accreditation::class, InsurancePolicy::class, Guarantee::class, Guide::class, TeamMember::class,
         ];
 
         foreach ($models as $model) {
@@ -131,6 +134,13 @@ class DemoContentSeeder extends Seeder
                 'solution' => 'Structural engineer’s calculations, building control notice, temporary propping, steel installation and making good.',
                 'budget_band' => BudgetBand::Under10k, 'duration_weeks' => 2, 'completed_on' => null,
                 'is_featured' => false,
+                // A stand-in YouTube video for trying the player locally: an open-licence film, not building work.
+                'video' => [
+                    'video_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+                    'video_title' => 'Demo video: stand-in for testing the player',
+                    'video_caption' => 'Demo only. “Big Buck Bunny” (© Blender Foundation, CC BY 3.0) stands in for a real project video.',
+                    'video_transcript' => "Demo transcript. A short animated film with music and no dialogue.\n\nReplace this with a transcript of the real video: what is said, and what is shown when it matters.",
+                ],
             ],
         ];
 
@@ -159,6 +169,14 @@ class DemoContentSeeder extends Seeder
                 'sort_order' => $order,
                 'is_demo' => true,
             ]);
+
+            if (isset($data['video'])) {
+                $project->update($data['video']);
+                $project->addMedia(database_path('seeders/demo/x-ray-finished.jpg'))
+                    ->preservingOriginal()
+                    ->withCustomProperties(['alt' => 'Demo illustration: open-plan room after a knock-through'])
+                    ->toMediaCollection(Project::VIDEO_POSTER);
+            }
 
             foreach ($data['timeline'] ?? [] as $step => [$label, $title, $body]) {
                 $project->timelineSteps()->create(['stage_label' => $label, 'title' => $title, 'body' => $body, 'sort_order' => $step, 'is_demo' => true]);
@@ -417,6 +435,13 @@ class DemoContentSeeder extends Seeder
                 'minimum_charge' => $minimum,
                 'finish_multipliers' => $finishes,
                 'extras' => $extras,
+                // Demo split for the extension rule only (a placeholder, like the rates).
+                'cost_breakdown' => $service === 'house-extensions' ? [
+                    ['label' => 'Groundwork and foundations', 'percent' => 20],
+                    ['label' => 'Structure and roof', 'percent' => 35],
+                    ['label' => 'Windows and doors', 'percent' => 15],
+                    ['label' => 'Services and finishing', 'percent' => 30],
+                ] : null,
                 'prices_include_vat' => true,
                 'notes' => 'DEMO PRICING – placeholder figures, not Solta Builders rates. Replace before enabling the estimator.',
                 'is_active' => true,
@@ -452,6 +477,67 @@ class DemoContentSeeder extends Seeder
                 'is_published' => true,
                 'is_demo' => true,
             ]);
+        }
+    }
+
+    /**
+     * One cost guide and one planning guide, with demo wording throughout.
+     *
+     * @param  array<string, int>  $services
+     * @param  array<string, int>  $areas
+     */
+    private function seedGuides(array $services, array $areas): void
+    {
+        $author = TeamMember::query()->where('name', 'Demo Person B')->first();
+
+        $guides = [
+            [
+                GuideType::Cost, 'Demo guide: what a house extension costs', 'house-extensions',
+                'Demo summary. A sample cost guide for testing the layout; the figures in the box come from the demo estimator rates.',
+                [
+                    ['What affects the price', 'Demo text. Size, the structure needed, the finish you choose and access to the site all change the price.'],
+                    ['Fees on top of the build', 'Demo text. Architect, structural engineer, building control and party wall fees are usually paid separately.'],
+                    ['How to keep costs down', 'Demo text. Fix the design before work starts and choose finishes early.'],
+                ],
+                [['Is VAT included in the figures?', 'Demo answer. The box above says whether VAT is included.']],
+            ],
+            [
+                GuideType::Planning, 'Demo guide: do you need planning permission for a loft conversion?', 'loft-conversions',
+                'Demo summary. A sample planning guide for testing the layout.',
+                [
+                    ['Permitted development', 'Demo text. Many loft conversions fall under permitted development, but limits apply.'],
+                    ['When you need to apply', 'Demo text. Flats, listed buildings and conservation areas usually need permission.'],
+                    ['Building regulations', 'Demo text. Building regulations approval is needed whether or not planning permission is.'],
+                ],
+                [['How long does a planning decision take?', 'Demo answer. Replace with checked wording.']],
+            ],
+        ];
+
+        foreach ($guides as $order => [$type, $title, $serviceSlug, $summary, $sections, $faqs]) {
+            $guide = Guide::query()->create([
+                'type' => $type,
+                'title' => $title,
+                'summary' => $summary,
+                'body' => implode("\n\n", array_map(fn (array $section): string => "# {$section[0]}\n\n{$section[1]}", $sections)),
+                'author_id' => $author?->id,
+                'last_reviewed_on' => now()->subMonth(),
+                'is_published' => true,
+                'sort_order' => $order,
+                'is_demo' => true,
+            ]);
+
+            $guide->services()->sync(array_filter([$services[$serviceSlug] ?? null]));
+            $guide->areas()->sync(array_filter([$areas['luton'] ?? null]));
+
+            foreach ($faqs as $faqOrder => [$question, $answer]) {
+                $guide->faqs()->create([
+                    'question' => $question,
+                    'answer' => $answer,
+                    'sort_order' => $faqOrder,
+                    'is_published' => true,
+                    'is_demo' => true,
+                ]);
+            }
         }
     }
 }

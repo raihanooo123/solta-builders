@@ -9,6 +9,7 @@ use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\InsurancePolicy;
 use App\Models\Lead;
 use App\Models\NavigationItem;
@@ -96,6 +97,12 @@ class AppServiceProvider extends ServiceProvider
         // fail validation) are limited per IP, 5 an hour by default.
         RateLimiter::for('coverage', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
         RateLimiter::for('estimate', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('callback', fn (Request $request) => Limit::perHour((int) config('solta.quote_rate_limit'))->by('callback:'.$request->ip()));
+        // "Email me this estimate": by IP, and by the address so one inbox cannot be flooded.
+        RateLimiter::for('estimate-email', fn (Request $request) => [
+            Limit::perHour(5)->by('estimate-email:'.$request->ip()),
+            Limit::perDay(3)->by('estimate-email-to:'.mb_strtolower(trim((string) $request->input('email')))),
+        ]);
         RateLimiter::for('review-link', fn (Request $request) => Limit::perMinute(30)->by('review-link:'.$request->ip()));
         RateLimiter::for('review', fn (Request $request) => Limit::perHour(10)->by('review:'.$request->ip()));
         RateLimiter::for('quote', fn (Request $request) => $request->isPrecognitive()
@@ -160,6 +167,7 @@ class AppServiceProvider extends ServiceProvider
             'estimator_rule' => EstimatorRule::class,
             'faq' => Faq::class,
             'guarantee' => Guarantee::class,
+            'guide' => Guide::class,
             'insurance_policy' => InsurancePolicy::class,
             'lead' => Lead::class,
             'navigation_item' => NavigationItem::class,

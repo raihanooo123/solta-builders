@@ -7,8 +7,13 @@ import { FormField } from '@/components/site/form-field';
 import { Prose } from '@/components/site/prose';
 import { Button } from '@/components/ui/button';
 import { Input, fieldClasses } from '@/components/ui/input';
+import { CostBreakdown } from './cost-breakdown';
+import type { BreakdownPart } from './cost-breakdown';
+import { EstimateEmail } from './estimate-email';
+import { MeasureHelper } from './measure-helper';
 import type { EstimatorData, EstimatorServiceData } from '@/generated/types';
 import { GOALS, useTrackGoal } from '@/lib/analytics';
+import { useEnquiryContext } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +22,8 @@ type EstimateResponse = {
     high: number;
     display: string;
     vatNote: string;
+    breakdown: BreakdownPart[];
+    token: string;
     quoteHref: string;
 };
 
@@ -82,6 +89,7 @@ export function Estimator({
         (option) => String(option.serviceId) === http.data.service_id,
     );
     const errors = http.errors as Record<string, string | undefined>;
+    useEnquiryContext({ service: service?.name ?? null });
 
     const update = (changes: Partial<EstimateForm>) => {
         http.setData((data) => ({ ...data, ...changes }));
@@ -176,6 +184,16 @@ export function Estimator({
                     </FormField>
                 )}
 
+                {service &&
+                    (service.unit === 'sqm' || service.unit === 'linear_m') && (
+                        <MeasureHelper
+                            key={service.serviceId}
+                            unit={service.unit}
+                            unitLabel={service.quantityUnit ?? ''}
+                            onUse={(total) => update({ quantity: total })}
+                        />
+                    )}
+
                 {service && service.finishes.length > 0 && (
                     <ChoiceTileGroup
                         legend={t('site.estimate.finish')}
@@ -252,6 +270,7 @@ export function Estimator({
                             <p className="font-semibold text-white">
                                 {result.vatNote}
                             </p>
+                            <CostBreakdown parts={result.breakdown} />
                             <p className="text-muted-foreground">
                                 {estimator.disclaimer}
                             </p>
@@ -265,6 +284,17 @@ export function Estimator({
                         </div>
                     )}
                 </div>
+                {/* Outside the live region, so typing is not announced. */}
+                {result && (
+                    <div className="tone-emerald mt-px rounded-sm px-6 pb-6 sm:px-8 sm:pb-8">
+                        <EstimateEmail
+                            key={result.token}
+                            endpoint={estimator.emailEndpoint}
+                            token={result.token}
+                            turnstileSiteKey={estimator.turnstileSiteKey}
+                        />
+                    </div>
+                )}
                 {service?.notesHtml && (
                     <div className="mt-6">
                         <Subheading className="mb-2 font-heading text-h4 font-semibold text-heading">

@@ -6,6 +6,7 @@ use App\Enums\BudgetBand;
 use App\Enums\PlanningRoute;
 use App\Enums\ProjectType;
 use App\Filament\Schemas\SeoFields;
+use App\Filament\Schemas\VideoFields;
 use App\Models\Project;
 use App\Models\ProjectTimelineStep;
 use App\Models\Testimonial;
@@ -101,6 +102,7 @@ class ProjectForm
                         ->placeholder('The newest review linked to this project')
                         ->helperText('Published reviews linked to this project (link them from the review). Examples never show reviews.'),
                 ]),
+            VideoFields::section(),
             Section::make('Visibility')->columns(3)->columnSpanFull()->components([
                 Toggle::make('is_published')->label('Published'),
                 Toggle::make('is_featured')->label('Featured'),

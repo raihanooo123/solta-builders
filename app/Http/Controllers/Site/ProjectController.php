@@ -82,7 +82,7 @@ class ProjectController extends Controller
 
             return [
                 'page' => [...$page->toArray(), 'cover' => $cover?->toArray()],
-                'jsonLd' => $structuredData->forProject($project, $canonical, $description, BuildProjectPage::breadcrumbs($project)),
+                'jsonLd' => $structuredData->forProject($project, $canonical, $description, BuildProjectPage::breadcrumbs($project), $page->video),
                 'seo' => [
                     'title' => $meta?->meta_title ?: __('site.meta.title', ['page' => $project->title, 'company' => $company->trading_name]),
                     'description' => $description,

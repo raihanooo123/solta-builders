@@ -18,5 +18,7 @@ class EstimatorData extends Data
         public string $vatNote,
         public string $disclaimer,
         public string $endpoint,
+        public string $emailEndpoint,
+        public ?string $turnstileSiteKey,
     ) {}
 }

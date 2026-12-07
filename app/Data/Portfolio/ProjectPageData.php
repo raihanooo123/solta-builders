@@ -6,6 +6,7 @@ use App\Data\BreadcrumbData;
 use App\Data\ContactLinkData;
 use App\Data\Home\ImageData;
 use App\Data\Home\TestimonialCardData;
+use App\Data\Video\VideoData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -51,5 +52,7 @@ class ProjectPageData extends Data
         /** The featured review; it is not repeated in `testimonials`. */
         public ?TestimonialCardData $featuredReview = null,
         public ?SimilarProjectCtaData $similar = null,
+        public ?string $serviceName = null,
+        public ?VideoData $video = null,
     ) {}
 }

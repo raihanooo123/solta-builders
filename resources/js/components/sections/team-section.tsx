@@ -1,7 +1,7 @@
-import { Section } from "@/components/site/section";
-import { SectionHeader } from "@/components/site/section-header";
-import { TeamMemberCard } from "@/components/team/team-member-card";
-import type { TeamSectionData } from "@/generated/types";
+import { Section } from '@/components/site/section';
+import { SectionHeader } from '@/components/site/section-header';
+import { TeamMemberCard } from '@/components/team/team-member-card';
+import type { TeamSectionData } from '@/generated/types';
 
 export function TeamSection({ section }: { section: TeamSectionData }) {
     return (

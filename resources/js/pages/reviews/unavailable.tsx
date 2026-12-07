@@ -1,13 +1,13 @@
-import { Link, usePage } from "@inertiajs/react";
-import { LinkIcon } from "lucide-react";
-import { Eyebrow } from "@/components/site/eyebrow";
-import { Heading } from "@/components/site/heading";
-import { PageMeta } from "@/components/site/page-meta";
-import { Section } from "@/components/site/section";
-import { Button } from "@/components/ui/button";
-import type { SeoData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
-import { contact } from "@/routes";
+import { Link, usePage } from '@inertiajs/react';
+import { LinkIcon } from 'lucide-react';
+import { Eyebrow } from '@/components/site/eyebrow';
+import { Heading } from '@/components/site/heading';
+import { PageMeta } from '@/components/site/page-meta';
+import { Section } from '@/components/site/section';
+import { Button } from '@/components/ui/button';
+import type { SeoData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
+import { contact } from '@/routes';
 
 /**
  * A review link that is unknown (404), already used, cancelled or expired
@@ -18,7 +18,7 @@ export default function ReviewUnavailable({
     reason,
 }: {
     seo: SeoData;
-    reason: "used" | "cancelled" | "expired" | "unknown";
+    reason: 'used' | 'cancelled' | 'expired' | 'unknown';
 }) {
     const t = useTranslations();
     const { company } = usePage().props;
@@ -38,14 +38,14 @@ export default function ReviewUnavailable({
                     />
                     <Eyebrow>{company.tradingName}</Eyebrow>
                     <Heading as="h1" id="unavailable-heading">
-                        {t("site.reviews.unavailable.title")}
+                        {t('site.reviews.unavailable.title')}
                     </Heading>
                     <p className="text-lead">
                         {t(`site.reviews.unavailable.${reason}`)}
                     </p>
-                    {reason !== "used" && (
+                    {reason !== 'used' && (
                         <p className="text-muted-foreground">
-                            {t("site.reviews.unavailable.contact")}
+                            {t('site.reviews.unavailable.contact')}
                         </p>
                     )}
                     <div className="flex flex-wrap gap-3">
@@ -58,7 +58,7 @@ export default function ReviewUnavailable({
                         )}
                         <Button asChild variant="secondary">
                             <Link href={contact()}>
-                                {t("site.page_titles.contact")}
+                                {t('site.page_titles.contact')}
                             </Link>
                         </Button>
                     </div>

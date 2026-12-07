@@ -8,8 +8,10 @@ use App\Data\ContactLinkData;
 use App\Data\Home\AreaGroupData;
 use App\Data\Home\AreaLinkData;
 use App\Data\Home\AreasSectionData;
+use App\Data\Home\CallbackSectionData;
 use App\Data\Home\CommitmentsSectionData;
 use App\Data\Home\ContactDetailsSectionData;
+use App\Data\Home\CoverageMapSectionData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\FaqData;
 use App\Data\Home\FaqsSectionData;
@@ -27,6 +29,7 @@ use App\Data\Home\ServicesSectionData;
 use App\Data\Home\TestimonialCardData;
 use App\Data\Home\TestimonialsSectionData;
 use App\Data\Home\TrustStripSectionData;
+use App\Data\Portfolio\FilterOptionData;
 use App\Enums\AreaType;
 use App\Enums\PageSectionType;
 use App\Models\Area;
@@ -38,6 +41,7 @@ use App\Models\ServiceCategory;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
+use App\Support\Coverage\CoverageMap;
 use App\Support\Portfolio\Portfolio;
 use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
@@ -55,6 +59,7 @@ class BuildPageSections
         private SiteSettings $site,
         private BuildTrustSummary $trustSummary,
         private BuildTeamSection $buildTeam,
+        private CoverageMap $coverageMap,
     ) {}
 
     /**
@@ -83,10 +88,12 @@ class BuildPageSections
                 PageSectionType::Protection => $this->protection($section),
                 PageSectionType::Commitments => $this->commitments($section),
                 PageSectionType::Team => ($this->buildTeam)($section),
+                PageSectionType::Callback => $this->callback($section),
+                PageSectionType::CoverageMap => $this->coverageMap($section),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
                 PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall,
-                PageSectionType::Timeline => null,
+                PageSectionType::Timeline, PageSectionType::Guides, PageSectionType::Video => null,
             })
             ->filter()
             ->all());
@@ -190,6 +197,31 @@ class BuildPageSections
         );
     }
 
+    /**
+     * The callback request form; left out while no callback times are set.
+     * The form token and Turnstile key are added by the contact page (not cached).
+     */
+    private function callback(PageSection $section): ?CallbackSectionData
+    {
+        $slots = array_values(array_filter($this->site->callback_slots, 'filled'));
+
+        if ($slots === []) {
+            return null;
+        }
+
+        return new CallbackSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: $section->heading ?: __('site.callback.heading'),
+            intro: $section->intro ?: null,
+            slots: $slots,
+            services: Service::query()->published()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Service $service): FilterOptionData => new FilterOptionData((string) $service->id, $service->name))
+                ->values()
+                ->all(),
+        );
+    }
+
     private function process(PageSection $section): ?ProcessSectionData
     {
         $steps = collect($section->items ?? [])
@@ -212,6 +244,27 @@ class BuildPageSections
      * In full on /your-protection; a compact panel linking there elsewhere.
      * Left out while there is nothing to show.
      */
+    /**
+     * Hidden until the map has at least two places to show.
+     */
+    private function coverageMap(PageSection $section): ?CoverageMapSectionData
+    {
+        $map = $this->coverageMap->build();
+
+        if (blank($section->heading) || $map === null) {
+            return null;
+        }
+
+        return new CoverageMapSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: (string) $section->heading,
+            intro: $section->intro ?: null,
+            map: $map,
+            quoteHref: route('quote.create', absolute: false),
+        );
+    }
+
     private function protection(PageSection $section): ?ProtectionSectionData
     {
         $summary = Protection::summary();

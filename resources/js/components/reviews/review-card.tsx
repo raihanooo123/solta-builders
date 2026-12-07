@@ -1,12 +1,12 @@
-import { usePage } from "@inertiajs/react";
-import { BadgeCheck } from "lucide-react";
-import { Gallery } from "@/components/portfolio/gallery";
-import { SmartLink } from "@/components/site/layout/smart-link";
-import { StarRating } from "@/components/site/star-rating";
-import { Badge } from "@/components/ui/badge";
-import type { TestimonialCardData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { usePage } from '@inertiajs/react';
+import { BadgeCheck } from 'lucide-react';
+import { Gallery } from '@/components/portfolio/gallery';
+import { SmartLink } from '@/components/site/layout/smart-link';
+import { StarRating } from '@/components/site/star-rating';
+import { Badge } from '@/components/ui/badge';
+import type { TestimonialCardData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 /**
  * One published review: rating, the customer's own words, who and when,
@@ -27,7 +27,7 @@ export function ReviewCard({
     return (
         <figure
             className={cn(
-                "flex w-full flex-col gap-4 rounded-sm border bg-white p-6",
+                'flex w-full flex-col gap-4 rounded-sm border bg-white p-6',
                 className,
             )}
         >
@@ -38,10 +38,10 @@ export function ReviewCard({
                 {review.verified && (
                     <Badge
                         variant="emerald"
-                        title={t("site.reviews.verified_hint")}
+                        title={t('site.reviews.verified_hint')}
                     >
                         <BadgeCheck aria-hidden />
-                        {t("site.reviews.verified")}
+                        {t('site.reviews.verified')}
                     </Badge>
                 )}
             </div>
@@ -51,7 +51,7 @@ export function ReviewCard({
             {review.photos.length > 0 && (
                 <div
                     role="group"
-                    aria-label={t("site.reviews.photos", {
+                    aria-label={t('site.reviews.photos', {
                         name: review.authorName,
                     })}
                 >
@@ -63,14 +63,14 @@ export function ReviewCard({
                     {review.authorName}
                     {review.authorLocation && (
                         <span className="font-normal text-muted-foreground">
-                            {", "}
+                            {', '}
                             {review.authorLocation}
                         </span>
                     )}
                 </span>
                 {review.serviceName && (
                     <span className="text-muted-foreground">
-                        {t("site.reviews.service", {
+                        {t('site.reviews.service', {
                             service: review.serviceName,
                         })}
                     </span>
@@ -84,18 +84,18 @@ export function ReviewCard({
                                     isExternal
                                     className="text-link underline underline-offset-4"
                                 >
-                                    {t("site.home.review_source", {
+                                    {t('site.home.review_source', {
                                         source: review.sourceLabel,
                                     })}
                                 </SmartLink>
                             ) : (
-                                t("site.home.review_source", {
+                                t('site.home.review_source', {
                                     source: review.sourceLabel,
                                 })
                             ))}
-                        {review.sourceLabel && review.reviewedOn && " · "}
+                        {review.sourceLabel && review.reviewedOn && ' · '}
                         {review.reviewedOn &&
-                            t("site.home.reviewed", {
+                            t('site.home.reviewed', {
                                 date: review.reviewedOn,
                             })}
                     </span>
@@ -104,7 +104,7 @@ export function ReviewCard({
             {review.ownerResponse && (
                 <div className="rounded-sm border-l-4 border-gold-500 bg-paper p-4 text-sm">
                     <p className="font-semibold text-heading">
-                        {t("site.reviews.owner_response", {
+                        {t('site.reviews.owner_response', {
                             company: company.tradingName,
                         })}
                     </p>

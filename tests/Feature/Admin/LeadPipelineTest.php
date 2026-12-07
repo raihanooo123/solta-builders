@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\LeadKind;
 use App\Enums\LeadStatus;
 use App\Filament\Resources\Leads\LeadResource;
 use App\Filament\Resources\Leads\Pages\EditLead;
@@ -127,4 +128,17 @@ test('viewing a lead is logged', function () {
     $this->actingAs($this->owner)->get(LeadResource::getUrl('view', ['record' => $lead], panel: 'admin'))->assertOk();
 
     expect(Activity::query()->where('description', 'viewed')->where('subject_id', $lead->id)->count())->toBe(1);
+});
+
+test('callback requests are marked and can be filtered in the pipeline', function () {
+    $quote = Lead::factory()->create();
+    $callback = Lead::factory()->create(['kind' => LeadKind::Callback, 'callback_slot' => 'Morning', 'email' => null, 'customer_type' => null]);
+    $this->actingAs($this->owner);
+
+    Livewire::test(ListLeads::class)
+        ->assertCanSeeTableRecords([$quote, $callback])
+        ->assertTableColumnStateSet('kind', LeadKind::Callback, $callback)
+        ->filterTable('kind', LeadKind::Callback->value)
+        ->assertCanSeeTableRecords([$callback])
+        ->assertCanNotSeeTableRecords([$quote]);
 });

@@ -5,9 +5,11 @@ use App\Http\Controllers\Admin\RevealPreviewController;
 use App\Http\Controllers\Admin\ReviewPhotoController;
 use App\Http\Controllers\Dev\DesignSystemController;
 use App\Http\Controllers\Site\AreaController;
+use App\Http\Controllers\Site\CallbackController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CoverageCheckController;
 use App\Http\Controllers\Site\EstimateController;
+use App\Http\Controllers\Site\GuideController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InsuranceCertificateController;
 use App\Http\Controllers\Site\PageController;
@@ -35,12 +37,14 @@ Route::get('areas/{area:slug}', [AreaController::class, 'show'])->name('areas.sh
 Route::post('coverage-check', CoverageCheckController::class)->middleware('throttle:coverage')->name('coverage.check');
 Route::get('estimate', [EstimateController::class, 'show'])->name('estimate.show');
 Route::post('estimate', [EstimateController::class, 'calculate'])->middleware('throttle:estimate')->name('estimate.calculate');
+Route::post('estimate/email', [EstimateController::class, 'email'])->middleware('throttle:estimate-email')->name('estimate.email');
 Route::get('quote', [QuoteController::class, 'create'])->name('quote.create');
 Route::post('quote', [QuoteController::class, 'store'])
     ->middleware([HandlePrecognitiveRequests::class, 'throttle:quote'])
     ->name('quote.store');
 Route::get('quote/thanks', [QuoteController::class, 'thanks'])->name('quote.thanks');
 Route::get('contact', ContactController::class)->name('contact');
+Route::post('callback', CallbackController::class)->middleware('throttle:callback')->name('callback.store');
 
 // Lead files from the new-lead email: signed link plus a signed-in admin.
 Route::get('admin/lead-attachments/{media}', LeadAttachmentController::class)->name('admin.lead-attachments.show');
@@ -58,6 +62,9 @@ Route::post('review/{token}', [ReviewController::class, 'store'])->middleware('t
 Route::get('your-protection', ProtectionController::class)->name('protection.index');
 // A current policy's certificate, only when the owner has made it public (served from the private disk).
 Route::get('insurance/{policy}/certificate', InsuranceCertificateController::class)->whereNumber('policy')->name('insurance.certificate');
+
+Route::get('guides', [GuideController::class, 'index'])->name('guides.index');
+Route::get('guides/{guide:slug}', [GuideController::class, 'show'])->name('guides.show');
 
 Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

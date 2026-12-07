@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { FloatingContact } from '@/components/site/layout/floating-contact';
 import { MobileActionBar } from '@/components/site/layout/mobile-action-bar';
 import { SiteFooter } from '@/components/site/layout/site-footer';
 import { SiteHeader } from '@/components/site/layout/site-header';
@@ -61,6 +62,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             </main>
             <SiteFooter />
             <MobileActionBar />
+            <FloatingContact />
         </div>
     );
 }

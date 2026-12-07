@@ -3,14 +3,20 @@
 namespace App\Support\Launch;
 
 use App\Enums\AnalyticsProvider;
+use App\Enums\AreaType;
+use App\Enums\CoverageOutcome;
+use App\Enums\CoverageRuleType;
 use App\Enums\GuaranteeType;
+use App\Enums\GuideType;
 use App\Enums\InsuranceType;
 use App\Enums\PageType;
 use App\Enums\ProjectType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
+use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Guarantee;
+use App\Models\Guide;
 use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -30,6 +36,7 @@ use App\Support\Redirects\RedirectRules;
 use App\Support\ReviewImages\ReviewImages;
 use App\Support\Seo\ShareImage;
 use App\Support\TextSimilarity;
+use App\Support\Video\VideoEmbed;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -84,6 +91,9 @@ class LaunchCheck
             ...$this->protection(),
             ...$this->team(),
             ...$this->caseStudies(),
+            ...$this->guides(),
+            ...$this->coverageMap(),
+            ...$this->videos(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -203,7 +213,7 @@ class LaunchCheck
             }
         }
 
-        foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS] as $property => $draft) {
+        foreach ([...DraftSettings::SITE, ...DraftSettings::REVIEWS, ...DraftSettings::ENQUIRIES] as $property => $draft) {
             if ($this->site->{$property} === $draft) {
                 $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
             }
@@ -228,6 +238,10 @@ class LaunchCheck
 
         if (str_ends_with((string) config('mail.from.address'), '@example.com') || blank(config('mail.from.address'))) {
             $issues[] = new LaunchIssue('Leads', 'MAIL_FROM_ADDRESS is not set to a real address on the company domain.');
+        }
+
+        if (array_filter($this->site->callback_slots, 'filled') === []) {
+            $issues[] = new LaunchIssue('Leads', 'No callback times are set (Site settings → Leads): the callback form is hidden.', blocking: false);
         }
 
         return $issues;
@@ -270,7 +284,7 @@ class LaunchCheck
             }
         }
 
-        foreach (DraftSettings::ESTIMATOR as $property => $draft) {
+        foreach ([...DraftSettings::ESTIMATOR, ...DraftSettings::ESTIMATE_EMAIL] as $property => $draft) {
             if ($this->site->{$property} == $draft) {
                 $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text.");
             }
@@ -401,6 +415,7 @@ class LaunchCheck
             'privacy-notice' => [
                 'postcodes.io' => 'postcodes.io (postcode lookups in the quote form)',
                 'turnstile' => 'Cloudflare Turnstile (spam check on the quote form)',
+                'callback' => 'callback requests (name and phone number, to call the visitor back)',
             ],
             'cookie-policy' => [],
         ];
@@ -412,6 +427,15 @@ class LaunchCheck
 
         if ($this->consentBannerShown()) {
             $expected['cookie-policy'][Consent::COOKIE] = Consent::COOKIE.' (stores the cookie choice)';
+        }
+
+        if ($this->site->estimator_enabled) {
+            $expected['privacy-notice']['estimate'] = 'emailed estimates (the address is used once to send the estimate and not kept)';
+        }
+
+        foreach ($this->embeddedVideoProviders() as $provider) {
+            $name = $provider === VideoEmbed::YOUTUBE ? 'YouTube' : 'Vimeo';
+            $expected['privacy-notice'][$provider] = "{$name} (videos that play from {$name} when pressed)";
         }
 
         if ($this->site->attribution_consent_enabled) {
@@ -638,6 +662,122 @@ class LaunchCheck
         }
 
         return $issues;
+    }
+
+    /**
+     * Published guides: never demo guides or empty ones; the planning
+     * disclaimer replaced once a planning guide is live; reviewed within
+     * Guide::REVIEW_MONTHS (a warning).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function guides(): array
+    {
+        $issues = [];
+        $published = Guide::query()->withoutGlobalScopes()->where('is_published', true)->orderBy('title')->get();
+
+        foreach ($published->where('is_demo', true) as $guide) {
+            $issues[] = new LaunchIssue('Guides', "Guide \"{$guide->title}\" is demo content and is published: delete it.");
+        }
+
+        $real = $published->where('is_demo', false);
+
+        foreach ($real as $guide) {
+            if (blank($guide->body)) {
+                $issues[] = new LaunchIssue('Guides', "Guide \"{$guide->title}\" is published with no text.");
+            } elseif ($guide->needsReview()) {
+                $issues[] = new LaunchIssue('Guides', sprintf(
+                    'Guide "%s" has not been reviewed for over %d months: check the facts and set "Last reviewed".',
+                    $guide->title, Guide::REVIEW_MONTHS,
+                ), blocking: false);
+            }
+        }
+
+        if ($real->contains('type', GuideType::Planning)) {
+            foreach (DraftSettings::GUIDES as $property => $draft) {
+                if ($this->site->{$property} === $draft) {
+                    $issues[] = new LaunchIssue('Draft content', "Site setting \"{$property}\" is still the draft text (shown on planning guides).");
+                }
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Places the coverage map cannot show (warnings): active rules and towns
+     * with their own page whose position was not found when saved.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function coverageMap(): array
+    {
+        $issues = [];
+        $rules = CoverageRule::query()->active()
+            ->whereIn('outcome', [CoverageOutcome::Covered, CoverageOutcome::OnRequest])
+            ->where('type', '!=', CoverageRuleType::Radius)
+            ->whereNull('map_latitude')
+            ->orderBy('value')->pluck('value');
+
+        if ($rules->isNotEmpty()) {
+            $issues[] = new LaunchIssue('Coverage map', 'These coverage rules have no map position (open and save them again to look it up): '.$rules->implode(', ').'.', blocking: false);
+        }
+
+        $towns = Area::query()->where('show_page', true)->where('type', AreaType::Town)
+            ->where(fn (Builder $query) => $query->whereNull('latitude')->orWhereNull('longitude'))
+            ->orderBy('name')->pluck('name');
+
+        if ($towns->isNotEmpty()) {
+            $issues[] = new LaunchIssue('Coverage map', 'These area pages are not on the map (set a map postcode): '.$towns->implode(', ').'.', blocking: false);
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Uploaded videos on published pages need captions (a warning).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function videos(): array
+    {
+        $issues = [];
+
+        foreach ($this->publishedVideoOwners() as $owner) {
+            if ($owner->getFirstMedia($owner::VIDEO) !== null && $owner->getFirstMedia($owner::VIDEO_CAPTIONS) === null) {
+                $name = $owner instanceof Service ? "Service \"{$owner->name}\"" : "Project \"{$owner->title}\"";
+                $issues[] = new LaunchIssue('Video', "{$name} has an uploaded video without captions (.vtt).", blocking: false);
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
+     * YouTube and Vimeo, when a published page plays a video from them.
+     *
+     * @return list<string>
+     */
+    private function embeddedVideoProviders(): array
+    {
+        return array_values(array_unique(array_filter(array_map(
+            fn (Project|Service $owner): ?string => $owner->getFirstMedia($owner::VIDEO) === null ? VideoEmbed::parse($owner->video_url)?->provider : null,
+            $this->publishedVideoOwners(),
+        ))));
+    }
+
+    /**
+     * @return list<Project|Service>
+     */
+    private function publishedVideoOwners(): array
+    {
+        $hasVideo = fn (Builder $query) => $query->whereNotNull('video_url')
+            ->orWhereHas('media', fn (Builder $media) => $media->where('collection_name', Project::VIDEO));
+
+        return [
+            ...Service::query()->published()->where($hasVideo)->with('media')->orderBy('name')->get()->all(),
+            ...Project::query()->published()->where($hasVideo)->with('media')->orderBy('title')->get()->all(),
+        ];
     }
 
     /**

@@ -1,7 +1,7 @@
-import { BadgeCheck } from "lucide-react";
-import { StarRating } from "@/components/site/star-rating";
-import type { ReviewWallData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
+import { BadgeCheck } from 'lucide-react';
+import { StarRating } from '@/components/site/star-rating';
+import type { ReviewWallData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
 
 /**
  * Average rating over every published review (whatever the filters), with a
@@ -16,14 +16,14 @@ export function ReviewSummary({ wall }: { wall: ReviewWallData }) {
             {wall.average !== null && (
                 <div className="flex flex-col gap-2">
                     <p className="text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-                        {t("site.reviews.average")}
+                        {t('site.reviews.average')}
                     </p>
                     <p className="flex items-baseline gap-2">
                         <span className="font-heading text-display leading-none font-bold text-heading tabular-nums">
                             {wall.average.toFixed(1)}
                         </span>
                         <span className="text-muted-foreground">
-                            {t("site.reviews.out_of")}
+                            {t('site.reviews.out_of')}
                         </span>
                     </p>
                     <StarRating value={wall.average} />
@@ -39,7 +39,7 @@ export function ReviewSummary({ wall }: { wall: ReviewWallData }) {
                 </div>
             )}
             <div>
-                <h2 className="sr-only">{t("site.reviews.distribution")}</h2>
+                <h2 className="sr-only">{t('site.reviews.distribution')}</h2>
                 <ul className="flex flex-col gap-2">
                     {wall.distribution.map((row) => (
                         <li
@@ -47,7 +47,7 @@ export function ReviewSummary({ wall }: { wall: ReviewWallData }) {
                             className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-3 text-sm"
                         >
                             <span className="sr-only">
-                                {t("site.reviews.distribution_row", {
+                                {t('site.reviews.distribution_row', {
                                     stars: row.stars,
                                     count: row.count,
                                 })}

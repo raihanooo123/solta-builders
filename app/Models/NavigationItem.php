@@ -6,6 +6,7 @@ use App\Enums\NavigationLinkType;
 use App\Enums\NavigationLocation;
 use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\RecordsAdminActivity;
+use App\Support\Guides\Guides;
 use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
 use Database\Factories\NavigationItemFactory;
@@ -53,6 +54,7 @@ class NavigationItem extends Model
         'projects.index',
         'reviews.index',
         'protection.index',
+        'guides.index',
         'quote.create',
         'contact',
     ];
@@ -140,6 +142,8 @@ class NavigationItem extends Model
                 && ($this->route_name !== 'reviews.index' || ReviewsPage::available())
                 // /your-protection only exists while there is something to show.
                 && ($this->route_name !== 'protection.index' || Protection::available())
+                // /guides only exists once a guide is published.
+                && ($this->route_name !== 'guides.index' || Guides::available())
                 ? route($this->route_name, absolute: false) : null,
             NavigationLinkType::Url => $this->safeUrl(),
         };

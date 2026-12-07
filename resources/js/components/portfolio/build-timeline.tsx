@@ -1,8 +1,8 @@
-import { Heading } from "@/components/site/heading";
-import { ResponsiveImage } from "@/components/site/responsive-image";
-import { Section } from "@/components/site/section";
-import { SectionHeader } from "@/components/site/section-header";
-import type { TimelineData } from "@/generated/types";
+import { Heading } from '@/components/site/heading';
+import { ResponsiveImage } from '@/components/site/responsive-image';
+import { Section } from '@/components/site/section';
+import { SectionHeader } from '@/components/site/section-header';
+import type { TimelineData } from '@/generated/types';
 
 /**
  * The build in stages: an ordered list down a gold rule, each stage with its

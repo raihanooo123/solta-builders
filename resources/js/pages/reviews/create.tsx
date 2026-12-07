@@ -1,23 +1,23 @@
-import { useForm, usePage } from "@inertiajs/react";
-import { ImageIcon, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
-import { Turnstile } from "@/components/quote/turnstile";
-import { StarInput } from "@/components/reviews/star-input";
-import { ChoiceTile, ChoiceTileGroup } from "@/components/site/choice-tile";
-import { Container } from "@/components/site/container";
-import { Eyebrow } from "@/components/site/eyebrow";
-import { FieldError, FormField } from "@/components/site/form-field";
-import { Heading } from "@/components/site/heading";
-import { PageMeta } from "@/components/site/page-meta";
-import { Section } from "@/components/site/section";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input, fieldClasses } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import type { SeoData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { useForm, usePage } from '@inertiajs/react';
+import { ImageIcon, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { Turnstile } from '@/components/quote/turnstile';
+import { StarInput } from '@/components/reviews/star-input';
+import { ChoiceTile, ChoiceTileGroup } from '@/components/site/choice-tile';
+import { Container } from '@/components/site/container';
+import { Eyebrow } from '@/components/site/eyebrow';
+import { FieldError, FormField } from '@/components/site/form-field';
+import { Heading } from '@/components/site/heading';
+import { PageMeta } from '@/components/site/page-meta';
+import { Section } from '@/components/site/section';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input, fieldClasses } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import type { SeoData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string };
 
@@ -83,22 +83,22 @@ export default function ReviewCreate({
 
     const form = useForm<ReviewForm>({
         rating: null,
-        body: "",
-        service_id: serviceId ? String(serviceId) : "",
-        name_format: nameOptions[0]?.value ?? "short",
-        author_location: "",
+        body: '',
+        service_id: serviceId ? String(serviceId) : '',
+        name_format: nameOptions[0]?.value ?? 'short',
+        author_location: '',
         photos: [],
         review_consent: false,
         photo_consent: false,
-        turnstile_token: "",
-        website: "",
+        turnstile_token: '',
+        website: '',
         form_token: formToken,
     });
 
     const errors = form.errors as Record<string, string | undefined>;
     const errorList = Object.entries(errors).filter(([, message]) => message);
     const photoErrors = errorList
-        .filter(([field]) => field.startsWith("photos"))
+        .filter(([field]) => field.startsWith('photos'))
         .map(([, message]) => message as string);
 
     useEffect(() => {
@@ -119,7 +119,7 @@ export default function ReviewCreate({
             preserveScroll: true,
             onError: () => {
                 // Turnstile tokens are single-use: get a new one.
-                form.setData("turnstile_token", "");
+                form.setData('turnstile_token', '');
                 setTurnstileReset((value) => value + 1);
                 focusSummary.current = true;
             },
@@ -128,7 +128,7 @@ export default function ReviewCreate({
 
     const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
         const chosen = Array.from(event.target.files ?? []);
-        event.target.value = "";
+        event.target.value = '';
         const files = [...form.data.photos, ...chosen];
         const tooBig = chosen.find(
             (file) => megabytes(file.size) > uploads.maxFileMb,
@@ -137,25 +137,25 @@ export default function ReviewCreate({
 
         if (files.length > uploads.maxFiles) {
             setFileError(
-                t("site.validation.file_count", { max: uploads.maxFiles }),
+                t('site.validation.file_count', { max: uploads.maxFiles }),
             );
         } else if (tooBig) {
             setFileError(
-                t("site.validation.file_size", { max: uploads.maxFileMb }),
+                t('site.validation.file_size', { max: uploads.maxFileMb }),
             );
         } else if (megabytes(total) > uploads.maxTotalMb) {
             setFileError(
-                t("site.validation.files_total", { max: uploads.maxTotalMb }),
+                t('site.validation.files_total', { max: uploads.maxTotalMb }),
             );
         } else {
             setFileError(null);
-            form.setData("photos", files);
+            form.setData('photos', files);
         }
     };
 
     const removeFile = (position: number) => {
         form.setData(
-            "photos",
+            'photos',
             form.data.photos.filter((_, i) => i !== position),
         );
         setFileError(null);
@@ -175,15 +175,15 @@ export default function ReviewCreate({
                     <div className="flex flex-col gap-3">
                         <Eyebrow>{company.tradingName}</Eyebrow>
                         <Heading as="h1" id="review-heading" size="h1">
-                            {label("title")}
+                            {label('title')}
                         </Heading>
                         <p className="text-lead text-muted-foreground">
                             {firstName && (
                                 <>
-                                    {t("site.reviews.form.hello", {
+                                    {t('site.reviews.form.hello', {
                                         name: firstName,
                                     })}
-                                    .{" "}
+                                    .{' '}
                                 </>
                             )}
                             {intro}
@@ -203,7 +203,7 @@ export default function ReviewCreate({
                                     id="error-summary-title"
                                     className="font-semibold text-charcoal-900"
                                 >
-                                    {label("error_summary")}
+                                    {label('error_summary')}
                                 </p>
                                 <ul className="mt-2 list-disc pl-5 text-charcoal-900">
                                     {errorList.map(([field, message]) => (
@@ -219,17 +219,17 @@ export default function ReviewCreate({
                             className="flex flex-col gap-7"
                         >
                             <StarInput
-                                legend={label("rating")}
+                                legend={label('rating')}
                                 value={form.data.rating}
                                 onChange={(value) =>
-                                    form.setData("rating", value)
+                                    form.setData('rating', value)
                                 }
                                 error={errors.rating}
                             />
 
                             <FormField
-                                label={label("body")}
-                                hint={label("body_hint")}
+                                label={label('body')}
+                                hint={label('body_hint')}
                                 error={errors.body}
                                 required
                             >
@@ -241,7 +241,7 @@ export default function ReviewCreate({
                                         value={form.data.body}
                                         onChange={(event) =>
                                             form.setData(
-                                                "body",
+                                                'body',
                                                 event.target.value,
                                             )
                                         }
@@ -250,7 +250,7 @@ export default function ReviewCreate({
                             </FormField>
 
                             <FormField
-                                label={label("service")}
+                                label={label('service')}
                                 error={errors.service_id}
                                 showOptional
                             >
@@ -260,14 +260,14 @@ export default function ReviewCreate({
                                         value={form.data.service_id}
                                         onChange={(event) =>
                                             form.setData(
-                                                "service_id",
+                                                'service_id',
                                                 event.target.value,
                                             )
                                         }
-                                        className={cn(fieldClasses, "h-12")}
+                                        className={cn(fieldClasses, 'h-12')}
                                     >
                                         <option value="">
-                                            {label("service_any")}
+                                            {label('service_any')}
                                         </option>
                                         {services.map((service) => (
                                             <option
@@ -282,7 +282,7 @@ export default function ReviewCreate({
                             </FormField>
 
                             <ChoiceTileGroup
-                                legend={label("name_format")}
+                                legend={label('name_format')}
                                 error={errors.name_format}
                                 columns={2}
                             >
@@ -298,7 +298,7 @@ export default function ReviewCreate({
                                         }
                                         onChange={() =>
                                             form.setData(
-                                                "name_format",
+                                                'name_format',
                                                 option.value,
                                             )
                                         }
@@ -307,8 +307,8 @@ export default function ReviewCreate({
                             </ChoiceTileGroup>
 
                             <FormField
-                                label={label("location")}
-                                hint={label("location_hint")}
+                                label={label('location')}
+                                hint={label('location_hint')}
                                 error={errors.author_location}
                                 showOptional
                             >
@@ -320,7 +320,7 @@ export default function ReviewCreate({
                                         value={form.data.author_location}
                                         onChange={(event) =>
                                             form.setData(
-                                                "author_location",
+                                                'author_location',
                                                 event.target.value,
                                             )
                                         }
@@ -329,8 +329,8 @@ export default function ReviewCreate({
                             </FormField>
 
                             <FormField
-                                label={label("photos")}
-                                hint={t("site.reviews.form.photos_hint", {
+                                label={label('photos')}
+                                hint={t('site.reviews.form.photos_hint', {
                                     count: uploads.maxFiles,
                                     size: uploads.maxFileMb,
                                 })}
@@ -378,7 +378,7 @@ export default function ReviewCreate({
                                                         }
                                                         className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-heading"
                                                         aria-label={t(
-                                                            "site.reviews.form.remove_photo",
+                                                            'site.reviews.form.remove_photo',
                                                             {
                                                                 name: file.name,
                                                             },
@@ -401,7 +401,7 @@ export default function ReviewCreate({
                                                 }
                                                 onCheckedChange={(checked) =>
                                                     form.setData(
-                                                        "photo_consent",
+                                                        'photo_consent',
                                                         checked === true,
                                                     )
                                                 }
@@ -410,7 +410,7 @@ export default function ReviewCreate({
                                             />
                                             <span>
                                                 {t(
-                                                    "site.reviews.form.photo_consent",
+                                                    'site.reviews.form.photo_consent',
                                                     {
                                                         company:
                                                             company.tradingName,
@@ -422,7 +422,7 @@ export default function ReviewCreate({
                                             id="photo-consent-hint"
                                             className="mt-1 pl-8 text-sm text-muted-foreground"
                                         >
-                                            {label("photo_consent_hint")}
+                                            {label('photo_consent_hint')}
                                         </p>
                                     </div>
                                 </>
@@ -435,7 +435,7 @@ export default function ReviewCreate({
                                             checked={form.data.review_consent}
                                             onCheckedChange={(checked) =>
                                                 form.setData(
-                                                    "review_consent",
+                                                    'review_consent',
                                                     checked === true,
                                                 )
                                             }
@@ -446,25 +446,25 @@ export default function ReviewCreate({
                                             }
                                             aria-describedby={
                                                 errors.review_consent
-                                                    ? "review-consent-error"
+                                                    ? 'review-consent-error'
                                                     : undefined
                                             }
                                             className="mt-0.5"
                                         />
                                         <span>
                                             {t(
-                                                "site.reviews.form.review_consent",
+                                                'site.reviews.form.review_consent',
                                                 {
                                                     company:
                                                         company.tradingName,
                                                 },
-                                            )}{" "}
+                                            )}{' '}
                                             {privacyHref && (
                                                 <a
                                                     href={privacyHref}
                                                     className="text-link underline underline-offset-4"
                                                 >
-                                                    {label("privacy")}
+                                                    {label('privacy')}
                                                 </a>
                                             )}
                                         </span>
@@ -482,7 +482,7 @@ export default function ReviewCreate({
                                     siteKey={turnstile.siteKey}
                                     resetKey={turnstileReset}
                                     onToken={(token) =>
-                                        form.setData("turnstile_token", token)
+                                        form.setData('turnstile_token', token)
                                     }
                                 />
                             )}
@@ -502,7 +502,7 @@ export default function ReviewCreate({
                                         value={form.data.website}
                                         onChange={(event) =>
                                             form.setData(
-                                                "website",
+                                                'website',
                                                 event.target.value,
                                             )
                                         }
@@ -517,8 +517,8 @@ export default function ReviewCreate({
                                     disabled={form.processing}
                                 >
                                     {form.processing
-                                        ? label("sending")
-                                        : label("submit")}
+                                        ? label('sending')
+                                        : label('submit')}
                                 </Button>
                             </div>
                         </form>

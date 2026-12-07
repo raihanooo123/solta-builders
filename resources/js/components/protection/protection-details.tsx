@@ -4,14 +4,14 @@ import {
     FileText,
     HandshakeIcon,
     ShieldCheck,
-} from "lucide-react";
-import type { ReactNode } from "react";
-import { Card, CardBody } from "@/components/site/card";
-import { Heading } from "@/components/site/heading";
-import { Prose } from "@/components/site/prose";
-import { Badge } from "@/components/ui/badge";
-import type { ProtectionSummaryData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Card, CardBody } from '@/components/site/card';
+import { Heading } from '@/components/site/heading';
+import { Prose } from '@/components/site/prose';
+import { Badge } from '@/components/ui/badge';
+import type { ProtectionSummaryData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
 
 /**
  * /your-protection in full: each guarantee with its terms and provider, each
@@ -31,7 +31,7 @@ export function ProtectionDetails({
             {protection.guarantees.length > 0 && (
                 <Group
                     id="protection-guarantees"
-                    title={t("site.protection.guarantees")}
+                    title={t('site.protection.guarantees')}
                 >
                     {protection.guarantees.map((guarantee) => (
                         <li key={guarantee.name} className="flex">
@@ -58,11 +58,11 @@ export function ProtectionDetails({
                                     <Facts
                                         facts={[
                                             [
-                                                t("site.protection.duration"),
+                                                t('site.protection.duration'),
                                                 guarantee.duration,
                                             ],
                                             [
-                                                t("site.protection.provider"),
+                                                t('site.protection.provider'),
                                                 guarantee.provider &&
                                                     (guarantee.providerUrl ? (
                                                         <ExternalAnchor
@@ -77,7 +77,7 @@ export function ProtectionDetails({
                                                     )),
                                             ],
                                             [
-                                                t("site.protection.reference"),
+                                                t('site.protection.reference'),
                                                 guarantee.reference,
                                             ],
                                         ]}
@@ -85,7 +85,7 @@ export function ProtectionDetails({
                                     {guarantee.termsHtml && (
                                         <details className="group rounded-sm border bg-paper p-4">
                                             <summary className="cursor-pointer font-semibold text-heading">
-                                                {t("site.protection.terms")}
+                                                {t('site.protection.terms')}
                                             </summary>
                                             <Prose
                                                 html={guarantee.termsHtml}
@@ -99,7 +99,7 @@ export function ProtectionDetails({
                                             icon={FileText}
                                         >
                                             {t(
-                                                "site.protection.terms_document",
+                                                'site.protection.terms_document',
                                             )}
                                         </ExternalAnchor>
                                     )}
@@ -113,7 +113,7 @@ export function ProtectionDetails({
             {protection.insurance.length > 0 && (
                 <Group
                     id="protection-insurance"
-                    title={t("site.protection.insurance")}
+                    title={t('site.protection.insurance')}
                 >
                     {protection.insurance.map((policy) => (
                         <li key={policy.label} className="flex">
@@ -125,7 +125,7 @@ export function ProtectionDetails({
                                             className="mt-1 size-6 shrink-0 text-accent-text"
                                         />
                                         <Heading as="h4" size="h4">
-                                            {t("site.trust.insurance", {
+                                            {t('site.trust.insurance', {
                                                 type: policy.label,
                                             })}
                                         </Heading>
@@ -134,22 +134,22 @@ export function ProtectionDetails({
                                     <Facts
                                         facts={[
                                             [
-                                                t("site.protection.cover"),
+                                                t('site.protection.cover'),
                                                 policy.cover,
                                             ],
                                             [
-                                                t("site.protection.insurer"),
+                                                t('site.protection.insurer'),
                                                 policy.insurer,
                                             ],
                                             [
                                                 t(
-                                                    "site.protection.valid_until",
+                                                    'site.protection.valid_until',
                                                 ),
                                                 policy.validUntil,
                                             ],
                                             [
                                                 t(
-                                                    "site.protection.policy_number",
+                                                    'site.protection.policy_number',
                                                 ),
                                                 policy.policyNumber,
                                             ],
@@ -160,7 +160,7 @@ export function ProtectionDetails({
                                             href={policy.certificateUrl}
                                             icon={FileText}
                                         >
-                                            {t("site.protection.certificate")}
+                                            {t('site.protection.certificate')}
                                         </ExternalAnchor>
                                     )}
                                 </CardBody>
@@ -173,7 +173,7 @@ export function ProtectionDetails({
             {protection.accreditations.length > 0 && (
                 <Group
                     id="protection-memberships"
-                    title={t("site.protection.accreditations")}
+                    title={t('site.protection.accreditations')}
                 >
                     {protection.accreditations.map((accreditation) => (
                         <li key={accreditation.name} className="flex">
@@ -201,7 +201,7 @@ export function ProtectionDetails({
                                     <Facts
                                         facts={[
                                             [
-                                                t("site.protection.membership"),
+                                                t('site.protection.membership'),
                                                 accreditation.membershipNumber,
                                             ],
                                         ]}
@@ -210,7 +210,7 @@ export function ProtectionDetails({
                                         <ExternalAnchor
                                             href={accreditation.verificationUrl}
                                         >
-                                            {t("site.protection.verify")}
+                                            {t('site.protection.verify')}
                                         </ExternalAnchor>
                                     )}
                                 </CardBody>
@@ -244,7 +244,7 @@ function Group({
 
 function Facts({ facts }: { facts: [string, ReactNode][] }) {
     const shown = facts.filter(
-        ([, value]) => value !== null && value !== undefined && value !== "",
+        ([, value]) => value !== null && value !== undefined && value !== '',
     );
 
     if (shown.length === 0) {
@@ -286,8 +286,8 @@ function ExternalAnchor({
             <Icon aria-hidden className="size-4" />
             {children}
             <span className="sr-only">
-                {" "}
-                {t("site.protection.certificate_note")}
+                {' '}
+                {t('site.protection.certificate_note')}
             </span>
         </a>
     );

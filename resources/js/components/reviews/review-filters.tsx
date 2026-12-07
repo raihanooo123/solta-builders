@@ -1,11 +1,11 @@
-import { router } from "@inertiajs/react";
-import { useId } from "react";
-import { fieldClasses } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { FilterOptionData, ReviewWallData } from "@/generated/types";
-import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
-import { index as reviewsIndex } from "@/routes/reviews";
+import { router } from '@inertiajs/react';
+import { useId } from 'react';
+import { fieldClasses } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { FilterOptionData, ReviewWallData } from '@/generated/types';
+import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+import { index as reviewsIndex } from '@/routes/reviews';
 
 type DocumentWithTransitions = Document & {
     startViewTransition?: (update: () => void) => unknown;
@@ -39,14 +39,14 @@ export function ReviewFilters({ wall }: { wall: ReviewWallData }) {
         ) as Record<string, string>;
         const visit = () =>
             router.get(reviewsIndex().url, query, {
-                only: ["wall"],
+                only: ['wall'],
                 preserveScroll: true,
                 preserveState: true,
                 replace: true,
             });
         const doc = document as DocumentWithTransitions;
         const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
+            '(prefers-reduced-motion: reduce)',
         ).matches;
 
         if (doc.startViewTransition && !reduced) {
@@ -69,8 +69,8 @@ export function ReviewFilters({ wall }: { wall: ReviewWallData }) {
                 <Label htmlFor={`${id}-${key}`}>{label}</Label>
                 <select
                     id={`${id}-${key}`}
-                    className={cn(fieldClasses, "h-11 min-w-44")}
-                    value={current[key] ?? ""}
+                    className={cn(fieldClasses, 'h-11 min-w-44')}
+                    value={current[key] ?? ''}
                     onChange={(event) =>
                         apply({ [key]: event.target.value || null })
                     }
@@ -89,24 +89,24 @@ export function ReviewFilters({ wall }: { wall: ReviewWallData }) {
         <div
             className="flex flex-wrap items-end gap-4"
             role="search"
-            aria-label={t("site.reviews.filters")}
+            aria-label={t('site.reviews.filters')}
         >
             {filter(
-                "service",
-                t("site.reviews.filter_service"),
-                t("site.reviews.all_services"),
+                'service',
+                t('site.reviews.filter_service'),
+                t('site.reviews.all_services'),
                 wall.services,
             )}
             {filter(
-                "rating",
-                t("site.reviews.filter_rating"),
-                t("site.reviews.all_ratings"),
+                'rating',
+                t('site.reviews.filter_rating'),
+                t('site.reviews.all_ratings'),
                 wall.ratings,
             )}
             {filter(
-                "source",
-                t("site.reviews.filter_source"),
-                t("site.reviews.all_sources"),
+                'source',
+                t('site.reviews.filter_source'),
+                t('site.reviews.all_sources'),
                 wall.sources,
             )}
             {filtered && (
@@ -117,7 +117,7 @@ export function ReviewFilters({ wall }: { wall: ReviewWallData }) {
                     }
                     className="inline-flex min-h-11 items-center rounded-sm px-2 text-link underline underline-offset-4"
                 >
-                    {t("site.reviews.clear")}
+                    {t('site.reviews.clear')}
                 </button>
             )}
         </div>

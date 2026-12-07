@@ -6,6 +6,7 @@ import { FieldError } from '@/components/site/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useEnquiryContext } from '@/lib/enquiry-context';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +15,9 @@ export type CoverageResponse = {
     outcome: 'covered' | 'on_request' | 'not_covered';
     message: string;
     quoteHref: string;
+    /** Where postcodes.io placed it (for the coverage map); null if unknown. */
+    latitude: number | null;
+    longitude: number | null;
 };
 
 /**
@@ -43,6 +47,8 @@ export function PostcodeChecker({
     const t = useTranslations();
     const id = useId();
     const [result, setResult] = useState<CoverageResponse | null>(null);
+    // A checked postcode goes into the WhatsApp message on this page only.
+    useEnquiryContext({ postcode: result?.postcode ?? null });
     const http = useHttp<{ postcode: string }, CoverageResponse>({
         postcode: initial,
     });

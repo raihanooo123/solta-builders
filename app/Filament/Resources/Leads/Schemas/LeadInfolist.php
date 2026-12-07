@@ -30,12 +30,15 @@ class LeadInfolist
             Section::make('Request')->columns(2)->components([
                 TextEntry::make('reference')->copyable(),
                 TextEntry::make('status')->badge(),
+                TextEntry::make('kind')->label('Type')->badge(),
+                TextEntry::make('callback_slot')->label('Call back')
+                    ->visible(fn (Lead $record): bool => $record->callback_slot !== null),
                 TextEntry::make('created_at')->label('Received')->dateTime('j M Y, H:i'),
                 TextEntry::make('service.name')->label('Service')->placeholder('Not chosen'),
                 TextEntry::make('similarProject.title')->label('Asked about a project like')
                     ->url(fn (Lead $record): ?string => $record->similarProject ? route('projects.show', $record->similarProject->slug) : null, shouldOpenInNewTab: true)
                     ->visible(fn (Lead $record): bool => $record->similar_project_id !== null),
-                TextEntry::make('customer_type')->label('Customer type'),
+                TextEntry::make('customer_type')->label('Customer type')->placeholder('Not given'),
                 TextEntry::make('budget_band')->label('Budget')->placeholder('Not given'),
                 TextEntry::make('timeframe')->placeholder('Not given'),
                 TextEntry::make('description')->columnSpanFull()->placeholder('—'),
@@ -43,10 +46,10 @@ class LeadInfolist
 
             Section::make('Contact')->columns(2)->components([
                 TextEntry::make('name')->placeholder(__('admin.leads.anonymised')),
-                TextEntry::make('email')->copyable()->placeholder(__('admin.leads.anonymised')),
+                TextEntry::make('email')->copyable()->placeholder(fn (Lead $record): string => $record->anonymised_at !== null ? __('admin.leads.anonymised') : 'Not given'),
                 TextEntry::make('phone')->copyable()->placeholder('—'),
-                TextEntry::make('preferred_contact_method')->label('Prefers'),
-                TextEntry::make('postcode'),
+                TextEntry::make('preferred_contact_method')->label('Prefers')->placeholder('—'),
+                TextEntry::make('postcode')->placeholder('Not given'),
                 TextEntry::make('coverage_outcome')->label('Coverage')->badge(),
                 TextEntry::make('address')->placeholder('—')->columnSpanFull(),
             ]),

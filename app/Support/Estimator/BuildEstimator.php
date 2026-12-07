@@ -80,6 +80,7 @@ class BuildEstimator
                 slug: $service->slug,
                 quantityLabel: $perProject ? null : ($rule->quantity_label ?: self::text('site.estimate.quantity')),
                 quantityUnit: $perProject ? null : self::text('site.estimate.units.'.$rule->unit->value),
+                unit: $rule->unit->value,
                 minQuantity: $perProject ? null : (float) ($rule->min_quantity ?? 1),
                 maxQuantity: $perProject ? null : (float) ($rule->max_quantity ?? 10000),
                 finishes: array_values(array_map(
@@ -96,6 +97,8 @@ class BuildEstimator
             vatNote: $this->company->vat_registered ? __('site.estimate.vat_registered') : __('site.estimate.vat_not_registered'),
             disclaimer: $this->site->estimator_disclaimer,
             endpoint: route('estimate.calculate', absolute: false),
+            emailEndpoint: route('estimate.email', absolute: false),
+            turnstileSiteKey: config('services.turnstile.enabled') ? (string) config('services.turnstile.site_key') : null,
         );
     }
 

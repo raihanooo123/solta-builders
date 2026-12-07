@@ -29,6 +29,14 @@ label: string,
 href: string | null,
 };
 export type BudgetBand = 'under_10k' | '10k_25k' | '25k_50k' | '50k_100k' | '100k_250k' | 'over_250k';
+export type CallbackSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+slots: string[],
+services: FilterOptionData[],
+};
 export type CommitmentsSectionData = {
 type: PageSectionType,
 eyebrow: string | null,
@@ -50,6 +58,9 @@ openingHours: OpeningHoursData[],
 socials: SocialLinkData[],
 serviceAreaLabel: string,
 quote: ContactLinkData,
+schedule: OpeningScheduleData | null,
+whatsappMessages: WhatsAppMessagesData | null,
+callbackHref: string | null,
 };
 export type ComparisonData = {
 before: ImageData,
@@ -98,6 +109,23 @@ contents: TocItemData[],
 image: ImageData | null,
 team: TeamSectionData | null,
 };
+export type CoverageMapData = {
+width: number,
+height: number,
+projection: MapProjectionData,
+base: MapPointData | null,
+circles: MapCircleData[],
+postcodes: MapPointData[],
+towns: MapPointData[],
+};
+export type CoverageMapSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+map: CoverageMapData,
+quoteHref: string,
+};
 export type CoverageOutcome = 'covered' | 'on_request' | 'not_covered';
 export type CoverageRuleType = 'postcode_area' | 'postcode_district' | 'radius';
 export type CtaBandSectionData = {
@@ -114,6 +142,8 @@ services: EstimatorServiceData[],
 vatNote: string,
 disclaimer: string,
 endpoint: string,
+emailEndpoint: string,
+turnstileSiteKey: string | null,
 };
 export type EstimatorOptionData = {
 key: string,
@@ -133,6 +163,7 @@ name: string,
 slug: string,
 quantityLabel: string | null,
 quantityUnit: string | null,
+unit: string | null,
 minQuantity: number | null,
 maxQuantity: number | null,
 finishes: EstimatorOptionData[],
@@ -179,6 +210,52 @@ reference: string | null,
 termsDocumentUrl: string | null,
 };
 export type GuaranteeType = 'workmanship' | 'insurance_backed' | 'deposit_protection' | 'other';
+export type GuideCardData = {
+title: string,
+summary: string | null,
+href: string,
+type: string,
+typeLabel: string,
+readingTime: string,
+image: ImageData | null,
+};
+export type GuideCostData = {
+service: string,
+display: string,
+note: string | null,
+estimateHref: string,
+};
+export type GuidePageData = {
+title: string,
+summary: string | null,
+type: string,
+typeLabel: string,
+bodyHtml: string | null,
+breadcrumbs: BreadcrumbData[],
+contents: TocItemData[],
+readingTime: string,
+lastReviewed: string | null,
+lastReviewedIso: string | null,
+author: string | null,
+image: ImageData | null,
+imageCaption: string | null,
+costs: GuideCostData[],
+costNote: string | null,
+disclaimer: string | null,
+faqs: FaqData[],
+services: ContactLinkData[],
+related: GuideCardData[],
+cta: ContactLinkData,
+};
+export type GuideType = 'cost' | 'planning';
+export type GuidesSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+guides: GuideCardData[],
+allHref: string,
+};
 export type HeaderNavigationItemData = {
 label: string,
 href: string | null,
@@ -239,6 +316,7 @@ policyNumber: string | null,
 certificateUrl: string | null,
 };
 export type InsuranceType = 'public_liability' | 'employers_liability' | 'contractors_all_risk' | 'professional_indemnity';
+export type LeadKind = 'quote' | 'callback';
 export type LeadStatus = 'new' | 'contacted' | 'site_visit_booked' | 'quoted' | 'won' | 'lost' | 'spam';
 export type LeadTimeframe = 'asap' | 'within_3_months' | '3_to_6_months' | 'over_6_months' | 'flexible';
 export type LogoImageData = {
@@ -250,6 +328,26 @@ hasOpaqueBackground: boolean,
 isFallback: boolean,
 darkSrc: string | null,
 darkSrcset: string | null,
+};
+export type MapCircleData = {
+label: string,
+cx: number,
+cy: number,
+r: number,
+outcome: string,
+};
+export type MapPointData = {
+label: string,
+x: number,
+y: number,
+outcome: string | null,
+href: string | null,
+};
+export type MapProjectionData = {
+west: number,
+north: number,
+xPerDegree: number,
+yPerDegree: number,
 };
 export type NavigationData = {
 header: HeaderNavigationItemData[],
@@ -278,7 +376,14 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall' | 'protection' | 'commitments' | 'team' | 'timeline';
+export type OpeningScheduleData = {
+days: Record<string, {
+opens: string,
+closes: string,
+}[]>,
+closures: string[],
+};
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall' | 'protection' | 'commitments' | 'team' | 'timeline' | 'callback' | 'guides' | 'coverage_map' | 'video';
 export type PageType = 'legal' | 'content';
 export type PlanningRoute = 'permitted_development' | 'lawful_development_certificate' | 'prior_approval' | 'householder_planning' | 'not_needed';
 export type PortfolioData = {
@@ -335,6 +440,8 @@ brief: string | null,
 timeline: TimelineData | null,
 featuredReview: TestimonialCardData | null,
 similar: SimilarProjectCtaData | null,
+serviceName: string | null,
+video: VideoData | null,
 };
 export type ProjectType = 'completed' | 'prior_team' | 'example';
 export type ProjectsSectionData = {
@@ -565,4 +672,28 @@ insurance: TrustInsuranceData[],
 coverageLabel: string,
 };
 export type UserRole = 'owner' | 'editor';
+export type VideoData = {
+title: string,
+caption: string | null,
+poster: ImageData,
+kind: string,
+src: string,
+captionsUrl: string | null,
+transcript: string[],
+credit: string | null,
+ownershipNotice: string | null,
+providerNotice: string | null,
+};
+export type VideoSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+video: VideoData,
+};
 export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+export type WhatsAppMessagesData = {
+general: string,
+service: string,
+postcode: string,
+};

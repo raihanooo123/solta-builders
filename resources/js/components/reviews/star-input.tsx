@@ -1,8 +1,8 @@
-import { Star } from "lucide-react";
-import { useId, useState } from "react";
-import { FieldError } from "@/components/site/form-field";
-import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { Star } from 'lucide-react';
+import { useId, useState } from 'react';
+import { FieldError } from '@/components/site/form-field';
+import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 /**
  * 1–5 star rating as a native radio group: arrow keys move between stars,
@@ -54,7 +54,7 @@ export function StarInput({
                                 className="peer sr-only"
                             />
                             <span className="sr-only">
-                                {t("site.reviews.form.rating_option", {
+                                {t('site.reviews.form.rating_option', {
                                     count: stars,
                                 })}
                                 , {label(stars)}
@@ -63,17 +63,17 @@ export function StarInput({
                                 aria-hidden
                                 strokeWidth={1.5}
                                 className={cn(
-                                    "size-10 rounded-sm transition-colors motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring sm:size-11",
+                                    'size-10 rounded-sm transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring motion-reduce:transition-none sm:size-11',
                                     stars <= shown
-                                        ? "fill-gold-500 text-gold-700"
-                                        : "fill-transparent text-charcoal-400",
+                                        ? 'fill-gold-500 text-gold-700'
+                                        : 'text-charcoal-400 fill-transparent',
                                 )}
                             />
                         </label>
                     ))}
                 </div>
                 <p aria-hidden className="min-w-24 font-semibold text-heading">
-                    {shown > 0 ? label(shown) : ""}
+                    {shown > 0 ? label(shown) : ''}
                 </p>
             </div>
             {error && <FieldError id={errorId}>{error}</FieldError>}
