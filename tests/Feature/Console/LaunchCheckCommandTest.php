@@ -1,14 +1,18 @@
 <?php
 
+use App\Enums\GuaranteeType;
 use App\Enums\PageSectionType;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\Brand;
 use App\Models\EstimatorRule;
+use App\Models\Guarantee;
+use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Service;
+use App\Models\TeamMember;
 use App\Models\User;
 use App\Settings\CompanySettings;
 use App\Settings\DraftSettings;
@@ -16,6 +20,7 @@ use App\Settings\SiteSettings;
 use App\Support\Launch\LaunchCheck;
 use App\Support\PublicCache;
 use Database\Seeders\HomeContentSeeder;
+use Database\Seeders\ProtectionContentSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Artisan;
@@ -66,6 +71,9 @@ function launchReady(bool $ssrHealthy = true): void
     $brand = Brand::current();
     $brand->save();
     $brand->addMedia(UploadedFile::fake()->image('share-image.jpg', 1200, 630))->toMediaCollection(Brand::SHARE_IMAGE_GENERATED);
+
+    // Public liability cover shown on the site.
+    InsurancePolicy::factory()->create();
 
     User::factory()->owner()->withTwoFactor()->create(['email' => 'owner@soltabuilders.co.uk']);
     leadsReady();
@@ -438,4 +446,40 @@ test('every admin must have two-factor sign-in, and there must be an owner', fun
 
     User::query()->update(['role' => 'editor', 'app_authentication_secret' => null]);
     expect(implode("\n", blockers()))->toContain('No admin has the owner role');
+});
+
+test('protection: a third-party guarantee with no provider blocks; missing public liability cover or certificate is a warning', function () {
+    launchReady();
+    InsurancePolicy::query()->delete();
+
+    expect(implode("\n", warnings()))
+        ->toContain('No current public liability policy is shown on the site')
+        ->toContain('the “Your protection” page and its links are hidden');
+
+    InsurancePolicy::factory()->create(['certificate_public' => true]);
+    Guarantee::factory()->create(['name' => 'Backed scheme', 'type' => GuaranteeType::InsuranceBacked, 'provider' => null]);
+
+    expect(implode("\n", warnings()))
+        ->not->toContain('No current public liability policy')
+        ->toContain('Public liability policy: visitors may view the certificate, but none is uploaded.')
+        ->and(implode("\n", blockers()))->toContain('Guarantee "Backed scheme" is a third-party scheme with no provider named');
+});
+
+test('draft protection and team text blocks launch', function () {
+    $this->seed(ProtectionContentSeeder::class);
+    launchReady();
+
+    expect(implode("\n", blockers()))
+        ->toContain('Protection page, "Our commitments" section still has draft text in: eyebrow, heading, items')
+        ->toContain('Content-template page, "Meet the team" section still has draft text in: eyebrow, heading');
+});
+
+test('a published team member without a photo is a warning', function () {
+    launchReady();
+    TeamMember::factory()->create(['name' => 'Sam Example']);
+    TeamMember::factory()->unpublished()->create(['name' => 'Hidden Person']);
+
+    expect(implode("\n", warnings()))
+        ->toContain('Team member "Sam Example" has no photo')
+        ->not->toContain('Hidden Person');
 });

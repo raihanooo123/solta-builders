@@ -22,18 +22,7 @@ class BuildTrustSummary
     {
         $ratings = Testimonial::query()->published()->whereNotNull('rating');
 
-        $accreditations = Accreditation::query()
-            ->visibleOnSite()
-            ->orderBy('sort_order')
-            ->get()
-            ->map(fn (Accreditation $accreditation): TrustAccreditationData => new TrustAccreditationData(
-                name: $accreditation->name,
-                membershipNumber: $accreditation->membership_number,
-                verificationUrl: $accreditation->verification_url,
-                logoUrl: $accreditation->getFirstMediaUrl('logo') ?: null,
-            ))
-            ->values()
-            ->all();
+        $accreditations = self::accreditations();
 
         $insurance = InsurancePolicy::query()
             ->visibleOnSite()
@@ -55,6 +44,27 @@ class BuildTrustSummary
             insurance: $insurance,
             coverageLabel: $this->company->service_area_label,
         );
+    }
+
+    /**
+     * Current, published memberships in the admin's order.
+     *
+     * @return array<int, TrustAccreditationData>
+     */
+    public static function accreditations(): array
+    {
+        return Accreditation::query()
+            ->visibleOnSite()
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (Accreditation $accreditation): TrustAccreditationData => new TrustAccreditationData(
+                name: $accreditation->name,
+                membershipNumber: $accreditation->membership_number,
+                verificationUrl: $accreditation->verification_url,
+                logoUrl: $accreditation->getFirstMediaUrl('logo') ?: null,
+            ))
+            ->values()
+            ->all();
     }
 
     /**

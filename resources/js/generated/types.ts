@@ -29,6 +29,13 @@ label: string,
 href: string | null,
 };
 export type BudgetBand = 'under_10k' | '10k_25k' | '25k_50k' | '50k_100k' | '100k_250k' | 'over_250k';
+export type CommitmentsSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+items: ProcessStepData[],
+};
 export type CompanyData = {
 legalName: string,
 tradingName: string,
@@ -89,6 +96,7 @@ lastReviewedIso: string | null,
 breadcrumbs: BreadcrumbData[],
 contents: TocItemData[],
 image: ImageData | null,
+team: TeamSectionData | null,
 };
 export type CoverageOutcome = 'covered' | 'on_request' | 'not_covered';
 export type CoverageRuleType = 'postcode_area' | 'postcode_district' | 'radius';
@@ -159,6 +167,18 @@ height: number,
 alt: string,
 caption: string | null,
 };
+export type GuaranteeData = {
+name: string,
+typeLabel: string,
+summary: string,
+termsHtml: string | null,
+duration: string | null,
+provider: string | null,
+providerUrl: string | null,
+reference: string | null,
+termsDocumentUrl: string | null,
+};
+export type GuaranteeType = 'workmanship' | 'insurance_backed' | 'deposit_protection' | 'other';
 export type HeaderNavigationItemData = {
 label: string,
 href: string | null,
@@ -209,6 +229,15 @@ intro: string | null,
 notice: string,
 images: InspirationImageData[],
 };
+export type InsuranceCoverData = {
+label: string,
+insurer: string,
+cover: string | null,
+summary: string,
+validUntil: string,
+policyNumber: string | null,
+certificateUrl: string | null,
+};
 export type InsuranceType = 'public_liability' | 'employers_liability' | 'contractors_all_risk' | 'professional_indemnity';
 export type LeadStatus = 'new' | 'contacted' | 'site_visit_booked' | 'quoted' | 'won' | 'lost' | 'spam';
 export type LeadTimeframe = 'asap' | 'within_3_months' | '3_to_6_months' | 'over_6_months' | 'flexible';
@@ -249,7 +278,7 @@ export type OpeningHoursData = {
 days: string,
 hours: string,
 };
-export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall';
+export type PageSectionType = 'hero' | 'trust_strip' | 'services' | 'process' | 'areas' | 'projects' | 'testimonials' | 'faqs' | 'cta_band' | 'included' | 'related_services' | 'nearby_areas' | 'estimator' | 'contact_details' | 'inspiration' | 'portfolio' | 'examples' | 'review_wall' | 'protection' | 'commitments' | 'team';
 export type PageType = 'legal' | 'content';
 export type PortfolioData = {
 minimumMet: boolean,
@@ -311,6 +340,20 @@ intro: string | null,
 projects: ProjectCardData[],
 allHref: string,
 bento: boolean,
+};
+export type ProtectionSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+protection: ProtectionSummaryData,
+compact: boolean,
+};
+export type ProtectionSummaryData = {
+guarantees: GuaranteeData[],
+insurance: InsuranceCoverData[],
+accreditations: TrustAccreditationData[],
+href: string | null,
 };
 export type RatingCountData = {
 stars: number,
@@ -433,6 +476,22 @@ url: string,
 export type StorySectionData = {
 heading: string,
 text: string,
+};
+export type TeamMemberCardData = {
+name: string,
+role: string,
+bio: string | null,
+experience: string | null,
+qualifications: string[],
+initials: string,
+photo: ImageData | null,
+};
+export type TeamSectionData = {
+type: PageSectionType,
+eyebrow: string | null,
+heading: string,
+intro: string | null,
+members: TeamMemberCardData[],
 };
 export type TestimonialCardData = {
 body: string,

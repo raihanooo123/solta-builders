@@ -10,15 +10,26 @@ function homeSection(PageSectionType $type): PageSection
     return PageSection::query()->where('page', 'home')->where('type', $type)->firstOrFail();
 }
 
-test('all nine home sections are created once, in order, with draft text', function () {
+test('all ten home sections are created once, in order, with draft text', function () {
     $this->seed(HomeContentSeeder::class);
     $this->seed(HomeContentSeeder::class);
 
     expect(PageSection::query()->orderBy('sort_order')->pluck('type')->map->value->all())->toBe([
-        'hero', 'trust_strip', 'services', 'process', 'areas', 'projects', 'testimonials', 'faqs', 'cta_band',
+        'hero', 'trust_strip', 'services', 'process', 'areas', 'projects', 'testimonials', 'team', 'faqs', 'cta_band',
     ])
         ->and(homeSection(PageSectionType::Process)->items)->toHaveCount(5)
         ->and(homeSection(PageSectionType::Faqs)->faqs()->count())->toBe(4);
+});
+
+test('a section added to an existing page goes in its place, moving later sections down', function () {
+    $this->seed(HomeContentSeeder::class);
+    homeSection(PageSectionType::Team)->delete();
+
+    $this->seed(HomeContentSeeder::class);
+
+    expect(PageSection::query()->orderBy('sort_order')->pluck('type')->map->value->slice(6, 4)->values()->all())
+        ->toBe(['testimonials', 'team', 'faqs', 'cta_band'])
+        ->and(PageSection::query()->distinct()->count('sort_order'))->toBe(10);
 });
 
 test('edited text is kept while untouched draft text is updated', function () {

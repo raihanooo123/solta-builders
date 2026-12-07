@@ -3,14 +3,19 @@
 namespace App\Support\Launch;
 
 use App\Enums\AnalyticsProvider;
+use App\Enums\GuaranteeType;
+use App\Enums\InsuranceType;
 use App\Enums\PageType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\EstimatorRule;
+use App\Models\Guarantee;
+use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Redirect;
 use App\Models\Service;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Settings\CompanySettings;
@@ -18,11 +23,13 @@ use App\Settings\DraftSettings;
 use App\Settings\SiteSettings;
 use App\Support\Consent\Consent;
 use App\Support\PhoneNumber;
+use App\Support\Protection\Protection;
 use App\Support\Redirects\RedirectRules;
 use App\Support\ReviewImages\ReviewImages;
 use App\Support\Seo\ShareImage;
 use App\Support\TextSimilarity;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +79,8 @@ class LaunchCheck
             ...$this->redirects(),
             ...$this->reviewImages(),
             ...$this->reviewModeration(),
+            ...$this->protection(),
+            ...$this->team(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -541,6 +550,66 @@ class LaunchCheck
             '%d customer %s been waiting more than %d days for moderation (Testimonials → Awaiting review).',
             $waiting, $waiting === 1 ? 'review has' : 'reviews have', self::REVIEW_MODERATION_DAYS,
         ), blocking: false)];
+    }
+
+    /**
+     * Guarantees, insurance and memberships behind /your-protection and the
+     * trust panels. Nothing here is required, but a builder working in homes
+     * should show public liability cover.
+     *
+     * @return list<LaunchIssue>
+     */
+    private function protection(): array
+    {
+        $issues = [];
+        $shown = InsurancePolicy::query()->visibleOnSite()->get();
+
+        if (! $shown->contains(fn (InsurancePolicy $policy): bool => $policy->type === InsuranceType::PublicLiability)) {
+            $issues[] = new LaunchIssue('Protection', 'No current public liability policy is shown on the site (Insurance policies).', blocking: false);
+        }
+
+        foreach ($shown as $policy) {
+            if ($policy->certificate_public && $policy->getFirstMedia(InsurancePolicy::CERTIFICATE) === null) {
+                $issues[] = new LaunchIssue('Protection', sprintf(
+                    '%s policy: visitors may view the certificate, but none is uploaded.', $policy->type->getLabel(),
+                ), blocking: false);
+            }
+        }
+
+        $unverifiable = Guarantee::query()->visibleOnSite()
+            ->whereIn('type', [GuaranteeType::InsuranceBacked, GuaranteeType::DepositProtection])
+            ->where(fn (Builder $query) => $query->whereNull('provider')->orWhere('provider', ''))
+            ->pluck('name');
+
+        foreach ($unverifiable as $name) {
+            $issues[] = new LaunchIssue('Protection', "Guarantee \"{$name}\" is a third-party scheme with no provider named, so visitors cannot check it.");
+        }
+
+        if (! Protection::available()) {
+            $issues[] = new LaunchIssue('Protection', 'No guarantee, insurance or membership is shown, so the “Your protection” page and its links are hidden.', blocking: false);
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Published team members should have a real photo (initials are shown
+     * until then; never a stock photo).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function team(): array
+    {
+        $issues = [];
+        $names = TeamMember::query()->visibleOnSite()
+            ->whereDoesntHave('media', fn (Builder $query) => $query->where('collection_name', TeamMember::PHOTO))
+            ->pluck('name');
+
+        foreach ($names as $name) {
+            $issues[] = new LaunchIssue('Team', "Team member \"{$name}\" has no photo: their initials are shown instead.", blocking: false);
+        }
+
+        return $issues;
     }
 
     /**

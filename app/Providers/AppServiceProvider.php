@@ -8,6 +8,7 @@ use App\Models\Brand;
 use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
+use App\Models\Guarantee;
 use App\Models\InsurancePolicy;
 use App\Models\Lead;
 use App\Models\NavigationItem;
@@ -20,6 +21,7 @@ use App\Models\Redirect;
 use App\Models\SeoMeta;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Policies\ContentPolicy;
@@ -133,11 +135,11 @@ class AppServiceProvider extends ServiceProvider
     protected function configurePolicies(): void
     {
         foreach ([Area::class, Faq::class, NavigationItem::class, Page::class, PageSection::class, Project::class,
-            ProjectComparison::class, ProjectReveal::class, Redirect::class, SeoMeta::class, Service::class, ServiceCategory::class, Testimonial::class, Media::class] as $model) {
+            ProjectComparison::class, ProjectReveal::class, Redirect::class, SeoMeta::class, Service::class, ServiceCategory::class, TeamMember::class, Testimonial::class, Media::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
 
-        foreach ([Accreditation::class, CoverageRule::class, EstimatorRule::class, InsurancePolicy::class, User::class, Activity::class] as $model) {
+        foreach ([Accreditation::class, CoverageRule::class, EstimatorRule::class, Guarantee::class, InsurancePolicy::class, User::class, Activity::class] as $model) {
             Gate::policy($model, OwnerPolicy::class);
         }
 
@@ -156,6 +158,7 @@ class AppServiceProvider extends ServiceProvider
             'coverage_rule' => CoverageRule::class,
             'estimator_rule' => EstimatorRule::class,
             'faq' => Faq::class,
+            'guarantee' => Guarantee::class,
             'insurance_policy' => InsurancePolicy::class,
             'lead' => Lead::class,
             'navigation_item' => NavigationItem::class,
@@ -168,6 +171,7 @@ class AppServiceProvider extends ServiceProvider
             'seo_meta' => SeoMeta::class,
             'service' => Service::class,
             'service_category' => ServiceCategory::class,
+            'team_member' => TeamMember::class,
             'testimonial' => Testimonial::class,
             'user' => User::class,
         ]);

@@ -29,6 +29,9 @@ enum PageSectionType: string implements HasLabel
     case Portfolio = 'portfolio';
     case Examples = 'examples';
     case ReviewWall = 'review_wall';
+    case Protection = 'protection';
+    case Commitments = 'commitments';
+    case Team = 'team';
 
     public function getLabel(): string
     {
@@ -51,6 +54,9 @@ enum PageSectionType: string implements HasLabel
             self::Portfolio => 'Project grid',
             self::Examples => 'Project types we deliver',
             self::ReviewWall => 'Review wall',
+            self::Protection => 'Your protection (guarantees, insurance, memberships)',
+            self::Commitments => 'Our commitments',
+            self::Team => 'Meet the team',
         };
     }
 

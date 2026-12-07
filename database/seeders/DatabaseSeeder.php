@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             ContactContentSeeder::class,
             ProjectsContentSeeder::class,
             ReviewsContentSeeder::class,
+            ProtectionContentSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

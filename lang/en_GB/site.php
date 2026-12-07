@@ -192,6 +192,45 @@ return [
         'rating' => 'Rated :rating out of :max',
     ],
 
+    'protection' => [
+        'years' => '{1} :count year|[2,*] :count years',
+        'months' => '{1} :count month|[2,*] :count months',
+        'guarantees' => 'Guarantees',
+        'insurance' => 'Insurance',
+        'accreditations' => 'Memberships',
+        'duration' => 'Length',
+        'provider' => 'Provided by',
+        'reference' => 'Registration number',
+        'terms' => 'What is covered',
+        'terms_document' => 'Full terms (PDF)',
+        'insurer' => 'Insurer',
+        'cover' => 'Cover',
+        'valid_until' => 'Valid until',
+        'policy_number' => 'Policy number',
+        'certificate' => 'View certificate',
+        'certificate_note' => '(opens in a new tab)',
+        'membership' => 'Membership number',
+        'verify' => 'Check membership',
+        'more' => 'How you are protected',
+        'quote_heading' => 'Your protection',
+        'insurance_summaries' => [
+            'public_liability' => 'Covers injury to other people and damage to their property, including your home, caused by our work.',
+            'employers_liability' => 'Covers our employees if they are injured at work, as the law requires.',
+            'contractors_all_risk' => 'Covers the works in progress, materials and plant against damage until handover.',
+            'professional_indemnity' => 'Covers claims arising from professional advice or design work we provide.',
+        ],
+    ],
+
+    'team' => [
+        'experience' => '{1} :count year in the trade|[2,*] :count years in the trade',
+        'qualifications' => 'Qualifications',
+        'photo_alt' => ':name, :role',
+    ],
+
+    'commitments' => [
+        'item' => 'Commitment :number',
+    ],
+
     'breadcrumbs' => [
         'label' => 'Breadcrumb',
         'home' => 'Home',
@@ -201,6 +240,7 @@ return [
         'services' => 'Services',
         'contact' => 'Contact us',
         'areas' => 'Areas we cover',
+        'protection' => 'Your protection',
     ],
 
     'meta' => [

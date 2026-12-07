@@ -8,6 +8,7 @@ use App\Filament\Resources\Activities\ActivityResource;
 use App\Filament\Resources\Areas\AreaResource;
 use App\Filament\Resources\CoverageRules\CoverageRuleResource;
 use App\Filament\Resources\EstimatorRules\EstimatorRuleResource;
+use App\Filament\Resources\Guarantees\GuaranteeResource;
 use App\Filament\Resources\InsurancePolicies\InsurancePolicyResource;
 use App\Filament\Resources\Leads\LeadResource;
 use App\Filament\Resources\NavigationItems\NavigationItemResource;
@@ -17,6 +18,7 @@ use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Redirects\RedirectResource;
 use App\Filament\Resources\ServiceCategories\ServiceCategoryResource;
 use App\Filament\Resources\Services\ServiceResource;
+use App\Filament\Resources\TeamMembers\TeamMemberResource;
 use App\Filament\Resources\Testimonials\TestimonialResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Jobs\GenerateLogoVariants;
@@ -24,6 +26,7 @@ use App\Models\Accreditation;
 use App\Models\Area;
 use App\Models\CoverageRule;
 use App\Models\EstimatorRule;
+use App\Models\Guarantee;
 use App\Models\InsurancePolicy;
 use App\Models\Lead;
 use App\Models\NavigationItem;
@@ -33,6 +36,7 @@ use App\Models\Project;
 use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -52,6 +56,8 @@ beforeEach(function () {
     Accreditation::factory()->create();
     InsurancePolicy::factory()->create();
     EstimatorRule::factory()->create();
+    Guarantee::factory()->create();
+    TeamMember::factory()->create();
 });
 
 /**
@@ -93,12 +99,14 @@ const CONTENT_RESOURCES = [
     TestimonialResource::class => Testimonial::class,
     NavigationItemResource::class => NavigationItem::class,
     RedirectResource::class => Redirect::class,
+    TeamMemberResource::class => TeamMember::class,
 ];
 
 const OWNER_RESOURCES = [
     LeadResource::class => Lead::class,
     AccreditationResource::class => Accreditation::class,
     InsurancePolicyResource::class => InsurancePolicy::class,
+    GuaranteeResource::class => Guarantee::class,
     CoverageRuleResource::class => CoverageRule::class,
     EstimatorRuleResource::class => EstimatorRule::class,
     UserResource::class => User::class,

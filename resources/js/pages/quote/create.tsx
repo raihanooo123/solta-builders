@@ -2,6 +2,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import { FileText, ImageIcon, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { ProtectionPanel } from '@/components/protection/protection-panel';
 import { PostcodeChecker } from '@/components/quote/postcode-checker';
 import { Turnstile } from '@/components/quote/turnstile';
 import { ChoiceTile, ChoiceTileGroup } from '@/components/site/choice-tile';
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input, fieldClasses } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import type { SeoData } from '@/generated/types';
+import type { ProtectionSummaryData, SeoData } from '@/generated/types';
 import { GOALS, useTrackGoal } from '@/lib/analytics';
 import { useTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,8 @@ type Props = {
     };
     turnstile: { enabled: boolean; siteKey: string };
     privacyHref: string | null;
+    /** Guarantees, insurance and memberships; null while there are none. */
+    protection: ProtectionSummaryData | null;
     /** From the estimator: the range shown, carried in an encrypted token. */
     estimate: { token: string; display: string; vatNote: string } | null;
 };
@@ -129,6 +132,7 @@ export default function QuoteCreate({
     turnstile,
     privacyHref,
     estimate,
+    protection,
 }: Props) {
     const t = useTranslations();
     const trackGoal = useTrackGoal();
@@ -978,6 +982,15 @@ export default function QuoteCreate({
                             </div>
                         </form>
                     </div>
+
+                    {protection && (
+                        <aside aria-labelledby="quote-protection-heading" className="mt-12">
+                            <Heading as="h2" size="h4" id="quote-protection-heading">
+                                {t('site.protection.quote_heading')}
+                            </Heading>
+                            <ProtectionPanel protection={protection} className="mt-4" />
+                        </aside>
+                    )}
                 </Container>
             </Section>
         </>

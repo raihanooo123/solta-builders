@@ -8,6 +8,7 @@ use App\Data\ContactLinkData;
 use App\Data\Home\AreaGroupData;
 use App\Data\Home\AreaLinkData;
 use App\Data\Home\AreasSectionData;
+use App\Data\Home\CommitmentsSectionData;
 use App\Data\Home\ContactDetailsSectionData;
 use App\Data\Home\CtaBandSectionData;
 use App\Data\Home\FaqData;
@@ -18,6 +19,7 @@ use App\Data\Home\ProcessSectionData;
 use App\Data\Home\ProcessStepData;
 use App\Data\Home\ProjectCardData;
 use App\Data\Home\ProjectsSectionData;
+use App\Data\Home\ProtectionSectionData;
 use App\Data\Home\SectionData;
 use App\Data\Home\ServiceCardData;
 use App\Data\Home\ServiceCategoryCardData;
@@ -37,6 +39,7 @@ use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
 use App\Support\Portfolio\Portfolio;
+use App\Support\Protection\Protection;
 use App\Support\Reviews\ReviewsPage;
 use Illuminate\Support\Collection;
 
@@ -51,6 +54,7 @@ class BuildPageSections
         private CompanySettings $company,
         private SiteSettings $site,
         private BuildTrustSummary $trustSummary,
+        private BuildTeamSection $buildTeam,
     ) {}
 
     /**
@@ -76,6 +80,9 @@ class BuildPageSections
                 PageSectionType::Faqs => $this->faqs($section),
                 PageSectionType::CtaBand => $this->ctaBand($section, $companyData),
                 PageSectionType::ContactDetails => $this->contactDetails($section, $companyData),
+                PageSectionType::Protection => $this->protection($section),
+                PageSectionType::Commitments => $this->commitments($section),
+                PageSectionType::Team => ($this->buildTeam)($section),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
                 PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall => null,
@@ -198,6 +205,46 @@ class BuildPageSections
         }
 
         return new ProcessSectionData($section->type, $section->eyebrow ?: null, (string) $section->heading, $section->intro ?: null, $steps);
+    }
+
+    /**
+     * In full on /your-protection; a compact panel linking there elsewhere.
+     * Left out while there is nothing to show.
+     */
+    private function protection(PageSection $section): ?ProtectionSectionData
+    {
+        $summary = Protection::summary();
+
+        if (blank($section->heading) || Protection::isEmpty($summary)) {
+            return null;
+        }
+
+        return new ProtectionSectionData(
+            type: $section->type,
+            eyebrow: $section->eyebrow ?: null,
+            heading: (string) $section->heading,
+            intro: $section->intro ?: null,
+            protection: $summary,
+            compact: $section->page !== Protection::PAGE,
+        );
+    }
+
+    private function commitments(PageSection $section): ?CommitmentsSectionData
+    {
+        $items = collect($section->items ?? [])
+            ->filter(fn (array $item): bool => filled($item['title'] ?? null))
+            ->map(fn (array $item): ProcessStepData => new ProcessStepData(
+                title: (string) $item['title'],
+                body: filled($item['body'] ?? null) ? (string) $item['body'] : null,
+            ))
+            ->values()
+            ->all();
+
+        if (blank($section->heading) || $items === []) {
+            return null;
+        }
+
+        return new CommitmentsSectionData($section->type, $section->eyebrow ?: null, (string) $section->heading, $section->intro ?: null, $items);
     }
 
     private function areas(PageSection $section): ?AreasSectionData

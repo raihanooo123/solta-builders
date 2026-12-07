@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\BudgetBand;
 use App\Enums\EstimatorUnit;
+use App\Enums\GuaranteeType;
 use App\Enums\InsuranceType;
 use App\Enums\ProjectType;
 use App\Enums\ReviewStatus;
@@ -12,11 +13,13 @@ use App\Models\Accreditation;
 use App\Models\Area;
 use App\Models\EstimatorRule;
 use App\Models\Faq;
+use App\Models\Guarantee;
 use App\Models\InsurancePolicy;
 use App\Models\Project;
 use App\Models\ProjectComparison;
 use App\Models\ProjectReveal;
 use App\Models\Service;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
@@ -41,6 +44,8 @@ class DemoContentSeeder extends Seeder
         $this->seedTestimonials($services->all());
         $this->seedAccreditations();
         $this->seedInsurance();
+        $this->seedGuarantees();
+        $this->seedTeam($services->all());
         $this->seedEstimatorRules($services->all());
         $this->seedFaqs();
         $this->call(DemoRevealSeeder::class);
@@ -51,7 +56,7 @@ class DemoContentSeeder extends Seeder
         /** @var list<class-string<Model>> $models */
         $models = [
             ProjectReveal::class, ProjectComparison::class, Testimonial::class, Project::class, Faq::class,
-            EstimatorRule::class, Accreditation::class, InsurancePolicy::class,
+            EstimatorRule::class, Accreditation::class, InsurancePolicy::class, Guarantee::class, TeamMember::class,
         ];
 
         foreach ($models as $model) {
@@ -221,7 +226,7 @@ class DemoContentSeeder extends Seeder
 
     private function seedInsurance(): void
     {
-        InsurancePolicy::query()->create([
+        $publicLiability = InsurancePolicy::query()->create([
             'type' => InsuranceType::PublicLiability,
             'insurer' => 'Sample Insurer Ltd',
             'policy_number' => 'DEMO-PL-0001',
@@ -229,9 +234,14 @@ class DemoContentSeeder extends Seeder
             'starts_at' => now()->subMonths(2),
             'expires_at' => now()->addMonths(10),
             'show_on_site' => true,
+            'certificate_public' => true,
             'notes' => 'Demo policy.',
             'is_demo' => true,
         ]);
+
+        $publicLiability->addMediaFromString(self::samplePdf('DEMO certificate - not a real policy'))
+            ->usingFileName('demo-certificate.pdf')
+            ->toMediaCollection(InsurancePolicy::CERTIFICATE);
 
         InsurancePolicy::query()->create([
             'type' => InsuranceType::EmployersLiability,
@@ -244,6 +254,103 @@ class DemoContentSeeder extends Seeder
             'notes' => 'Demo policy that has expired, so it should never appear on the site.',
             'is_demo' => true,
         ]);
+    }
+
+    private function seedGuarantees(): void
+    {
+        Guarantee::query()->create([
+            'name' => 'Demo workmanship guarantee',
+            'type' => GuaranteeType::Workmanship,
+            'summary' => 'Demo guarantee for layout testing: not a real offer.',
+            'terms' => "Demo terms.\n\n- Covers sample defects\n- Excludes sample wear and tear",
+            'duration_months' => 120,
+            'is_published' => true,
+            'sort_order' => 0,
+            'is_demo' => true,
+        ]);
+
+        Guarantee::query()->create([
+            'name' => 'Demo insurance-backed guarantee',
+            'type' => GuaranteeType::InsuranceBacked,
+            'summary' => 'Demo scheme for layout testing: not a real scheme.',
+            'duration_months' => 120,
+            'provider' => 'Sample Guarantee Provider',
+            'provider_url' => 'https://example.com/demo-guarantee',
+            'reference' => 'DEMO-IBG-0001',
+            'is_published' => true,
+            'sort_order' => 1,
+            'is_demo' => true,
+        ]);
+
+        Guarantee::query()->create([
+            'name' => 'Demo expired offer',
+            'type' => GuaranteeType::Other,
+            'summary' => 'Demo guarantee that has ended, so it should never appear on the site.',
+            'expires_at' => now()->subMonth(),
+            'is_published' => true,
+            'sort_order' => 2,
+            'is_demo' => true,
+        ]);
+    }
+
+    /**
+     * Sample people with no photos (the site shows initials): never stock photos.
+     *
+     * @param  array<string, int>  $services
+     */
+    private function seedTeam(array $services): void
+    {
+        $members = [
+            ['Demo Person A', 'Director', 22, ['Sample qualification'], ['house-extensions', 'loft-conversions']],
+            ['Demo Person B', 'Site manager', 15, ['Sample site safety card'], ['house-extensions', 'house-renovations']],
+            ['Demo Person C', 'Lead carpenter', 9, [], ['loft-conversions']],
+        ];
+
+        foreach ($members as $order => [$name, $role, $years, $qualifications, $slugs]) {
+            $member = TeamMember::query()->create([
+                'name' => $name,
+                'role' => $role,
+                'bio' => 'Demo team member for layout testing.',
+                'years_experience' => $years,
+                'qualifications' => $qualifications,
+                'publish_consent_at' => now()->subWeek(),
+                'is_published' => true,
+                'sort_order' => $order,
+                'is_demo' => true,
+            ]);
+
+            $member->services()->sync(array_values(array_filter(array_map(fn (string $slug): ?int => $services[$slug] ?? null, $slugs))));
+        }
+    }
+
+    /** A one-page PDF showing $text. */
+    private static function samplePdf(string $text): string
+    {
+        $stream = 'BT /F1 18 Tf 72 720 Td ('.addcslashes($text, '()\\').') Tj ET';
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream."\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+
+        foreach ($objects as $index => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($index + 1)." 0 obj\n".$object."\nendobj\n";
+        }
+
+        $xref = strlen($pdf);
+        $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf.'trailer << /Size '.(count($objects) + 1).' /Root 1 0 R >>'."\nstartxref\n".$xref."\n%%EOF\n";
     }
 
     /**

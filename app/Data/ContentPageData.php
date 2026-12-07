@@ -3,6 +3,7 @@
 namespace App\Data;
 
 use App\Data\Home\ImageData;
+use App\Data\Home\TeamSectionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,5 +34,7 @@ class ContentPageData extends Data
         public array $contents,
         /** Content pages only; descriptive alt text, never claimed as our work unless it is. */
         public ?ImageData $image = null,
+        /** "Meet the team" below the text, when the page has it switched on (content pages only). */
+        public ?TeamSectionData $team = null,
     ) {}
 }

@@ -32,7 +32,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property CarbonImmutable|null $last_reviewed_on
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['type', 'title', 'slug', 'summary', 'body', 'is_published', 'last_reviewed_on', 'sort_order', 'is_demo'])]
+#[Fillable(['type', 'title', 'slug', 'summary', 'body', 'is_published', 'show_team', 'last_reviewed_on', 'sort_order', 'is_demo'])]
 class Page extends Model implements HasMedia
 {
     /** @use HasFactory<PageFactory> */
@@ -70,6 +70,7 @@ class Page extends Model implements HasMedia
         return [
             'type' => PageType::class,
             'is_published' => 'boolean',
+            'show_team' => 'boolean',
             'last_reviewed_on' => 'date',
         ];
     }

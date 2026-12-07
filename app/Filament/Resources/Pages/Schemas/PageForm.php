@@ -34,6 +34,9 @@ class PageForm
             Section::make('Visibility')->columns(2)->columnSpanFull()->components([
                 Toggle::make('is_published')->label('Published'),
                 TextInput::make('sort_order')->numeric()->default(0),
+                Toggle::make('show_team')->label('Show the team below the text')
+                    ->helperText('Content pages only. The heading is set in Page sections → “Content pages with Show the team on”.')
+                    ->visible(fn (Get $get): bool => in_array($get('type'), [PageType::Content, PageType::Content->value], true)),
             ]),
             SeoFields::section()->columnSpanFull(),
         ]);

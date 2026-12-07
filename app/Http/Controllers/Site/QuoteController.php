@@ -17,6 +17,8 @@ use App\Support\Consent\Consent;
 use App\Support\Estimator\Estimate;
 use App\Support\Estimator\EstimateToken;
 use App\Support\Postcodes\Postcode;
+use App\Support\Protection\Protection;
+use App\Support\PublicCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -55,6 +57,8 @@ class QuoteController extends Controller
                 'landing_page' => $attribution['landing_page'],
                 'referrer' => $attribution['referrer'],
             ],
+            // Trust panel beside the form; null while there is nothing to show.
+            'protection' => PublicCache::remember('quote.protection', fn (): ?array => Protection::isEmpty($summary = Protection::summary()) ? null : $summary->toArray()),
             'formToken' => Crypt::encryptString((string) now()->timestamp),
             'services' => Service::query()->published()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (Service $service): array => ['value' => (string) $service->id, 'label' => $service->name])->all(),

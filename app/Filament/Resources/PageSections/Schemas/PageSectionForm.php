@@ -28,8 +28,10 @@ class PageSectionForm
         'contact' => 'Contact',
         'projects' => 'Projects',
         'reviews' => 'Reviews',
+        'protection' => 'Your protection',
         'service-template' => 'Service page template (:service, :category)',
         'area-template' => 'Area page template (:area, :parent)',
+        'content-template' => 'Content pages with “Show the team” on (About)',
     ];
 
     public static function configure(Schema $schema): Schema
@@ -59,13 +61,14 @@ class PageSectionForm
                 TextInput::make('eyebrow')->maxLength(80),
                 TextInput::make('heading')->maxLength(160),
                 Textarea::make('intro')->rows(3)->maxLength(600)->columnSpanFull(),
-                Repeater::make('items')->label('Steps')
+                Repeater::make('items')
+                    ->label(fn (Get $get): string => $is(PageSectionType::Commitments)($get) ? 'Commitments' : 'Steps')
                     ->schema([
                         TextInput::make('title')->required()->maxLength(80),
                         Textarea::make('body')->rows(2)->maxLength(300),
                     ])
                     ->reorderable()
-                    ->visible($is(PageSectionType::Process))
+                    ->visible($is(PageSectionType::Process, PageSectionType::Commitments))
                     ->columnSpanFull(),
             ]),
             Section::make('Options')->columns(2)->columnSpanFull()

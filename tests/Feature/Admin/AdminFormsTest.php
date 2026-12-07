@@ -1,14 +1,19 @@
 <?php
 
+use App\Enums\GuaranteeType;
 use App\Enums\UserRole;
 use App\Filament\Pages\ManageSiteSettings;
 use App\Filament\RelationManagers\ImagesRelationManager;
+use App\Filament\Resources\Guarantees\Pages\CreateGuarantee;
 use App\Filament\Resources\Redirects\Pages\CreateRedirect;
 use App\Filament\Resources\Services\Pages\EditService;
+use App\Filament\Resources\TeamMembers\Pages\CreateTeamMember;
 use App\Filament\Resources\Testimonials\Pages\CreateTestimonial;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\Guarantee;
 use App\Models\Redirect;
 use App\Models\Service;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Settings\SiteSettings;
@@ -144,4 +149,26 @@ test('Markdown editors cannot upload images (images go through the Images panel 
 
     Livewire::test(EditService::class, ['record' => $service->getRouteKey()])
         ->assertFormFieldExists('body', fn ($field): bool => ! $field->hasToolbarButton('attachFiles'));
+});
+
+test('a third-party guarantee needs its provider named', function () {
+    $data = ['type' => GuaranteeType::InsuranceBacked->value, 'name' => 'Backed guarantee', 'summary' => 'Covers the work if we cease trading.', 'is_published' => true];
+
+    Livewire::test(CreateGuarantee::class)->fillForm($data)->call('create')->assertHasFormErrors(['provider' => 'required']);
+    Livewire::test(CreateGuarantee::class)->fillForm([...$data, 'type' => GuaranteeType::Workmanship->value])->call('create')->assertHasNoFormErrors();
+
+    expect(Guarantee::query()->sole()->type)->toBe(GuaranteeType::Workmanship);
+});
+
+test('a team member saved without consent stays unpublished', function () {
+    $service = Service::factory()->create();
+
+    Livewire::test(CreateTeamMember::class)
+        ->fillForm(['name' => 'Sam Example', 'role' => 'Site manager', 'services' => [$service->id], 'is_published' => true])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $member = TeamMember::query()->sole();
+    expect($member->is_published)->toBeFalse()
+        ->and($member->services->pluck('id')->all())->toBe([$service->id]);
 });
