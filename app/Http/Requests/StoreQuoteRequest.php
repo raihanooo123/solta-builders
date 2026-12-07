@@ -47,6 +47,8 @@ class StoreQuoteRequest extends FormRequest
 
             // Step 2
             'service_id' => ['nullable', 'integer', Rule::exists(Service::class, 'id')->where('is_published', true)],
+            // The project page the visitor came from; an unknown one is dropped, not an error.
+            'similar_project' => ['nullable', 'string', 'max:160'],
             'description' => ['required', 'string', 'min:20', 'max:5000'],
             'timeframe' => ['nullable', Rule::enum(LeadTimeframe::class)],
             'budget_band' => ['nullable', Rule::enum(BudgetBand::class)],

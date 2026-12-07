@@ -282,12 +282,19 @@ return [
         'after' => 'After',
         'reviews' => 'What the customer said',
         'weeks' => '{1} :count week|[2,*] :count weeks',
+        'square_metres' => ':count m²',
+        'brief' => 'The brief',
+        'client_verdict' => 'What the client said',
+        'more_reviews' => 'More reviews of this project',
         'facts' => [
             'service' => 'Service',
             'location' => 'Location',
             'completed' => 'Completed',
             'duration' => 'Duration',
             'budget' => 'Budget',
+            'property' => 'Property',
+            'floor_area' => 'Floor area added',
+            'planning' => 'Planning',
         ],
         'story' => [
             'brief' => 'The brief',
@@ -412,6 +419,9 @@ return [
     ],
 
     'quote' => [
+        'similar' => 'Asking about something like:',
+        'similar_remove' => 'Remove',
+        'similar_remove_label' => 'Remove “:title” from your request',
         'title' => 'Get a free quote',
         'meta_description' => 'Tell :company about your building project and get a free, no-obligation quote.',
         'intro' => 'Four short steps. We only use your details to respond to your request.',
@@ -506,6 +516,7 @@ return [
             'note' => 'Publish it, or hold it back only for one of the listed objective reasons. Negative reviews must be published like any other.',
         ],
         'fields' => [
+            'similar_project' => 'Asked about a project like',
             'reference' => 'Reference',
             'received' => 'Received',
             'name' => 'Name',

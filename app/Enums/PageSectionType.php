@@ -32,6 +32,7 @@ enum PageSectionType: string implements HasLabel
     case Protection = 'protection';
     case Commitments = 'commitments';
     case Team = 'team';
+    case Timeline = 'timeline';
 
     public function getLabel(): string
     {
@@ -57,6 +58,7 @@ enum PageSectionType: string implements HasLabel
             self::Protection => 'Your protection (guarantees, insurance, memberships)',
             self::Commitments => 'Our commitments',
             self::Team => 'Meet the team',
+            self::Timeline => 'Build timeline',
         };
     }
 

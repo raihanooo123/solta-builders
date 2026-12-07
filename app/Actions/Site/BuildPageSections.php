@@ -85,7 +85,8 @@ class BuildPageSections
                 PageSectionType::Team => ($this->buildTeam)($section),
                 // Service-page template sections (built by BuildServicePage).
                 PageSectionType::Included, PageSectionType::RelatedServices, PageSectionType::NearbyAreas, PageSectionType::Estimator,
-                PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall => null,
+                PageSectionType::Inspiration, PageSectionType::Portfolio, PageSectionType::Examples, PageSectionType::ReviewWall,
+                PageSectionType::Timeline => null,
             })
             ->filter()
             ->all());

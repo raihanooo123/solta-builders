@@ -4,16 +4,23 @@ namespace App\Actions\Site;
 
 use App\Data\BreadcrumbData;
 use App\Data\CompanyData;
+use App\Data\ContactLinkData;
 use App\Data\Home\ImageData;
 use App\Data\Portfolio\ComparisonData;
 use App\Data\Portfolio\FactData;
 use App\Data\Portfolio\GalleryImageData;
 use App\Data\Portfolio\ProjectPageData;
 use App\Data\Portfolio\RevealData;
+use App\Data\Portfolio\SimilarProjectCtaData;
 use App\Data\Portfolio\StorySectionData;
+use App\Data\Portfolio\TimelineData;
+use App\Data\Portfolio\TimelineStepData;
+use App\Enums\PageSectionType;
 use App\Enums\ProjectType;
+use App\Models\PageSection;
 use App\Models\Project;
 use App\Models\ProjectComparison;
+use App\Models\ProjectTimelineStep;
 use App\Models\Testimonial;
 use App\Settings\CompanySettings;
 use App\Settings\SiteSettings;
@@ -26,6 +33,11 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class BuildProjectPage
 {
+    /** Page key of the project-page template sections (timeline heading, call to action). */
+    public const string TEMPLATE = 'project-template';
+
+    public const int MAX_EXTRA_FACTS = 6;
+
     public function __construct(
         private CompanySettings $company,
         private SiteSettings $site,
@@ -37,17 +49,24 @@ class BuildProjectPage
      */
     public function __invoke(Project $project, bool $draftReveal = false): ProjectPageData
     {
-        $project->loadMissing(['service', 'area', 'media', 'comparisons.media', 'reveal.media']);
+        $project->loadMissing(['service', 'area', 'media', 'comparisons.media', 'reveal.media', 'timelineSteps.media']);
         $reveal = $project->reveal;
         $example = $project->type === ProjectType::Example;
         $cover = $project->getFirstMedia('cover');
 
         $story = array_values(array_filter([
-            $this->story('brief', $project->brief),
             $this->story('challenge', $project->challenge),
             $this->story($example ? 'approach' : 'solution', $project->solution),
             $this->story('outcome', $project->outcome),
         ]));
+
+        $company = CompanyData::fromSettings($this->company, $this->site);
+        $quoteHref = self::quoteHref($project);
+
+        // Examples are not our work, so they never carry reviews.
+        $reviews = $example ? collect() : Testimonial::query()->published()->with(['service', 'media'])
+            ->where('project_id', $project->id)->orderByDesc('reviewed_on')->orderByDesc('id')->get();
+        $featured = $reviews->firstWhere('id', $project->featured_testimonial_id) ?? $reviews->first();
 
         $gallery = collect([$cover, ...$project->getMedia('gallery')->all()])
             ->filter()
@@ -69,10 +88,14 @@ class BuildProjectPage
             comparisons: $project->comparisons->sortBy('sort_order')
                 ->map(fn (ProjectComparison $pair): ?ComparisonData => $this->comparison($pair))
                 ->filter()->values()->all(),
-            testimonials: $example ? [] : Testimonial::query()->published()->with('service')->where('project_id', $project->id)->get()
-                ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->all(),
-            cta: CompanyData::fromSettings($this->company, $this->site)->quote,
+            testimonials: $reviews->reject(fn (Testimonial $testimonial): bool => $testimonial->is($featured))
+                ->map(fn (Testimonial $testimonial) => Cards::testimonial($testimonial))->values()->all(),
+            cta: new ContactLinkData($company->quote->label, $quoteHref),
             reveal: $reveal !== null && ($draftReveal || $reveal->isLive()) ? RevealData::fromReveal($reveal) : null,
+            brief: filled($project->brief) ? trim((string) $project->brief) : null,
+            timeline: $this->timeline($project),
+            featuredReview: $featured ? Cards::testimonial($featured, withPhotos: true) : null,
+            similar: $this->similar($quoteHref, $company),
         );
     }
 
@@ -89,6 +112,60 @@ class BuildProjectPage
     }
 
     /**
+     * The quote form with this project's service chosen and the project noted.
+     */
+    public static function quoteHref(Project $project): string
+    {
+        return route('quote.create', array_filter(['service' => $project->service_id, 'project' => $project->slug]), absolute: false);
+    }
+
+    /**
+     * Steps with a title, in order. A photo is only shown with its alt text.
+     */
+    private function timeline(Project $project): ?TimelineData
+    {
+        $section = PageSection::query()->forPage(self::TEMPLATE)->where('type', PageSectionType::Timeline)->first();
+
+        if ($section === null || blank($section->heading)) {
+            return null;
+        }
+
+        $steps = $project->timelineSteps
+            ->filter(fn (ProjectTimelineStep $step): bool => filled($step->title))
+            ->map(function (ProjectTimelineStep $step): TimelineStepData {
+                $photo = $step->getFirstMedia(ProjectTimelineStep::PHOTO);
+
+                return new TimelineStepData(
+                    stageLabel: $step->stage_label ?: null,
+                    title: $step->title,
+                    body: $step->body ?: null,
+                    photo: $photo !== null && filled($step->photo_alt) ? Cards::projectImage($photo, (string) $step->photo_alt) : null,
+                );
+            })
+            ->values()
+            ->all();
+
+        return $steps === [] ? null : new TimelineData($section->eyebrow ?: null, (string) $section->heading, $section->intro ?: null, $steps);
+    }
+
+    private function similar(string $quoteHref, CompanyData $company): ?SimilarProjectCtaData
+    {
+        $section = PageSection::query()->forPage(self::TEMPLATE)->where('type', PageSectionType::CtaBand)->first();
+
+        if ($section === null || blank($section->heading)) {
+            return null;
+        }
+
+        return new SimilarProjectCtaData(
+            eyebrow: $section->eyebrow ?: null,
+            heading: (string) $section->heading,
+            intro: $section->intro ?: null,
+            cta: new ContactLinkData($section->cta_label ?: $company->quote->label, $quoteHref),
+            phone: $company->phone,
+        );
+    }
+
+    /**
      * @return list<FactData>
      */
     private function facts(Project $project): array
@@ -101,6 +178,14 @@ class BuildProjectPage
             ! $example && $project->completed_on ? new FactData(__('site.portfolio.facts.completed'), $project->completed_on->translatedFormat('F Y')) : null,
             $project->duration_weeks ? new FactData(__('site.portfolio.facts.duration'), trans_choice('site.portfolio.weeks', (int) $project->duration_weeks, ['count' => $project->duration_weeks])) : null,
             $project->show_budget && $project->budget_band ? new FactData(__('site.portfolio.facts.budget'), $project->budget_band->getLabel()) : null,
+            filled($project->property_type) ? new FactData(__('site.portfolio.facts.property'), (string) $project->property_type) : null,
+            $project->floor_area_m2 ? new FactData(__('site.portfolio.facts.floor_area'), __('site.portfolio.square_metres', ['count' => $project->floor_area_m2])) : null,
+            $project->planning_route ? new FactData(__('site.portfolio.facts.planning'), $project->planning_route->getLabel()) : null,
+            ...array_map(
+                fn (array $fact): ?FactData => filled($fact['label'] ?? null) && filled($fact['value'] ?? null)
+                    ? new FactData((string) $fact['label'], (string) $fact['value']) : null,
+                array_slice($project->extra_facts ?? [], 0, self::MAX_EXTRA_FACTS),
+            ),
         ]));
     }
 

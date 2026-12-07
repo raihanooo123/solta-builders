@@ -11,6 +11,7 @@ use App\Enums\PageType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreQuoteRequest;
 use App\Models\Page;
+use App\Models\Project;
 use App\Models\Service;
 use App\Settings\CompanySettings;
 use App\Support\Consent\Consent;
@@ -46,6 +47,9 @@ class QuoteController extends Controller
         $estimateToken = (string) $request->query('estimate', '');
         $estimate = EstimateToken::read($estimateToken);
 
+        // "Planning a similar project?": a published project, by slug; anything else is ignored.
+        $similar = Project::query()->published()->where('slug', $request->string('project')->limit(160, '')->toString())->first(['id', 'slug', 'title']);
+
         $privacy = Page::query()->where('type', PageType::Legal)->where('slug', 'privacy-notice')->where('is_published', true)->first();
 
         return Inertia::render('quote/create', [
@@ -56,7 +60,9 @@ class QuoteController extends Controller
                 'utm' => $attribution['utm'],
                 'landing_page' => $attribution['landing_page'],
                 'referrer' => $attribution['referrer'],
+                'similar_project' => $similar?->slug,
             ],
+            'similarProject' => $similar === null ? null : ['slug' => $similar->slug, 'title' => $similar->title],
             // Trust panel beside the form; null while there is nothing to show.
             'protection' => PublicCache::remember('quote.protection', fn (): ?array => Protection::isEmpty($summary = Protection::summary()) ? null : $summary->toArray()),
             'formToken' => Crypt::encryptString((string) now()->timestamp),

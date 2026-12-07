@@ -31,6 +31,7 @@ class PageSectionForm
         'protection' => 'Your protection',
         'service-template' => 'Service page template (:service, :category)',
         'area-template' => 'Area page template (:area, :parent)',
+        'project-template' => 'Project pages (timeline heading, “Planning a similar project?”)',
         'content-template' => 'Content pages with “Show the team” on (About)',
     ];
 

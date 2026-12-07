@@ -6,6 +6,7 @@ use App\Enums\AnalyticsProvider;
 use App\Enums\GuaranteeType;
 use App\Enums\InsuranceType;
 use App\Enums\PageType;
+use App\Enums\ProjectType;
 use App\Http\Middleware\PlaceholderPage;
 use App\Models\Area;
 use App\Models\EstimatorRule;
@@ -13,6 +14,7 @@ use App\Models\Guarantee;
 use App\Models\InsurancePolicy;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Project;
 use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\TeamMember;
@@ -81,6 +83,7 @@ class LaunchCheck
             ...$this->reviewModeration(),
             ...$this->protection(),
             ...$this->team(),
+            ...$this->caseStudies(),
             ...$this->placeholderRoutes(),
             ...$this->adminAccess(),
             ...$this->serverRendering(),
@@ -607,6 +610,31 @@ class LaunchCheck
 
         foreach ($names as $name) {
             $issues[] = new LaunchIssue('Team', "Team member \"{$name}\" has no photo: their initials are shown instead.", blocking: false);
+        }
+
+        return $issues;
+    }
+
+    /**
+     * Our own completed projects read best as full case studies: the client's
+     * brief and the build timeline (warnings only).
+     *
+     * @return list<LaunchIssue>
+     */
+    private function caseStudies(): array
+    {
+        $issues = [];
+        $projects = Project::query()->published()->ofType(ProjectType::Completed)->withCount('timelineSteps')->orderBy('title')->get();
+
+        foreach ($projects as $project) {
+            $missing = array_keys(array_filter([
+                'the client’s brief' => blank($project->brief),
+                'a build timeline' => (int) $project->getAttribute('timeline_steps_count') === 0,
+            ]));
+
+            if ($missing !== []) {
+                $issues[] = new LaunchIssue('Case studies', sprintf('Project "%s" is missing %s.', $project->title, implode(' and ', $missing)), blocking: false);
+            }
         }
 
         return $issues;

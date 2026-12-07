@@ -32,6 +32,9 @@ class LeadInfolist
                 TextEntry::make('status')->badge(),
                 TextEntry::make('created_at')->label('Received')->dateTime('j M Y, H:i'),
                 TextEntry::make('service.name')->label('Service')->placeholder('Not chosen'),
+                TextEntry::make('similarProject.title')->label('Asked about a project like')
+                    ->url(fn (Lead $record): ?string => $record->similarProject ? route('projects.show', $record->similarProject->slug) : null, shouldOpenInNewTab: true)
+                    ->visible(fn (Lead $record): bool => $record->similar_project_id !== null),
                 TextEntry::make('customer_type')->label('Customer type'),
                 TextEntry::make('budget_band')->label('Budget')->placeholder('Not given'),
                 TextEntry::make('timeframe')->placeholder('Not given'),

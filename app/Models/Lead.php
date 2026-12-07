@@ -43,7 +43,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * A quote request. Contains personal data: attachments are stored on the private disk.
  */
 #[Fillable([
-    'status', 'customer_type', 'service_id', 'assigned_to',
+    'status', 'customer_type', 'service_id', 'similar_project_id', 'assigned_to',
     'name', 'email', 'phone', 'preferred_contact_method', 'postcode', 'address',
     'coverage_outcome', 'coverage_rule_id',
     'description', 'budget_band', 'timeframe', 'estimate_low', 'estimate_high', 'estimate_inputs',
@@ -174,6 +174,16 @@ class Lead extends Model implements HasMedia
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * The project page the visitor came from ("Planning a similar project?").
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function similarProject(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'similar_project_id')->withoutGlobalScopes();
     }
 
     /**
