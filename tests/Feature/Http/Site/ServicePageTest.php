@@ -97,12 +97,12 @@ test('empty template sections are left out, and switched-off sections never show
 
 test('projects appear only when the portfolio minimum is met and this service has some, with labels', function () {
     app(SiteSettings::class)->fill(['portfolio_min_projects' => 2])->save();
-    Project::factory()->for($this->service)->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier loft']);
+    Project::factory()->withCover()->for($this->service)->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier loft']);
 
     $hasProjects = fn () => collect($this->get(servicePage())->viewData('page')['props']['sections'])->pluck('type')->contains('projects');
     expect($hasProjects())->toBeFalse();
 
-    Project::factory()->create();
+    Project::factory()->withCover()->create();
     PublicCache::flush();
     $sections = collect($this->get(servicePage())->viewData('page')['props']['sections']);
     $projects = $sections->firstWhere('type', 'projects');

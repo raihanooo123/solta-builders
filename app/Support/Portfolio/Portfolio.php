@@ -19,11 +19,13 @@ final class Portfolio
     public function __construct(private SiteSettings $site) {}
 
     /**
+     * Real work that can be shown (it has a cover photo).
+     *
      * @return Builder<Project>
      */
     public function realWork(): Builder
     {
-        return Project::query()->realWork();
+        return Project::query()->realWork()->withCover();
     }
 
     public function minimum(): int

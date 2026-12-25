@@ -72,11 +72,11 @@ test('projects stay hidden until the published count reaches the portfolio minim
     $settings->portfolio_min_projects = 3;
     section(PageSectionType::Projects);
 
-    Project::factory()->count(2)->create();
-    Project::factory()->create(['is_published' => false]);
+    Project::factory()->withCover()->count(2)->create();
+    Project::factory()->withCover()->create(['is_published' => false]);
     expect(homeSectionTypes())->toBe([]);
 
-    Project::factory()->create();
+    Project::factory()->withCover()->create();
     expect(homeSectionTypes())->toBe(['projects']);
 });
 
@@ -84,7 +84,7 @@ test('demo projects never count towards the minimum when demo data is off', func
     config(['solta.show_demo_data' => false]);
     app(SiteSettings::class)->portfolio_min_projects = 1;
     section(PageSectionType::Projects);
-    Project::factory()->create(['is_demo' => true]);
+    Project::factory()->withCover()->create(['is_demo' => true]);
 
     expect(homeSectionTypes())->toBe([]);
 });
@@ -92,8 +92,8 @@ test('demo projects never count towards the minimum when demo data is off', func
 test('home "Featured work" is real work only, labelled, as a bento strip; examples never appear', function () {
     app(SiteSettings::class)->portfolio_min_projects = 1;
     section(PageSectionType::Projects, ['options' => ['limit' => 6]]);
-    Project::factory()->create(['type' => ProjectType::Completed, 'title' => 'Ours']);
-    Project::factory()->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier']);
+    Project::factory()->withCover()->create(['type' => ProjectType::Completed, 'title' => 'Ours']);
+    Project::factory()->withCover()->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier']);
     Project::factory()->example()->create(['title' => 'Example']);
 
     /** @var ProjectsSectionData $projects */

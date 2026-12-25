@@ -52,7 +52,19 @@ final class Cards
             badge: $project->type->publicBadge(),
             disclosure: $project->type->publicDisclosure(),
             image: $media ? self::projectImage($media, (string) ($media->getCustomProperty('alt') ?: $project->title)) : null,
+            photosLabel: self::photosLabel($project, $media !== null),
+            videoLabel: $project->hasVideo() ? (string) __('site.portfolio.has_video') : null,
         );
+    }
+
+    /**
+     * "13 photos": the cover and gallery, as on the project page.
+     */
+    private static function photosLabel(Project $project, bool $hasCover): ?string
+    {
+        $count = $project->getMedia('gallery')->count() + ($hasCover ? 1 : 0);
+
+        return $count > 1 ? trans_choice('site.portfolio.photo_count', $count, ['count' => $count]) : null;
     }
 
     public static function testimonial(Testimonial $testimonial, bool $withPhotos = false): TestimonialCardData

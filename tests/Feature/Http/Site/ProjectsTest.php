@@ -36,7 +36,7 @@ function projectsProps(string $url = '/projects'): array
 }
 
 test('below the minimum the page is noindex, lists the team’s earlier work with labels, keeps examples separate and shows the CTA', function () {
-    Project::factory()->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier extension']);
+    Project::factory()->withCover()->create(['type' => ProjectType::PriorTeam, 'title' => 'Earlier extension']);
     Project::factory()->example()->create(['title' => 'Typical loft']);
 
     $props = projectsProps();
@@ -52,12 +52,12 @@ test('below the minimum the page is noindex, lists the team’s earlier work wit
 });
 
 test('once real work reaches the minimum the grid, filters and indexing switch on; examples never count or mix in', function () {
-    Project::factory()->count(2)->for($this->extensions)->create(['type' => ProjectType::Completed]);
+    Project::factory()->withCover()->count(2)->for($this->extensions)->create(['type' => ProjectType::Completed]);
     Project::factory()->example()->count(3)->create();
 
     expect(projectsProps()['seo']['noindex'])->toBeTrue();
 
-    Project::factory()->for($this->lofts)->create(['type' => ProjectType::PriorTeam, 'area_id' => $this->town->id]);
+    Project::factory()->withCover()->for($this->lofts)->create(['type' => ProjectType::PriorTeam, 'area_id' => $this->town->id]);
     $props = projectsProps();
 
     expect($props['seo']['noindex'])->toBeFalse()
@@ -69,10 +69,38 @@ test('once real work reaches the minimum the grid, filters and indexing switch o
         ->and($props['portfolio']['examples'])->toHaveCount(3);
 });
 
+test('a project without a cover photo is left out of the grid and does not count towards the minimum', function () {
+    Project::factory()->withCover()->count(2)->create();
+    Project::factory()->create(['title' => 'No photos yet']);
+
+    $props = projectsProps();
+
+    expect($props['portfolio']['minimumMet'])->toBeFalse()
+        ->and(collect($props['portfolio']['projects'])->pluck('title'))->not->toContain('No photos yet');
+});
+
+test('the grid puts featured projects first, then those with the most photos, and labels photos and videos', function () {
+    $photo = fn () => makeTestPng(16, 12, [120, 120, 120], ['x' => 0, 'y' => 0, 'width' => 16, 'height' => 12]);
+    Project::factory()->withCover()->create(['title' => 'Cover only']);
+    $many = Project::factory()->withCover()->create(['title' => 'Many photos', 'video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'video_title' => 'Walkthrough']);
+    $many->addMedia($photo())->toMediaCollection('gallery');
+    $many->addMedia($photo())->toMediaCollection('gallery');
+    $many->addMedia($photo())->toMediaCollection(Project::VIDEO_POSTER);
+    Project::factory()->withCover()->create(['title' => 'Featured', 'is_featured' => true]);
+
+    $projects = collect(projectsProps()['portfolio']['projects'])->keyBy('title');
+
+    expect($projects->keys()->all())->toBe(['Featured', 'Many photos', 'Cover only'])
+        ->and($projects['Many photos']['photosLabel'])->toBe('3 photos')
+        ->and($projects['Many photos']['videoLabel'])->toBe('Video')
+        ->and($projects['Cover only']['photosLabel'])->toBeNull()
+        ->and($projects['Cover only']['videoLabel'])->toBeNull();
+});
+
 test('filters come from the URL; a county includes its towns; unknown values are ignored; the canonical stays /projects', function () {
-    Project::factory()->for($this->extensions)->create(['type' => ProjectType::Completed, 'title' => 'Extension in St Albans', 'area_id' => $this->town->id]);
-    Project::factory()->for($this->extensions)->create(['type' => ProjectType::Completed, 'title' => 'Extension elsewhere']);
-    Project::factory()->for($this->lofts)->create(['type' => ProjectType::Completed, 'title' => 'Loft']);
+    Project::factory()->withCover()->for($this->extensions)->create(['type' => ProjectType::Completed, 'title' => 'Extension in St Albans', 'area_id' => $this->town->id]);
+    Project::factory()->withCover()->for($this->extensions)->create(['type' => ProjectType::Completed, 'title' => 'Extension elsewhere']);
+    Project::factory()->withCover()->for($this->lofts)->create(['type' => ProjectType::Completed, 'title' => 'Loft']);
 
     expect(collect(projectsProps('/projects?service=house-extensions')['portfolio']['projects'])->pluck('title')->sort()->values()->all())
         ->toBe(['Extension elsewhere', 'Extension in St Albans']);
@@ -90,7 +118,7 @@ test('filters come from the URL; a county includes its towns; unknown values are
 });
 
 test('a project page shows its label, facts (budget only if switched on), story and CTA', function () {
-    $project = Project::factory()->for($this->extensions)->create([
+    $project = Project::factory()->withCover()->for($this->extensions)->create([
         'type' => ProjectType::PriorTeam, 'title' => 'Rear extension', 'slug' => 'rear-extension',
         'location_label' => 'St Albans, Hertfordshire', 'completed_on' => '2024-05-01', 'duration_weeks' => 12,
         'budget_band' => BudgetBand::From50kTo100k, 'show_budget' => true,
@@ -120,7 +148,7 @@ test('a project page shows its label, facts (budget only if switched on), story 
 });
 
 test('example project pages carry no job details and are never indexed', function () {
-    Project::factory()->count(3)->create(['type' => ProjectType::Completed]);
+    Project::factory()->withCover()->count(3)->create(['type' => ProjectType::Completed]);
     Project::factory()->example()->for($this->lofts)->create(['slug' => 'typical-loft', 'location_label' => 'Should not show', 'completed_on' => '2020-01-01', 'solution' => 'Dormer and stairs.']);
 
     $this->get('/projects/typical-loft')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
@@ -131,17 +159,17 @@ test('example project pages carry no job details and are never indexed', functio
 });
 
 test('real-work pages are indexed only once the minimum is met', function () {
-    Project::factory()->create(['type' => ProjectType::Completed, 'slug' => 'ours']);
+    Project::factory()->withCover()->create(['type' => ProjectType::Completed, 'slug' => 'ours']);
 
     $this->get('/projects/ours')->assertInertia(fn (AssertableInertia $page) => $page->where('seo.noindex', true));
 
-    Project::factory()->count(2)->create(['type' => ProjectType::Completed]);
+    Project::factory()->withCover()->count(2)->create(['type' => ProjectType::Completed]);
     $this->get('/projects/ours')->assertInertia(fn (AssertableInertia $page) => $page->where('seo.noindex', false));
 });
 
 test('unpublished and demo projects are not found', function () {
-    Project::factory()->create(['slug' => 'draft', 'is_published' => false]);
-    Project::factory()->create(['slug' => 'demo', 'is_demo' => true]);
+    Project::factory()->withCover()->create(['slug' => 'draft', 'is_published' => false]);
+    Project::factory()->withCover()->create(['slug' => 'demo', 'is_demo' => true]);
 
     $this->get('/projects/draft')->assertNotFound();
     $this->get('/projects/demo')->assertNotFound();
@@ -169,13 +197,13 @@ test('the gallery starts with the cover; before/after pairs need both images', f
 });
 
 test('the sitemap lists /projects and real-work pages only once the minimum is met', function () {
-    Project::factory()->count(2)->create(['type' => ProjectType::Completed]);
+    Project::factory()->withCover()->count(2)->create(['type' => ProjectType::Completed]);
     Project::factory()->example()->create(['slug' => 'an-example']);
     $locations = fn () => sitemapLocations((string) $this->get('/sitemap.xml')->getContent());
 
     expect($locations())->not->toContain('https://soltabuilders.co.uk/projects');
 
-    $ours = Project::factory()->create(['type' => ProjectType::Completed, 'slug' => 'ours']);
+    $ours = Project::factory()->withCover()->create(['type' => ProjectType::Completed, 'slug' => 'ours']);
     expect($locations())->toContain('https://soltabuilders.co.uk/projects', 'https://soltabuilders.co.uk/projects/ours')
         ->not->toContain('https://soltabuilders.co.uk/projects/an-example');
     expect($ours->exists)->toBeTrue();

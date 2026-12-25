@@ -355,11 +355,8 @@ class BuildPageSections
         }
 
         $projects = Project::query()
-            ->realWork()
+            ->forGrid()
             ->with(['service', 'media'])
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->orderByDesc('completed_on')
             ->limit(max(1, (int) ($section->option('limit') ?: 5)))
             ->get()
             ->map(fn (Project $project): ProjectCardData => Cards::project($project))
