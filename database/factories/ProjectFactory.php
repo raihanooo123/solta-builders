@@ -34,6 +34,20 @@ class ProjectFactory extends Factory
         return $this->state(['type' => ProjectType::Example]);
     }
 
+    /**
+     * With a cover photo, as every project shown in a grid needs.
+     */
+    public function withCover(): static
+    {
+        return $this->afterCreating(function (Project $project): void {
+            $image = imagecreatetruecolor(16, 12);
+            $path = sys_get_temp_dir().'/project-cover-'.uniqid().'.png';
+            imagepng($image, $path);
+
+            $project->addMedia($path)->withCustomProperties(['alt' => 'Cover photo'])->toMediaCollection('cover');
+        });
+    }
+
     public function priorTeam(): static
     {
         return $this->state(['type' => ProjectType::PriorTeam]);

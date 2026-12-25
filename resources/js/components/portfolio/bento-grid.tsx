@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ArrowRight, Images, Play } from 'lucide-react';
 import { BlueprintDetail } from '@/components/site/blueprint-detail';
 import { ResponsiveImage } from '@/components/site/responsive-image';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +44,9 @@ const SIZES: Record<TileSize, string> = {
     normal: '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw',
 };
 
+const CHIP =
+    'inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium backdrop-blur-sm';
+
 /** Thin gold blueprint corner marks. */
 function Corners() {
     return (
@@ -71,8 +75,8 @@ function Corners() {
 
 /**
  * Real work as a bento grid: fixed row heights (no layout shift), lazy
- * images, the type badge always visible, title, location and service
- * revealed on hover or keyboard focus (always shown on touch screens).
+ * images, the type badge, title, service, location and photo/video
+ * counts always visible (readable on phones, where nothing hovers).
  */
 export function BentoGrid({
     projects,
@@ -89,7 +93,7 @@ export function BentoGrid({
     return (
         <ul
             className={cn(
-                'grid grid-flow-dense auto-rows-[15rem] gap-3 border border-gold-300/60 p-3 sm:auto-rows-[13rem] sm:grid-cols-2 lg:auto-rows-[15rem] lg:grid-cols-4',
+                'grid grid-flow-dense auto-rows-[22rem] gap-3 border border-gold-300/60 p-3 sm:auto-rows-[13rem] sm:grid-cols-2 lg:auto-rows-[15rem] lg:grid-cols-4',
                 className,
             )}
         >
@@ -138,13 +142,7 @@ export function BentoGrid({
                                     {project.badge}
                                 </Badge>
                             )}
-                            <span
-                                className={cn(
-                                    'absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 bg-linear-to-t from-charcoal-950/90 via-charcoal-950/70 to-transparent p-4 pt-12 text-white transition-opacity duration-300',
-                                    // Hover/focus reveal where a pointer can hover; always visible on touch.
-                                    'motion-reduce:transition-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100',
-                                )}
-                            >
+                            <span className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 bg-linear-to-t from-charcoal-950/95 via-charcoal-950/65 to-transparent p-4 pt-16 text-white sm:p-5 sm:pt-20">
                                 {(project.serviceName ||
                                     project.locationLabel) && (
                                     <span className="text-xs font-semibold tracking-[0.08em] text-gold-200 uppercase">
@@ -156,9 +154,45 @@ export function BentoGrid({
                                             .join(' · ')}
                                     </span>
                                 )}
-                                <Title className="font-heading text-lg leading-tight font-semibold">
-                                    {project.title}
-                                </Title>
+                                <span className="flex items-end justify-between gap-3">
+                                    <Title
+                                        className={cn(
+                                            'font-heading leading-tight font-semibold text-balance',
+                                            size === 'large'
+                                                ? 'text-2xl lg:text-3xl'
+                                                : 'text-lg',
+                                        )}
+                                    >
+                                        {project.title}
+                                    </Title>
+                                    <ArrowRight
+                                        aria-hidden
+                                        className="size-5 shrink-0 text-gold-300 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+                                    />
+                                </span>
+                                {(project.videoLabel ||
+                                    project.photosLabel) && (
+                                    <span className="flex flex-wrap gap-2">
+                                        {project.videoLabel && (
+                                            <span className={CHIP}>
+                                                <Play
+                                                    aria-hidden
+                                                    className="size-3 fill-current"
+                                                />
+                                                {project.videoLabel}
+                                            </span>
+                                        )}
+                                        {project.photosLabel && (
+                                            <span className={CHIP}>
+                                                <Images
+                                                    aria-hidden
+                                                    className="size-3.5"
+                                                />
+                                                {project.photosLabel}
+                                            </span>
+                                        )}
+                                    </span>
+                                )}
                             </span>
                         </Link>
                     </li>

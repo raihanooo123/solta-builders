@@ -282,6 +282,8 @@ return [
         'results' => '{0} No projects|{1} :count project|[2,*] :count projects',
         'none' => 'No projects match these filters yet.',
         'view' => 'View project',
+        'photo_count' => '{1} :count photo|[2,*] :count photos',
+        'has_video' => 'Video',
         'gallery' => 'Photos',
         'open_photo' => 'Open photo :number of :total',
         'compare' => 'Before and after',

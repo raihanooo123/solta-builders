@@ -160,8 +160,8 @@ class BuildAreaPage
             return null;
         }
 
-        $projects = Project::query()->realWork()->whereIn('area_id', $areaIds)->with(['service', 'media'])
-            ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('completed_on')->limit($limit)->get()
+        $projects = Project::query()->forGrid()->whereIn('area_id', $areaIds)->with(['service', 'media'])
+            ->limit($limit)->get()
             ->map(fn (Project $project) => Cards::project($project))->all();
 
         return $projects === []

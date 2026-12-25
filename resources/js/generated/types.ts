@@ -421,6 +421,8 @@ serviceName: string | null,
 badge: string | null,
 disclosure: string | null,
 image: ImageData | null,
+photosLabel: string | null,
+videoLabel: string | null,
 };
 export type ProjectPageData = {
 title: string,

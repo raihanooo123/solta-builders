@@ -162,6 +162,34 @@ class Project extends Model implements HasMedia
     }
 
     /**
+     * Projects with a cover photo: the only ones a grid can show.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withCover(Builder $query): void
+    {
+        $query->whereHas('media', fn (Builder $media) => $media->where('collection_name', 'cover'));
+    }
+
+    /**
+     * Real work for a grid, best first: featured projects, then those with
+     * the most photos, then the admin's order and the newest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forGrid(Builder $query): void
+    {
+        $query->realWork()->withCover()
+            ->withCount(['media as gallery_count' => fn (Builder $media) => $media->where('collection_name', 'gallery')])
+            ->orderByDesc('is_featured')
+            ->orderByDesc('gallery_count')
+            ->orderBy('sort_order')
+            ->orderByDesc('completed_on');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

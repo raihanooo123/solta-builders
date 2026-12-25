@@ -67,13 +67,13 @@ test('reviews come from the area, and a county page includes its towns', functio
 
 test('projects include the towns below a county, keep their labels, respect the minimum and never include examples', function () {
     app(SiteSettings::class)->fill(['portfolio_min_projects' => 2])->save();
-    Project::factory()->create(['area_id' => $this->town->id, 'type' => ProjectType::PriorTeam, 'title' => 'Earlier dormer']);
+    Project::factory()->withCover()->create(['area_id' => $this->town->id, 'type' => ProjectType::PriorTeam, 'title' => 'Earlier dormer']);
     Project::factory()->create(['area_id' => $this->town->id, 'type' => ProjectType::Example, 'title' => 'Example dormer']);
 
     // Examples don't count towards the minimum.
     expect(collect(areaProps('hertfordshire')['sections'])->pluck('type'))->not->toContain('projects');
 
-    Project::factory()->create(['type' => ProjectType::Completed]);
+    Project::factory()->withCover()->create(['type' => ProjectType::Completed]);
     $projects = collect(areaProps('hertfordshire')['sections'])->firstWhere('type', 'projects');
 
     expect($projects['heading'])->toBe('Projects in Hertfordshire')

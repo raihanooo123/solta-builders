@@ -35,13 +35,14 @@ php artisan tinker --execute '$s = app(App\Settings\SiteSettings::class); $s->es
 php artisan tinker --execute '$c = app(App\Settings\CompanySettings::class); $c->phone = "01632 960123"; $c->whatsapp = "07700 900123"; $h = fn (string $o, string $cl) => ["closed" => false, "periods" => [["opens" => $o, "closes" => $cl]]]; $c->opening_hours = [["day" => "monday", ...$h("08:00", "17:30")], ["day" => "tuesday", ...$h("08:00", "17:30")], ["day" => "wednesday", ...$h("08:00", "17:30")], ["day" => "thursday", ...$h("08:00", "17:30")], ["day" => "friday", ...$h("08:00", "17:30")], ["day" => "saturday", ...$h("09:00", "13:00")], ["day" => "sunday", "closed" => true, "periods" => []]]; $c->closures = [["date" => "2026-12-25", "label" => "Christmas Day"]]; $c->save();' > /dev/null
 # Admin journey: an owner with a known authenticator secret, and one new lead.
 php artisan tinker --execute '$u = new App\Models\User; $u->forceFill(["name" => "E2E Owner", "email" => "owner@e2e.test", "password" => "e2e-password-123", "is_admin" => true, "role" => "owner", "app_authentication_secret" => "JBSWY3DPEHPK3PXP"])->save(); App\Models\Lead::factory()->create(["reference" => "SB-E2E-0001", "name" => "Admin Journey"]);' > /dev/null
-# Portfolio journey: the grid on (two earlier-work demo projects meet a minimum
-# of 2), generated test images on one project and two inspiration photos.
+# Portfolio journey: the grid on (two earlier-work demo projects with covers meet
+# a minimum of 2), generated test images on one project and two inspiration photos.
 php artisan tinker --execute '
 $png = function (array $rgb): string { $i = imagecreatetruecolor(1600, 1200); imagefill($i, 0, 0, imagecolorallocate($i, ...$rgb)); $p = tempnam(sys_get_temp_dir(), "e2e").".png"; imagepng($i, $p); return $p; };
 $s = app(App\Settings\SiteSettings::class); $s->portfolio_min_projects = 2; $s->save();
 $project = App\Models\Project::query()->where("slug", "demo-single-storey-rear-extension-with-roof-lights")->firstOrFail();
 $project->addMedia($png([90, 110, 120]))->withCustomProperties(["alt" => "Test cover", "source" => "Generated test image"])->toMediaCollection("cover");
+App\Models\Project::query()->where("slug", "demo-victorian-terrace-full-renovation")->firstOrFail()->addMedia($png([120, 100, 90]))->withCustomProperties(["alt" => "Test cover 2", "source" => "Generated test image"])->toMediaCollection("cover");
 foreach ([[150, 130, 110], [110, 150, 130]] as $n => $rgb) { $project->addMedia($png($rgb))->withCustomProperties(["alt" => "Test photo ".($n + 2), "caption" => "Test caption ".($n + 2), "source" => "Generated test image"])->toMediaCollection("gallery"); }
 $pair = $project->comparisons()->firstOrFail();
 $pair->addMedia($png([60, 60, 60]))->withCustomProperties(["alt" => "Before test"])->toMediaCollection("before");

@@ -34,13 +34,10 @@ class BuildPortfolio
         $service = $minimumMet && $serviceSlug ? $this->serviceOptions()->firstWhere('value', $serviceSlug) : null;
         $area = $minimumMet && $areaSlug ? $this->areaOptions()->firstWhere('value', $areaSlug) : null;
 
-        $projects = $this->portfolio->realWork()
+        $projects = Project::query()->forGrid()
             ->with(['service', 'media'])
             ->when($service, fn (Builder $query) => $query->whereHas('service', fn (Builder $query) => $query->where('slug', $service?->value)))
             ->when($area, fn (Builder $query) => $query->whereIn('area_id', $this->areaWithTowns((string) $area?->value)))
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->orderByDesc('completed_on')
             ->get();
 
         return new PortfolioData(
@@ -70,7 +67,7 @@ class BuildPortfolio
     private function serviceOptions(): Collection
     {
         return Service::query()->published()
-            ->whereHas('projects', fn (Builder $query) => $query->realWork())
+            ->whereHas('projects', fn (Builder $query) => $query->realWork()->withCover())
             ->orderBy('name')
             ->get()
             ->map(fn (Service $service): FilterOptionData => new FilterOptionData($service->slug, $service->name));
